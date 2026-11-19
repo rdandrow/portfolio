@@ -1,0 +1,79 @@
+---
+name: portfolio-conventions
+description: Fixed decisions, content rules, page/schema requirements, and content placeholder conventions for this portfolio site, from the implementation handoff doc. Use before adding pages, case studies, copy, or any new content, and before making a decision the handoff already made.
+---
+
+This project is built from a fixed spec ("Portfolio Website: Implementation Handoff").
+Treat the items below as settled — don't re-derive or second-guess them. Anything not
+listed here and not obviously implied by the spec is the user's call, not something to
+invent.
+
+## Never invent
+
+- Personal facts: name, employer, years of experience, achievements, metrics.
+- Confidential or employer-specific material: internal screenshots, customer data,
+  proprietary bug reports, private-tracker content.
+- Domain name, registrar, or hosting-account changes — ask the user before creating or
+  modifying repos, domains, or hosting accounts.
+
+Use clearly marked placeholders instead: `[Your Name]`, `[Your Tagline]`, and
+`TODO(user):` comments. Anywhere a real decision is still pending (see list below),
+leave the placeholder rather than guessing.
+
+## Still pending from the user (don't invent — placeholder until answered)
+
+Name shown on site, exact role title/tagline (default: "QA Automation Engineer",
+needs confirming), domain name/registrar, social links (GitHub/LinkedIn), résumé PDF,
+accent color / visual reference sites. Analytics is opt-in and off by default.
+
+## Fixed tech decisions
+
+- Astro + TypeScript strict, Tailwind CSS v4 via `@tailwindcss/vite` (not the legacy
+  `@astrojs/tailwind` integration — that's only for Tailwind v3 compatibility).
+- Content: Markdown in an Astro content collection; MDX/React only if a demo needs
+  interactivity.
+- Package manager: npm. Node version pinned in `.nvmrc`.
+- Hosting: Cloudflare Pages, GitHub repo, deploys from `main`.
+- No server-side code, no CMS, no contact form backend, no blog/notes section (v1).
+
+## Pages (section 5.1)
+
+`/` home (hero: name, role, one-line value statement; 2–3 featured projects; links to
+GitHub, LinkedIn, résumé, email) · `/projects` index · `/projects/<slug>` case study ·
+`/about` (bio, skills grouped by category — no percentage bars — résumé at
+`/resume.pdf`) · `/contact` (email + social links) · 404 (link home).
+
+## Case study content collection schema (section 5.2)
+
+Frontmatter: `title`, `summary`, `date`, `role`, `tags` (list), `status` (`shipped` |
+`in-progress` | `concept`), `links` (optional repo/demo URLs), `featured` (boolean),
+optional cover image. Invalid frontmatter must fail the build.
+
+Body sections (section 12): context, risk/problem, approach, tools, findings/results,
+what you'd do next. Lead with outcomes; keep each study readable in a couple of
+minutes. Only personal/open-source/public/sanitized work — mark true status honestly
+(don't publish a case study for a concept as if it shipped).
+
+## Design & accessibility (section 5.3) — check on every new page/component
+
+Text-first, ~65-char line length, one accent color, system font stack or one
+self-hosted font (no external font/script requests), responsive with no horizontal
+scroll, light/dark following system setting, semantic HTML, skip-to-content link,
+visible focus styles, WCAG AA contrast, descriptive alt text, respects
+`prefers-reduced-motion`.
+
+## Quality bar (section 6) — the differentiator of this project
+
+Playwright smoke tests (every route 200, one `h1`, nav works, 404 works,
+`/resume.pdf` returns a PDF, no mobile horizontal overflow), keyboard/focus tests,
+`@axe-core/playwright` on every route in light+dark (fail build on serious/critical),
+internal broken-link check blocking, external link check scheduled/non-blocking,
+Lighthouse CI mobile budgets (≥90 perf, ≥95 a11y/SEO/best-practices). Don't relax a
+budget without a written reason.
+
+## When in doubt
+
+Re-read the source PDF
+(`/Users/ryandandrow/Documents/Portfolio Website Implementation Handoff.pdf`) for
+anything not captured here — this skill is a quick-reference, not a replacement for
+section 8's full build order or the acceptance criteria in section 9.

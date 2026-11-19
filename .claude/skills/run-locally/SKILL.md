@@ -1,0 +1,60 @@
+---
+name: run-locally
+description: Start, build, or preview this Astro portfolio site locally and verify it's actually serving. Use before reporting any page/content/style change complete.
+---
+
+This is a static Astro site (TypeScript strict) with Tailwind CSS (v4, via the
+`@tailwindcss/vite` plugin — see `astro.config.mjs`). No backend, no server-side code.
+
+## Dev server
+
+```bash
+npm run dev > /tmp/portfolio-dev.log 2>&1 &
+disown
+```
+
+Astro's dev server defaults to port **4321**. If that port is in use, Astro picks the
+next free one — check `/tmp/portfolio-dev.log` for the actual `Local:` URL rather than
+assuming 4321.
+
+Wait for it to actually serve instead of sleeping a fixed amount:
+
+```bash
+until curl -sf http://localhost:4321/ >/dev/null; do sleep 0.5; done
+```
+
+Stop it by port (npm forks an `astro` child process, so killing the `npm` PID alone
+won't free the port):
+
+```bash
+lsof -ti:4321 -sTCP:LISTEN | xargs -r kill
+```
+
+## Production build
+
+```bash
+npm run build      # outputs to ./dist/
+npm run preview    # serves the built ./dist/ output, defaults to port 4321 as well
+```
+
+Always run `npm run build` (not just `npm run dev`) before declaring a step from the
+build order "done" — the content collection schema, sitemap, and some SEO tags are
+only validated/generated at build time.
+
+## Driving it in a browser
+
+- `mcp__client__openBrowserPage` — open `http://localhost:4321` (reuse an already-open
+  page for this host instead of forcing a new one).
+- `mcp__client__readPage` — accessibility snapshot; prefer this over a screenshot when
+  checking semantic structure, heading levels, or focus order, since those matter for
+  this project's a11y requirements.
+- `mcp__client__screenshotPage` — visual proof, and useful for checking responsive
+  layout (resize/viewport) and light/dark appearance.
+
+## Gotchas
+
+- There is no `.env` / server runtime — if something isn't rendering, it's a build-time
+  or markup issue, not a backend/env issue.
+- Tailwind utility classes only take effect if `src/styles/global.css` (containing
+  `@import "tailwindcss";`) is imported by the layout in use — don't skip that import
+  when creating a new layout.
