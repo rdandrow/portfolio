@@ -13,6 +13,18 @@ npm run dev > /tmp/portfolio-dev.log 2>&1 &
 disown
 ```
 
+Astro 7 detects it's being driven by an agent and auto-backgrounds the dev server as
+its own detached daemon (`astro dev status` / `astro dev stop` / `astro dev logs`)
+instead of staying attached to the process you started — so the shell job above exits
+almost immediately even though the real server keeps running. That's fine for `curl`-
+or browser-tool-driven manual checks, but it breaks anything that expects the start
+command itself to stay alive and own the server's lifecycle (notably Playwright's
+`webServer`, already worked around in `playwright.config.ts` with
+`npm run dev -- --ignore-lock`). If you need a one-off foreground server yourself
+(e.g. launching it from a script that then kills its own child PID), add
+`-- --ignore-lock` too. Before starting a fresh one, check `npx astro dev status` —
+an existing background instance from an earlier turn may already be serving 4321.
+
 Astro's dev server defaults to port **4321**. If that port is in use, Astro picks the
 next free one — check `/tmp/portfolio-dev.log` for the actual `Local:` URL rather than
 assuming 4321.
