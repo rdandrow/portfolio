@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+@theme {
+	/* TODO(user): replace with your chosen accent color and update any reference sites. */
+	--color-accent: oklch(0.58 0.19 260);
+}
+
+/* Visually hidden until focused, per the skip-to-content requirement in section 5.3. */
+.skip-link {
+	position: absolute;
+	top: -3rem;
+	left: 1rem;
+	z-index: 50;
+	border-radius: 0.25rem;
+	background-color: var(--color-accent);
+	padding: 0.5rem 1rem;
+	color: white;
+	transition: top 0.2s ease-in-out;
+}
+
+.skip-link:focus {
+	top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.skip-link {
+		transition: none;
+	}
+}

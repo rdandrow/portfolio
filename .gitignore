@@ -3,6 +3,11 @@ dist/
 # generated types
 .astro/
 
+# test artifacts
+playwright-report/
+test-results/
+coverage/
+
 # dependencies
 node_modules/
 
