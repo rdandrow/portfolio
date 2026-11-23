@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { caseStudies, type CaseStudy } from '../../lib/placeholder-case-studies';
+
+interface Props {
+	study: CaseStudy;
+}
+
+export function getStaticPaths() {
+	return caseStudies.map((study) => ({
+		params: { slug: study.slug },
+		props: { study },
+	}));
+}
+
+const { study } = Astro.props;
+---
+
+<BaseLayout title={`${study.title} — [Your Name]`} description={study.summary}>
+	<p class="text-sm text-slate-600 dark:text-slate-400">
+		{study.role} &middot; {study.status}
+	</p>
+	<h1 class="mt-2 text-3xl font-semibold">{study.title}</h1>
+	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{study.summary}</p>
+
+	<section class="mt-8">
+		<h2 class="text-xl font-semibold">Context</h2>
+		<p class="mt-2 text-slate-700 dark:text-slate-300">{study.sections.context}</p>
+	</section>
+
+	<section class="mt-8">
+		<h2 class="text-xl font-semibold">Risk or problem</h2>
+		<p class="mt-2 text-slate-700 dark:text-slate-300">{study.sections.riskOrProblem}</p>
+	</section>
+
+	<section class="mt-8">
+		<h2 class="text-xl font-semibold">Approach</h2>
+		<p class="mt-2 text-slate-700 dark:text-slate-300">{study.sections.approach}</p>
+	</section>
+
+	<section class="mt-8">
+		<h2 class="text-xl font-semibold">Tools</h2>
+		<p class="mt-2 text-slate-700 dark:text-slate-300">{study.sections.tools}</p>
+	</section>
+
+	<section class="mt-8">
+		<h2 class="text-xl font-semibold">Findings and results</h2>
+		<p class="mt-2 text-slate-700 dark:text-slate-300">{study.sections.findings}</p>
+	</section>
+
+	<section class="mt-8">
+		<h2 class="text-xl font-semibold">What's next</h2>
+		<p class="mt-2 text-slate-700 dark:text-slate-300">{study.sections.next}</p>
+	</section>
+
+	<p class="mt-8">
+		<a
+			href="/projects"
+			class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+		>
+			&larr; Back to projects
+		</a>
+	</p>
+</BaseLayout>
