@@ -1,30 +1,29 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { caseStudies } from '../../lib/placeholder-case-studies';
+import { sortByDate } from '../../lib/projects';
 
-const sorted = [...caseStudies].sort(
-	(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-);
+const projects = sortByDate(await getCollection('projects'));
 ---
 
 <BaseLayout title="Projects — [Your Name]" description="Case studies showing QA thinking: risk, approach, artifacts, findings, and outcomes.">
 	<h1 class="text-3xl font-semibold">Projects</h1>
 	<ul class="mt-8 flex flex-col gap-8">
 		{
-			sorted.map((study) => (
+			projects.map((project) => (
 				<li class="border-b border-slate-200 pb-8 last:border-b-0 dark:border-slate-800">
 					<a
-						href={`/projects/${study.slug}`}
+						href={`/projects/${project.id}`}
 						class="text-xl font-semibold text-slate-900 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-100"
 					>
-						{study.title}
+						{project.data.title}
 					</a>
-					<p class="mt-2 text-slate-700 dark:text-slate-300">{study.summary}</p>
+					<p class="mt-2 text-slate-700 dark:text-slate-300">{project.data.summary}</p>
 					<ul class="mt-3 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-400">
 						<li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">
-							{study.status}
+							{project.data.status}
 						</li>
-						{study.tags.map((tag) => (
+						{project.data.tags.map((tag) => (
 							<li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">
 								{tag}
 							</li>
