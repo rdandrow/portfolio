@@ -14,8 +14,8 @@ export const site = {
 	email: 'TODO-user@example.com',
 	resumePath: '/resume.pdf',
 	social: {
-		// TODO(user): real profile URLs.
-		github: 'https://github.com/TODO-user',
+		github: 'https://github.com/rdandrow',
+		// TODO(user): real LinkedIn profile URL.
 		linkedin: 'https://www.linkedin.com/in/TODO-user',
 	},
 } as const;
