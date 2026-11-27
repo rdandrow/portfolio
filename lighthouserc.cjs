@@ -5,26 +5,68 @@
 //                    reports to .lighthouseci/
 //
 // Budgets (mobile): performance ≥ 0.90; accessibility, best practices, SEO ≥ 0.95.
-// Change a budget only with a written reason here, in the PR, and in docs/TESTING.md.
+// Change a budget only with a written reason here, in the PR, and in docs/TESTING.md
+// (created in build order step 11).
 
-const { readdirSync } = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { existsSync, readFileSync } = require('node:fs');
+const path = require('node:path');
 
 const PORT = 4323; // distinct from dev (4321) and the Playwright preview (4322)
 const origin = `http://localhost:${PORT}`;
+const dist = path.join(__dirname, 'dist');
 
-// Every page, derived from the source so new case studies are audited automatically.
-const caseStudyRoutes = readdirSync('src/content/projects')
-	.filter((file) => file.endsWith('.md'))
-	.sort()
-	.map((file) => `/projects/${file.replace(/\.md$/, '')}`);
-const pageRoutes = ['/', '/projects', '/about', '/contact', ...caseStudyRoutes];
+/** `<loc>` values in a sitemap XML file. */
+const locs = (file) => [...readFileSync(file, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+// Every published page, read from the built sitemap (sitemap-index.xml → child
+// sitemaps) rather than re-derived from src/. That's the real published set, including
+// case studies in subfolders, and tests/e2e/seo.spec.ts already asserts it matches
+// every route. `npm run lhci` builds first.
+const sitemapIndex = path.join(dist, 'sitemap-index.xml');
+if (!existsSync(sitemapIndex)) {
+	throw new Error(`lighthouserc: ${sitemapIndex} not found. Run \`npm run build\` first (npm run lhci does).`);
+}
+const pageRoutes = locs(sitemapIndex)
+	.flatMap((sitemap) => locs(path.join(dist, new URL(sitemap).pathname)))
+	.map((url) => new URL(url).pathname)
+	.sort();
+
 // Lighthouse refuses to audit a page served with a 404 status, so the 404 page is
-// audited at /404, where `astro preview` serves the same 404.html with a 200.
+// audited at /404, where `astro preview` serves the same 404.html with a 200. Accepted
+// limitation: the real 404 *response* (status, noindex, axe, keyboard) is covered by the
+// Playwright suite (pages, seo, a11y, keyboard specs) instead.
 const notFoundRoute = '/404';
 
-// Same Chromium the Playwright suite uses (installed by `npx playwright install`), so
-// local runs and CI audit with one browser. CHROME_PATH overrides it.
+// LHCI only *warns* when the server's ready pattern never appears, then audits
+// whatever is already listening on the port. If an old preview were still on 4323,
+// the run would score a stale build. Fail fast instead: probe both loopback addresses
+// (a server may be on IPv4 or IPv6 only), and treat any accepted connection as "in use".
+const portProbe = `
+	const net = require('node:net');
+	let pending = 2, inUse = false;
+	for (const host of ['127.0.0.1', '::1']) {
+		const socket = net.connect({ port: ${PORT}, host });
+		socket.once('connect', () => { inUse = true; socket.destroy(); done(); });
+		socket.once('error', done);
+	}
+	function done() { if (--pending === 0) process.exit(inUse ? 1 : 0); }
+`;
+try {
+	execFileSync(process.execPath, ['-e', portProbe], { stdio: 'ignore', timeout: 5000 });
+} catch {
+	throw new Error(
+		`lighthouserc: port ${PORT} is already in use, so Lighthouse would audit a stale server. ` +
+			`Stop it first: lsof -ti:${PORT} -sTCP:LISTEN | xargs kill`,
+	);
+}
+
+// Same Chromium the Playwright suite uses, so local runs and CI audit with one browser.
+// CHROME_PATH overrides it.
 const chromePath = process.env.CHROME_PATH || require('@playwright/test').chromium.executablePath();
+if (!existsSync(chromePath)) {
+	throw new Error(`lighthouserc: Chromium not found at ${chromePath}. Run \`npx playwright install chromium\` (or set CHROME_PATH).`);
+}
 
 /** Assert on the median of the runs, not the best one (section 6: limit variance). */
 const median = (level, options) => [level, { ...options, aggregationMethod: 'median' }];
@@ -59,7 +101,9 @@ module.exports = {
 		collect: {
 			url: [...pageRoutes, notFoundRoute].map((route) => `${origin}${route}`),
 			startServerCommand: `npx astro preview --port ${PORT} --ignore-lock`,
-			startServerReadyPattern: 'ready',
+			// Match the exact port: if 4323 is taken, astro preview silently moves to another port
+			// and still prints "ready", and LHCI would audit whatever is already on 4323.
+			startServerReadyPattern: `localhost:${PORT}/`,
 			numberOfRuns: 3,
 			chromePath,
 			settings: {

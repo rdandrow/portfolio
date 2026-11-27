@@ -59,7 +59,9 @@ tests; `astro build` alone does not type-check.
 `lighthouserc.cjs`, reports in `.lighthouseci/reports/`). It takes ~3.5 minutes; for a
 quick check of one page, use
 `npx lhci autorun --collect.numberOfRuns=1 --collect.url=http://localhost:4323/about`
-after `npm run build`.
+after `npm run build`. The config refuses to run if anything is already listening on
+4323 (LHCI would otherwise audit that stale server), if `dist/` hasn't been built, or
+if Playwright's Chromium isn't installed. Each case gives a clear error.
 
 Always run `npm run build` (not just `npm run dev`) before declaring a step from the
 build order "done" — the content collection schema, sitemap, and some SEO tags are
