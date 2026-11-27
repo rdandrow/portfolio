@@ -10,6 +10,9 @@ export default defineConfig({
 	testDir: './tests/e2e',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
+	// External link checks hit third-party sites, which are flaky, so they never run in
+	// the normal (blocking) suite. `npm run test:links:external` opts in.
+	grepInvert: process.env.LINKS_EXTERNAL ? undefined : /@external/,
 	retries: process.env.CI ? 2 : 0,
 	// `open: 'never'` so a local failure doesn't launch a browser and block the terminal.
 	reporter: [['list'], ['html', { open: 'never' }]],

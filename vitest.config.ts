@@ -7,5 +7,21 @@ export default getViteConfig({
 		// Pin a timezone west of UTC so date-handling bugs (UTC-midnight frontmatter dates
 		// rendering as the previous day) fail on every machine, not just some.
 		env: { TZ: 'America/Los_Angeles' },
+		// `npm run test:coverage`. Section 6: coverage is a guide, not a gate, so there
+		// are no thresholds; CI (step 10) publishes the report as an artifact.
+		coverage: {
+			provider: 'v8',
+			// Site logic, plus the pure helpers behind the e2e suite (also unit-tested).
+			include: [
+				'src/lib/**/*.ts',
+				'tests/e2e/support/links.ts',
+				'tests/e2e/support/color.ts',
+				'tests/e2e/support/focus.ts',
+			],
+			// Placeholder data with no logic; covering it would only inflate the numbers.
+			exclude: ['src/lib/site.ts'],
+			reporter: ['text', 'html', 'lcov', 'json-summary'],
+			reportsDirectory: 'coverage',
+		},
 	},
 });

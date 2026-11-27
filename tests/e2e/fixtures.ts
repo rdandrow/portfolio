@@ -9,6 +9,7 @@ import {
 	ProjectsPage,
 	SitePage,
 } from './pages';
+import { AccessibilityScanner } from './support/AccessibilityScanner';
 import { SiteFiles } from './support/SiteFiles';
 
 // Every spec imports `test` and `expect` from here, never from '@playwright/test', so
@@ -24,6 +25,7 @@ interface Fixtures {
 	contactPage: ContactPage;
 	notFoundPage: NotFoundPage;
 	siteFiles: SiteFiles;
+	accessibility: AccessibilityScanner;
 }
 
 export const test = base.extend<Fixtures>({
@@ -35,6 +37,7 @@ export const test = base.extend<Fixtures>({
 	contactPage: async ({ page }, use) => use(new ContactPage(page)),
 	notFoundPage: async ({ page }, use) => use(new NotFoundPage(page)),
 	siteFiles: async ({ request }, use) => use(new SiteFiles(request)),
+	accessibility: async ({ page }, use, testInfo) => use(new AccessibilityScanner(page, testInfo)),
 });
 
 export { expect } from '@playwright/test';

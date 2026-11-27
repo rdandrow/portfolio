@@ -12,6 +12,23 @@ export class SiteFiles {
 		return this.request.get(path);
 	}
 
+	/**
+	 * Checks an external URL (scheduled, non-blocking run only). Returns `ok`, `blocked`
+	 * for sites that refuse automated requests (401/403/429/999: LinkedIn, for one), or
+	 * `broken` with the status or network error.
+	 */
+	async checkExternal(url: string): Promise<{ verdict: 'ok' | 'blocked' | 'broken'; detail: string }> {
+		try {
+			const response = await this.request.get(url, { timeout: 15_000, maxRedirects: 5 });
+			const status = response.status();
+			if (status < 400) return { verdict: 'ok', detail: String(status) };
+			if ([401, 403, 429, 999].includes(status)) return { verdict: 'blocked', detail: String(status) };
+			return { verdict: 'broken', detail: String(status) };
+		} catch (error) {
+			return { verdict: 'broken', detail: error instanceof Error ? error.message.split('\n')[0] : String(error) };
+		}
+	}
+
 	/** Every `<loc>` in the sitemap, following the sitemap index to its child sitemaps. */
 	async sitemapUrls(): Promise<string[]> {
 		const index = await this.request.get('/sitemap-index.xml');
