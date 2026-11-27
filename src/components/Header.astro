@@ -1,5 +1,6 @@
 ---
 import { site } from '../lib/site';
+import { isCurrentPage } from '../lib/url';
 
 const navItems = [
 	{ href: '/', label: 'Home' },
@@ -23,7 +24,7 @@ const currentPath = Astro.url.pathname;
 			<ul class="flex flex-wrap gap-4 text-sm">
 				{
 					navItems.map((item) => {
-						const isCurrent = currentPath === item.href;
+						const isCurrent = isCurrentPage(currentPath, item.href);
 						return (
 							<li>
 								<a
