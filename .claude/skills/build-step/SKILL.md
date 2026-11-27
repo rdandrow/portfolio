@@ -72,6 +72,9 @@ the costly multi-agent levels.
 - Rejecting a finding is fine; say why in the PR body.
 - Add a `- [x] /code-review (<level>): <N findings, how resolved>` line to the PR's
   test plan.
+- **If the branch touches `tests/e2e/`**, run the `review-e2e` skill next. It checks
+  coverage through refactors, proves new tests can fail, checks flakiness, and maps the
+  suite to section 6. Add its report section to the PR body.
 
 ## 7. Commit and PR
 
@@ -95,6 +98,7 @@ the costly multi-agent levels.
   - [x] `npm run test:e2e`: N passing
   - [x] Mutation check: <what was broken, what caught it>
   - [x] /code-review (high): <N findings, how resolved>
+  - [x] review-e2e (if tests/e2e changed): see the E2E review section
 
   ## Still placeholder (`TODO(user)`)
   <anything left for the user>

@@ -16,6 +16,7 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 - `run-locally`: dev/build/preview servers and their gotchas.
 - `playwright-e2e`: page objects, fixtures, locators, and assertions for any e2e test change.
 - `playwright-debug`: failing or flaky e2e tests.
+- `review-e2e`: after `/code-review`, on any branch that changes `tests/e2e/`.
 - `manual-browser-check`: keyboard, focus, and visual checks.
 
 ## Commands
@@ -31,7 +32,8 @@ npm run generate:images  # regenerate favicons + OG image after editing src/lib/
 
 All of `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
 Before pushing a branch, run the `/code-review` skill on it (`high main...HEAD`) and
-resolve its findings. See the `build-step` skill.
+resolve its findings, then the `review-e2e` skill if `tests/e2e/` changed. See the
+`build-step` skill.
 
 ## Where things live
 
