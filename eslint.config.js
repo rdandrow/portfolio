@@ -20,7 +20,7 @@ const locatorCall =
 	"CallExpression[callee.type='MemberExpression'][callee.property.name=/^(locator|getBy(Role|Text|Label|Placeholder|AltText|Title|TestId))$/]";
 
 export default defineConfig(
-	{ ignores: ['dist/', '.astro/', 'node_modules/', 'coverage/', 'playwright-report/', 'test-results/'] },
+	{ ignores: ['dist/', '.astro/', 'node_modules/', 'coverage/', '.lighthouseci/', 'playwright-report/', 'test-results/'] },
 	{
 		files: ['tests/e2e/**/*.ts'],
 		extends: [tseslint.configs.base, playwright.configs['flat/recommended']],
