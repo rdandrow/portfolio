@@ -3,7 +3,8 @@
 //
 //   npm run generate:images
 //
-// Rerun after changing the name, role, or accent color, and commit the output in public/.
+// Rerun after changing the name, role, or accent color, and commit the output (public/
+// and the placeholder cover in src/content/projects/).
 import { writeFile } from 'node:fs/promises';
 
 import { chromium } from '@playwright/test';
@@ -35,6 +36,13 @@ const ogHtml = `<!doctype html>
 		<div style="margin-top:24px;font-size:44px;color:#cbd5e1">${escapeHtml(site.role)}</div>
 	</div>
 	<div style="font-size:32px;color:#94a3b8">${escapeHtml(new URL(site.url).host)}</div>
+</div>
+</body></html>`;
+
+const placeholderCoverHtml = `<!doctype html>
+<html><body style="margin:0">
+<div style="box-sizing:border-box;width:1200px;height:630px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#e2e8f0 0 24px,#f1f5f9 24px 48px);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+	<div style="padding:32px 48px;border-radius:16px;background:#fff;color:#334155;font-size:48px;font-weight:600;border:4px dashed ${ACCENT}">[Placeholder cover image]</div>
 </div>
 </body></html>`;
 
@@ -77,7 +85,15 @@ try {
 	await page.setContent(ogHtml);
 	await writeFile('public/og-default.png', await page.screenshot());
 
-	console.log('Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png, og-default.png');
+	// TODO(user): placeholder cover for the placeholder case study. Real case studies
+	// should use a real (sanitized) screenshot or diagram instead.
+	await page.setContent(placeholderCoverHtml);
+	await writeFile('src/content/projects/placeholder-case-study-cover.png', await page.screenshot());
+
+	console.log(
+		'Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png, og-default.png, ' +
+			'src/content/projects/placeholder-case-study-cover.png',
+	);
 } finally {
 	await browser.close();
 }

@@ -20,8 +20,13 @@
 	color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
+/*
+ * Uses Tailwind's `dark` variant (not a raw media query) so the accent always switches
+ * together with every `dark:` utility, even if dark mode later becomes a manual toggle
+ * via `@custom-variant dark`.
+ */
+:root {
+	@variant dark {
 		--color-accent: oklch(0.72 0.14 260);
 		--color-on-accent: var(--color-slate-950);
 	}
@@ -53,8 +58,10 @@
 	*::before,
 	*::after {
 		animation-duration: 0.01ms !important;
+		animation-delay: 0s !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
 		scroll-behavior: auto !important;
 	}
 }

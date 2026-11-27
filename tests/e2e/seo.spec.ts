@@ -1,17 +1,25 @@
 import { expect, test } from '@playwright/test';
 
 import { site } from '../../src/lib/site';
+import { caseStudies, notFoundRoute, pageRoutes } from './routes';
 
 // Build order step 6 (section 8), done when "the built output contains correct meta tags
 // and a sitemap". These run against `astro preview` of the production build.
 
-const routes = [
-	{ path: '/', title: `${site.name} — ${site.role}` },
-	{ path: '/projects', title: `Projects — ${site.name}` },
-	{ path: '/projects/how-this-site-is-tested', title: `How This Site Is Tested — ${site.name}` },
-	{ path: '/about', title: `About — ${site.name}` },
-	{ path: '/contact', title: `Contact — ${site.name}` },
-];
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Exact titles for fixed pages; case study titles come from frontmatter, so check the
+// site-name suffix (the unique-titles test below catches duplicates).
+const staticTitles: Record<string, string> = {
+	'/': `${site.name} — ${site.role}`,
+	'/projects': `Projects — ${site.name}`,
+	'/about': `About — ${site.name}`,
+	'/contact': `Contact — ${site.name}`,
+};
+const routes = pageRoutes.map((path) => ({
+	path,
+	title: staticTitles[path] ?? new RegExp(`^.+ — ${escape(site.name)}$`),
+}));
 
 const absolute = (path: string) => new URL(path, site.url).href.replace(/(?<=.)\/$/, '');
 
@@ -55,7 +63,7 @@ test('every page has a unique title and description', async ({ page }) => {
 });
 
 test('the 404 page is noindex and has no canonical URL', async ({ page }) => {
-	await page.goto('/this-route-does-not-exist');
+	await page.goto(notFoundRoute);
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 	await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 });
@@ -69,6 +77,23 @@ test('the Open Graph image is served as a 1200x630 PNG', async ({ page, request 
 	await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
 	await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
 });
+
+for (const study of caseStudies.filter((s) => s.hasCover)) {
+	test(`${study.route} shares its cover as the Open Graph image`, async ({ page, request }) => {
+		await page.goto(study.route);
+		const og = (property: string) => page.locator(`meta[property="og:${property}"]`);
+		const imageUrl = new URL((await og('image').getAttribute('content'))!);
+		expect(imageUrl.pathname).not.toBe('/og-default.png');
+		const response = await request.get(imageUrl.pathname);
+		expect(response.status()).toBe(200);
+		expect(response.headers()['content-type']).toContain('image/jpeg');
+		await expect(og('image:width')).toHaveAttribute('content', /^\d+$/);
+		await expect(og('image:alt')).toHaveAttribute(
+			'content',
+			(await page.locator('main article img').first().getAttribute('alt'))!,
+		);
+	});
+}
 
 test('the sitemap lists every indexable route and not the 404 page', async ({ request }) => {
 	const index = await request.get('/sitemap-index.xml');

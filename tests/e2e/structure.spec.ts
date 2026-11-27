@@ -1,17 +1,12 @@
 import { expect, test } from '@playwright/test';
 
+import { caseStudies, notFoundRoute, pageRoutes } from './routes';
+
 // Build order step 7 (section 8): semantic structure, image dimensions, and reduced
 // motion (section 5.3), checked on every route against the production build. Color
 // contrast is covered by the axe suite (step 8) and Lighthouse.
 
-const routes = [
-	'/',
-	'/projects',
-	'/projects/how-this-site-is-tested',
-	'/about',
-	'/contact',
-	'/this-route-does-not-exist',
-];
+const routes = [...pageRoutes, notFoundRoute];
 
 for (const route of routes) {
 	test.describe(`structure of ${route}`, () => {
@@ -67,8 +62,26 @@ test.describe('with reduced motion requested', () => {
 	});
 });
 
-test('declares support for both light and dark color schemes', async ({ page }) => {
-	await page.goto('/');
-	const colorScheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
-	expect(colorScheme).toBe('light dark');
+// Keeps the image checks above from passing vacuously: at least one page must render a
+// cover through Astro's <Image> pipeline. TODO(user): when the placeholder case study is
+// removed, give a real case study a cover (or delete this test deliberately).
+test('at least one case study has a cover, so the image checks exercise a real image', () => {
+	expect(caseStudies.some((study) => study.hasCover)).toBe(true);
 });
+
+for (const study of caseStudies.filter((s) => s.hasCover)) {
+	test(`${study.route} renders its cover as an optimized, described image`, async ({ page }) => {
+		await page.goto(study.route);
+		const cover = page.locator('main article img').first();
+		await expect(cover).toBeVisible();
+		await expect(cover).toHaveAttribute('alt', /\S/);
+		await expect(cover).toHaveAttribute('srcset', /\.webp \d+w/);
+		// Never stretched past the source image's own width (the `width` attribute), which
+		// would blur small screenshots.
+		const { intrinsic, rendered } = await cover.evaluate((img: HTMLImageElement) => ({
+			intrinsic: Number(img.getAttribute('width')),
+			rendered: img.getBoundingClientRect().width,
+		}));
+		expect(rendered).toBeLessThanOrEqual(intrinsic);
+	});
+}

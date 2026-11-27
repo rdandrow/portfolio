@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, toIsoDate } from '../../lib/format';
@@ -21,13 +21,28 @@ const { project } = Astro.props;
 const { title, summary, role, status, date, tags, links, cover } = project.data;
 const { Content } = await render(project);
 
+// Use the cover as this page's share image. JPEG for the widest social-preview
+// support; capped at 1200px and never upscaled.
+const shareImage = cover
+	? await getImage({ src: cover.src, width: Math.min(1200, cover.src.width), format: 'jpg' })
+	: undefined;
+const ogImage =
+	cover && shareImage
+		? {
+				src: shareImage.src,
+				width: Number(shareImage.attributes.width),
+				height: Number(shareImage.attributes.height),
+				alt: cover.alt,
+			}
+		: undefined;
+
 const projectLinks = [
 	links?.repo && { href: links.repo, label: 'Source code' },
 	links?.demo && { href: links.demo, label: 'Live demo' },
 ].filter((link) => !!link);
 ---
 
-<BaseLayout title={title} description={summary} type="article">
+<BaseLayout title={title} description={summary} type="article" image={ogImage}>
 	<article>
 		<p class="text-sm text-slate-600 dark:text-slate-400">
 			{role} &middot; {status} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
@@ -60,10 +75,10 @@ const projectLinks = [
 					src={cover.src}
 					alt={cover.alt}
 					widths={[400, 800, 1200]}
-					sizes="(min-width: 65ch) 65ch, 100vw"
+					sizes="(min-width: 38rem) 36rem, calc(100vw - 2rem)"
 					loading="eager"
 					fetchpriority="high"
-					class="mt-8 h-auto w-full rounded-lg border border-slate-200 dark:border-slate-800"
+					class="mt-8 h-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800"
 				/>
 			)
 		}

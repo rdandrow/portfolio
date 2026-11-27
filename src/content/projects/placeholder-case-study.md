@@ -6,6 +6,9 @@ role: "TODO(user): your role on this project"
 tags: ["TODO(user)"]
 status: concept
 featured: false
+cover:
+  src: ./placeholder-case-study-cover.png
+  alt: "TODO(user): placeholder cover image; replace with a real screenshot and describe what it shows"
 ---
 
 ## Context
