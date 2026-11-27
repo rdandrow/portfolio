@@ -33,6 +33,7 @@ featured: false             # true shows it on the home page (newest 3 featured)
 links:                      # optional; http(s) only
   repo: https://github.com/...
   demo: https://...
+# cover: { src: ./foo-bar-cover.png, alt: ... }  # optional; see Style
 ---
 
 ## Context
@@ -63,8 +64,15 @@ What was found and what changed. Lead with outcomes.
   numbers the user supplied over adjectives.
 - Section headings are `##`. The page template renders the `h1` from `title`, so don't
   add a `#` heading in the body.
-- `cover` exists in the schema but isn't rendered yet (step 7 moves it to Astro's
-  `image()` with required alt text). Don't rely on it until then.
+- Optional cover image: put the file next to the Markdown file (or in `src/assets/`) and
+  reference it relatively. Astro optimizes it (WebP `srcset`, width/height); files in
+  `public/` are NOT optimized. `alt` is required and must describe what the image shows:
+
+  ```yaml
+  cover:
+    src: ./foo-bar-cover.png
+    alt: Playwright HTML report showing 28 passing checks across 6 routes
+  ```
 
 ## Verify
 

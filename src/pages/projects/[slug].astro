@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, toIsoDate } from '../../lib/format';
@@ -17,7 +18,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, summary, role, status, date, tags, links } = project.data;
+const { title, summary, role, status, date, tags, links, cover } = project.data;
 const { Content } = await render(project);
 
 const projectLinks = [
@@ -50,6 +51,20 @@ const projectLinks = [
 						</li>
 					))}
 				</ul>
+			)
+		}
+
+		{
+			cover && (
+				<Image
+					src={cover.src}
+					alt={cover.alt}
+					widths={[400, 800, 1200]}
+					sizes="(min-width: 65ch) 65ch, 100vw"
+					loading="eager"
+					fetchpriority="high"
+					class="mt-8 h-auto w-full rounded-lg border border-slate-200 dark:border-slate-800"
+				/>
 			)
 		}
 
