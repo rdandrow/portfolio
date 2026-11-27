@@ -55,6 +55,12 @@ dev server. A leftover dev daemon on 4321 can't be mistaken for it.
 Run `npm run check` (`astro check`: type-checks `.astro` and `.ts` files) alongside the
 tests; `astro build` alone does not type-check.
 
+`npm run lhci` builds and serves `dist/` on port **4323** for Lighthouse CI (config in
+`lighthouserc.cjs`, reports in `.lighthouseci/reports/`). It takes ~3.5 minutes; for a
+quick check of one page, use
+`npx lhci autorun --collect.numberOfRuns=1 --collect.url=http://localhost:4323/about`
+after `npm run build`.
+
 Always run `npm run build` (not just `npm run dev`) before declaring a step from the
 build order "done" — the content collection schema, sitemap, and some SEO tags are
 only validated/generated at build time.

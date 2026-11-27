@@ -85,8 +85,12 @@ Playwright smoke tests (every route 200, one `h1`, nav works, 404 works,
 `/resume.pdf` returns a PDF, no mobile horizontal overflow), keyboard/focus tests,
 `@axe-core/playwright` on every route in light+dark (fail build on serious/critical),
 internal broken-link check blocking, external link check scheduled/non-blocking,
-Lighthouse CI mobile budgets (≥90 perf, ≥95 a11y/SEO/best-practices). Don't relax a
-budget without a written reason.
+Lighthouse CI mobile budgets (≥90 perf, ≥95 a11y/SEO/best-practices) in
+`lighthouserc.cjs`, asserted on the median of 3 runs. Don't relax a budget without a
+written reason. Two audits are tightened to hard errors because their category budget
+alone lets them through: `color-contrast` (one failure scores exactly 0.95) and
+`errors-in-console`. `/404` skips only the SEO *category* (it's `noindex` by design);
+its individual SEO audits are still asserted.
 
 ## When in doubt
 
