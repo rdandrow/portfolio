@@ -10,9 +10,10 @@ import { chromium } from '@playwright/test';
 
 import { site } from '../src/lib/site.ts';
 
-// Keep in sync with --color-accent in src/styles/global.css (oklch(0.58 0.19 260)).
+// Keep in sync with the light-mode --color-accent in src/styles/global.css
+// (oklch(0.52 0.19 260)); white on it is 5.7:1.
 // Hex here because favicon SVG renderers don't all support oklch.
-const ACCENT = '#2d74e8';
+const ACCENT = '#1961d4';
 
 // TODO(user): placeholder mark (a check in a rounded square) until a real logo or
 // monogram is chosen.

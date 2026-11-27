@@ -72,6 +72,13 @@ scroll, light/dark following system setting, semantic HTML, skip-to-content link
 visible focus styles, WCAG AA contrast, descriptive alt text, respects
 `prefers-reduced-motion`.
 
+Color: `--color-accent` has a light shade and a dark-mode override in
+`src/styles/global.css`, because link text in one blue can't reach 4.5:1 on both white
+and slate-900. Any new accent color (the user's pick) needs both shades checked. Text on
+an accent background uses `--color-on-accent`. Lighthouse runs in the system's color
+scheme by default; check both with
+`--chrome-flags="--blink-settings=preferredColorScheme=1"` (light) / `=0` (dark).
+
 ## Quality bar (section 6) — the differentiator of this project
 
 Playwright smoke tests (every route 200, one `h1`, nav works, 404 works,
