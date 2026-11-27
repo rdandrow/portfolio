@@ -6,6 +6,15 @@ import tseslint from 'typescript-eslint';
 // Scoped to the Playwright suite for now. Build order step 10 extends linting (and adds
 // Prettier) to the rest of the repo, including .astro files.
 
+// Hand-rolled sleeps (`await new Promise((r) => setTimeout(r, 500))`) slip past
+// playwright/no-wait-for-timeout, so ban the timer calls themselves in the e2e suite.
+const hardWaits = [
+	{
+		selector: "CallExpression[callee.name=/^set(Timeout|Interval)$/]",
+		message: 'No hard waits: rely on auto-waiting, web-first assertions, or expect.poll.',
+	},
+];
+
 // Locator-building calls (`x.locator(...)`, `x.getByRole(...)`, ...) on any object.
 const locatorCall =
 	"CallExpression[callee.type='MemberExpression'][callee.property.name=/^(locator|getBy(Role|Text|Label|Placeholder|AltText|Title|TestId))$/]";
@@ -39,6 +48,26 @@ export default defineConfig(
 			// Loops that generate one test per route are intentional; `for` inside a test
 			// body over static data is fine too.
 			'playwright/no-conditional-in-test': 'off',
+			'no-restricted-syntax': ['error', ...hardWaits],
+		},
+	},
+	{
+		// Page objects and support helpers expose locators, actions, and queries; assertions
+		// live in specs.
+		files: ['tests/e2e/pages/**/*.ts', 'tests/e2e/support/**/*.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: '@playwright/test',
+							importNames: ['expect'],
+							message: 'Keep assertions in specs; page objects expose locators, actions, and queries.',
+						},
+					],
+				},
+			],
 		},
 	},
 	{
@@ -48,8 +77,10 @@ export default defineConfig(
 		rules: {
 			// Matches on any receiver (`page`, `sitePage.main`, a renamed variable), not just
 			// an identifier called `page`.
+			// Repeats hardWaits: a later config's options replace an earlier one's for the same rule.
 			'no-restricted-syntax': [
 				'error',
+				...hardWaits,
 				{
 					selector: locatorCall,
 					message: 'Define locators in a page object under tests/e2e/pages, not in specs.',

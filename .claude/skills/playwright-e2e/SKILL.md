@@ -57,7 +57,7 @@ test('opens a case study from its card', async ({ projectsPage, caseStudyPage, p
   one test per route (`for (const route of pageRoutes) test(...)`), so new pages and
   case studies are covered automatically. Extend it rather than hardcoding strings.
 - **Assertions live in specs**, not page objects (team convention; the docs allow
-  either).
+  either). Importing `expect` in `pages/` or `support/` is a lint error.
 
 ## Locators (in page objects)
 
@@ -114,8 +114,9 @@ export class AboutPage extends SitePage {
   `.toHaveText()`, `.toHaveAttribute()`, `.toHaveCount()`, `.toHaveCSS()`,
   `expect(page).toHaveURL()`. They auto-retry. Never `expect(await x.isVisible())`,
   `expect(await x.count())`, or `expect(await x.getAttribute())` (lint error).
-- **No hard waits.** `page.waitForTimeout`, `waitForSelector`, `waitForNavigation`, and
-  `networkidle` are lint errors. Actions auto-wait for actionability, and web-first
+- **No hard waits.** `page.waitForTimeout`, `waitForSelector`, `waitForNavigation`,
+  `networkidle`, and hand-rolled sleeps (`setTimeout` / `setInterval` anywhere in
+  `tests/e2e`) are lint errors. Actions auto-wait for actionability, and web-first
   assertions wait for state. For a value that isn't a locator, use
   `await expect.poll(() => fn()).toBe(x)` or `await expect(async () => {...}).toPass()`.
   Measurements (`boundingBox()`, computed styles via a page-object query) go through

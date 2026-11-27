@@ -57,12 +57,11 @@ export const caseStudyRoutes = caseStudies.map((study) => study.route);
 /** The home page shows at most this many featured case studies (src/pages/index.astro). */
 export const maxFeaturedOnHome = 3;
 
-/** Titles the home page should list as featured, newest first. */
-export const expectedFeaturedTitles = caseStudies
+/** Case studies the home page should list as featured, newest first. */
+export const expectedFeatured = caseStudies
 	.filter((study) => study.featured)
 	.toSorted((a, b) => b.date.getTime() - a.date.getTime())
-	.slice(0, maxFeaturedOnHome)
-	.map((study) => study.title);
+	.slice(0, maxFeaturedOnHome);
 
 /** Expected `<title>` for every indexable page. */
 export const pageTitles: Record<string, string> = {

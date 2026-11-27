@@ -52,6 +52,13 @@ export class SitePage {
 		);
 	}
 
+	/** How far the page scrolls horizontally past the viewport, in CSS pixels (0 = no overflow). */
+	async horizontalOverflow(): Promise<number> {
+		return this.page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		);
+	}
+
 	/** Heading levels inside `main`, in document order, e.g. `[1, 2, 3, 2]`. */
 	async headingLevels(): Promise<number[]> {
 		return this.main

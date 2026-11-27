@@ -60,7 +60,14 @@ with `git status --short`. A test that still passes under its mutation is the mo
 important finding this review produces: it's vacuous.
 
 Keep mutations small and batch related ones into a single build where you can (each
-e2e run rebuilds the site). Covering every new test with at least one mutation matters
+e2e run rebuilds the site). When batching, **keep one backup per file, taken before its
+first mutation**, or restore in reverse order. If two mutations hit the same file, a
+second copy captures the already-mutated file, and a forward-order restore leaves the
+first mutation in place. Always finish with `git diff src/ public/` showing nothing.
+
+For content-derived expectations, do a **control run** first: change only content (e.g.
+flip `featured`) and confirm everything still passes, which proves the expectation
+follows the source. Then add the site mutation on top and confirm it fails. Covering every new test with at least one mutation matters
 more than exhaustive mutations per test.
 
 ## 3. Flakiness

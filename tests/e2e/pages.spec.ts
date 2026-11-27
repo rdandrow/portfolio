@@ -1,4 +1,4 @@
-import { caseStudies, expectedFeaturedTitles, pageRoutes, pageTitles } from './data/routes';
+import { caseStudies, expectedFeatured, notFoundRoute, pageRoutes, pageTitles } from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -18,12 +18,26 @@ test.describe('every page', () => {
 	}
 });
 
+// Section 6: "the mobile viewport has no horizontal overflow". 320px is the WCAG reflow width.
+test.describe('at a 320px-wide mobile viewport', () => {
+	test.use({ viewport: { width: 320, height: 640 } });
+
+	for (const route of [...pageRoutes, notFoundRoute]) {
+		test(`${route} has no horizontal overflow`, async ({ sitePage }) => {
+			await sitePage.goto(route);
+
+			await expect.poll(() => sitePage.horizontalOverflow()).toBe(0);
+		});
+	}
+});
+
 test.describe('home page', () => {
 	test('hero links to GitHub, LinkedIn, the résumé, and email', async ({ homePage }) => {
 		await homePage.open();
 
-		await expect(homePage.heroLink('GitHub')).toBeVisible();
-		await expect(homePage.heroLink('LinkedIn')).toBeVisible();
+		for (const label of ['GitHub', 'LinkedIn', 'Résumé (PDF)', 'Email'] as const) {
+			await expect(homePage.heroLink(label)).toBeVisible();
+		}
 		await expect(homePage.heroLink('Résumé (PDF)')).toHaveAttribute('href', '/resume.pdf');
 		await expect(homePage.heroLink('Email')).toHaveAttribute('href', /^mailto:/);
 	});
@@ -32,7 +46,10 @@ test.describe('home page', () => {
 		await homePage.open();
 
 		// An empty list (nothing featured) asserts the section renders no cards.
-		await expect(homePage.featuredProjectTitles).toHaveText(expectedFeaturedTitles);
+		await expect(homePage.featuredProjectLinks).toHaveText(expectedFeatured.map((study) => study.title));
+		for (const study of expectedFeatured) {
+			await expect(homePage.featuredProjectLink(study.title)).toHaveAttribute('href', study.route);
+		}
 	});
 });
 
