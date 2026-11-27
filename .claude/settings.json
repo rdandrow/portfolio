@@ -1,15 +1,34 @@
 {
   "permissions": {
     "allow": [
+      "Bash(npm run check)",
       "Bash(npm run test:unit)",
+      "Bash(npm run test:unit *)",
       "Bash(npm run test:unit:watch)",
       "Bash(npm run test:e2e)",
       "Bash(npm run test:e2e *)",
       "Bash(npm run build)",
       "Bash(npm run dev)",
       "Bash(npm run preview)",
+      "Bash(npm run generate:images)",
       "Bash(npx vitest*)",
-      "Bash(npx playwright test*)"
+      "Bash(npx playwright test*)",
+      "Bash(npx astro check*)",
+      "Bash(npx astro dev status)",
+      "Bash(npx astro dev stop)",
+      "Bash(npx astro preview status)",
+      "Bash(npx astro preview stop)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(gh pr list*)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr checks*)",
+      "Bash(gh pr diff*)",
+      "Bash(gh run list*)",
+      "Bash(gh run view*)"
     ]
   }
 }
