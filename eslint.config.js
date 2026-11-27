@@ -85,6 +85,12 @@ export default defineConfig(
 					selector: locatorCall,
 					message: 'Define locators in a page object under tests/e2e/pages, not in specs.',
 				},
+				{
+					// Raw DOM queries and input devices bypass page objects just like raw locators.
+					selector:
+						"CallExpression[callee.property.name=/^(evaluate|evaluateAll|evaluateHandle|\\$eval|\\$\\$eval)$/], MemberExpression[property.name=/^(keyboard|mouse|touchscreen)$/]",
+					message: 'Put DOM queries and keyboard/mouse actions in a page object method, not in specs.',
+				},
 			],
 			'no-restricted-imports': [
 				'error',

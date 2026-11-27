@@ -53,8 +53,10 @@ test('opens a case study from its card', async ({ projectsPage, caseStudyPage, p
   error). Ask for page objects as fixtures; don't `new` them in specs.
 - **No locators in specs.** Any `.locator(...)` / `.getBy*(...)` call in a `*.spec.ts`
   is a lint error, on any receiver (`page`, `sitePage.main`, ...). If a spec needs an
-  element, add a `readonly` locator or a method to the page object. Using `page` for
-  `toHaveURL`, `toHaveTitle`, and `page.title()` is fine.
+  element, add a `readonly` locator or a method to the page object. The same goes for
+  `evaluate*` / `$eval` and `keyboard` / `mouse` (lint errors in specs; use page-object
+  methods like `pressTab()` or `tabThroughPage()`). Using `page` for `toHaveURL`,
+  `toHaveTitle`, and `page.title()` is fine.
 - **Arrange / act / assert**, separated by blank lines. Test titles describe
   user-visible behavior ("opens a case study from its card"), not implementation.
 - **Isolated tests.** Each test navigates itself; never depend on another test's state
