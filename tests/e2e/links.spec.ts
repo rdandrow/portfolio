@@ -35,14 +35,13 @@ test.describe('external links', { tag: ['@links', '@external'] }, () => {
 		test.setTimeout(120_000);
 		const { external } = await crawlSite(sitePage, siteFiles, new URL(baseURL!).origin, ['/', notFoundRoute]);
 
-		const failures: string[] = [];
-		for (const [url, linkedFrom] of external) {
-			const { verdict, detail } = await siteFiles.checkExternal(url);
-			const line = `${url} (${detail}) linked from ${[...linkedFrom].join(', ')}`;
-			testInfo.annotations.push({ type: `external link: ${verdict}`, description: line });
-			if (verdict === 'broken') failures.push(line);
-		}
+		const results = await siteFiles.checkExternalAll([...external.keys()]);
 
-		expect(failures).toEqual([]);
+		const format = ({ url, detail }: { url: string; detail: string }) =>
+			`${url} (${detail}) linked from ${[...(external.get(url) ?? [])].join(', ')}`;
+		for (const result of results) {
+			testInfo.annotations.push({ type: `external link: ${result.verdict}`, description: format(result) });
+		}
+		expect(results.filter((result) => result.verdict === 'broken').map(format)).toEqual([]);
 	});
 });

@@ -29,6 +29,26 @@ export class SiteFiles {
 		}
 	}
 
+	/**
+	 * Checks many external URLs, `concurrency` at a time, so a few slow hosts can't push
+	 * the run past its timeout before anything is reported. Results keep input order.
+	 */
+	async checkExternalAll(
+		urls: string[],
+		concurrency = 6,
+	): Promise<{ url: string; verdict: 'ok' | 'blocked' | 'broken'; detail: string }[]> {
+		const results: { url: string; verdict: 'ok' | 'blocked' | 'broken'; detail: string }[] = new Array(urls.length);
+		let next = 0;
+		const worker = async () => {
+			while (next < urls.length) {
+				const index = next++;
+				results[index] = { url: urls[index], ...(await this.checkExternal(urls[index])) };
+			}
+		};
+		await Promise.all(Array.from({ length: Math.min(concurrency, urls.length) }, worker));
+		return results;
+	}
+
 	/** Every `<loc>` in the sitemap, following the sitemap index to its child sitemaps. */
 	async sitemapUrls(): Promise<string[]> {
 		const index = await this.request.get('/sitemap-index.xml');

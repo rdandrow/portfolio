@@ -23,6 +23,7 @@ export async function crawlSite(
 	startPaths: string[],
 ): Promise<CrawlResult> {
 	const pages = new Set<string>();
+	const idsByPage = new Map<string, Set<string>>();
 	const checked = new Map<string, boolean>(); // path → reachable
 	const broken: string[] = [];
 	const external = new Map<string, Set<string>>();
@@ -60,6 +61,7 @@ export async function crawlSite(
 		pages.add(path);
 		checked.set(path, true);
 		await sitePage.goto(path);
+		idsByPage.set(path, new Set(await sitePage.elementIds()));
 
 		for (const href of await sitePage.linkHrefs()) {
 			const target = note(href, path);
@@ -72,14 +74,13 @@ export async function crawlSite(
 		}
 	}
 
-	// Fragment targets: the page must contain an element with that id.
-	const byPath = Map.groupBy(fragments, (fragment) => fragment.path);
-	for (const [path, refs] of byPath) {
-		if (!checked.get(path)) continue; // already reported as broken
-		await sitePage.goto(path);
-		for (const { hash, from } of refs) {
-			if (!(await sitePage.hasElementWithId(hash))) broken.push(`${path}#${hash} (no such id) linked from ${from}`);
-		}
+	// Fragment targets: the page must contain an element with that id. Ids were collected
+	// on each page's first visit, so this needs no extra navigation. Fragments on
+	// non-HTML files (e.g. /resume.pdf#page=2) can't be checked this way and are skipped;
+	// broken targets were already reported above.
+	for (const { path, hash, from } of fragments) {
+		const ids = idsByPage.get(path);
+		if (ids && !ids.has(hash)) broken.push(`${path}#${hash} (no such id) linked from ${from}`);
 	}
 
 	return { pages, broken: [...new Set(broken)], external };

@@ -42,11 +42,6 @@ export class SitePage {
 		return this.page.goto(path);
 	}
 
-	/** Moves keyboard focus to the first focusable element: the skip link. */
-	async focusSkipLink(): Promise<void> {
-		await this.page.keyboard.press('Tab');
-	}
-
 	/**
 	 * The skip link's longest computed transition duration, in seconds (handles lists
 	 * like "0.2s, 0s" and any serialization, e.g. "1e-05s").
@@ -76,16 +71,20 @@ export class SitePage {
 	}
 
 	/**
-	 * Every keyboard-reachable element in DOM order (what Tab should visit, given no
-	 * positive tabindex), described the same way as `focusState().id`.
+	 * Elements Tab must reach: links, form controls, and anything with tabindex ≥ 0 that
+	 * is visible and not inert. A floor, not the full list: browsers also stop on scroll
+	 * containers, media controls, and iframes, so specs check every one of these is
+	 * visited, not that nothing else is.
 	 */
-	async tabbableElements(): Promise<string[]> {
+	async expectedTabStops(): Promise<{ domIndex: number; id: string }[]> {
 		return this.page.evaluate(() => {
+			// Labels are for failure messages only; tests compare `domIndex`.
 			const label = (el: Element) => {
 				const href = el.getAttribute('href');
 				const text = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ');
 				return `${el.tagName.toLowerCase()}${href ? ` ${href}` : ''} "${text.slice(0, 60)}"`;
 			};
+			const all = [...document.querySelectorAll('*')];
 			const selector = [
 				'a[href]',
 				'button:not([disabled])',
@@ -99,7 +98,7 @@ export class SitePage {
 			return [...document.querySelectorAll(selector)]
 				.filter((el) => (el as HTMLElement).tabIndex >= 0 && !el.closest('[inert]'))
 				.filter((el) => el.checkVisibility({ visibilityProperty: true }))
-				.map(label);
+				.map((el) => ({ domIndex: all.indexOf(el), id: label(el) }));
 		});
 	}
 
@@ -110,41 +109,76 @@ export class SitePage {
 		);
 	}
 
+	/**
+	 * Presses Tab from the top of the page until focus leaves it, recording every stop.
+	 * Reaching `maxStops` without leaving means a keyboard trap (`leftPage: false`).
+	 * Each stop carries the element's resting outline/box-shadow, captured before any
+	 * focus, so a test can tell whether focus visibly changed anything.
+	 */
+	async tabThroughPage(maxStops = 200): Promise<{ stops: FocusState[]; leftPage: boolean }> {
+		const resting = await this.page.evaluate(() =>
+			[...document.querySelectorAll('*')].map((el) => {
+				const style = getComputedStyle(el);
+				return {
+					outlineSignature: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
+					boxShadow: style.boxShadow,
+				};
+			}),
+		);
+		const stops: FocusState[] = [];
+		for (let i = 0; i < maxStops; i++) {
+			await this.pressTab();
+			const snapshot = await this.focusSnapshot();
+			if (!snapshot) return { stops, leftPage: true };
+			stops.push({ ...snapshot, resting: resting[snapshot.domIndex] });
+		}
+		return { stops, leftPage: false };
+	}
+
 	/** What has focus and how its focus indicator is drawn; `null` if nothing does. */
-	async focusState(): Promise<FocusState | null> {
+	async focusSnapshot(): Promise<Omit<FocusState, 'resting'> | null> {
 		return this.page.evaluate(() => {
 			const el = document.activeElement;
 			if (!el || el === document.body) return null;
 
+			// Labels are for failure messages only; tests compare `domIndex`.
 			const label = (node: Element) => {
 				const href = node.getAttribute('href');
 				const text = (node.getAttribute('aria-label') ?? node.textContent ?? '').trim().replace(/\s+/g, ' ');
 				return `${node.tagName.toLowerCase()}${href ? ` ${href}` : ''} "${text.slice(0, 60)}"`;
 			};
-			// Any CSS color (including oklch) → sRGB via a 1px canvas; null if transparent.
-			const toRgb = (css: string): [number, number, number] | null => {
-				const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+			// Any CSS color (including oklch) → sRGB + alpha via a 1px canvas.
+			const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+			const toRgba = (css: string): [number, number, number, number] | null => {
 				if (!ctx) return null;
+				ctx.clearRect(0, 0, 1, 1);
 				ctx.fillStyle = css;
 				ctx.fillRect(0, 0, 1, 1);
 				const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-				return a === 0 ? null : [r, g, b];
+				return [r, g, b, a / 255];
 			};
-			// The outline is drawn outside the element, so its backdrop is the nearest
-			// ancestor with an opaque background.
-			let backdrop: [number, number, number] | null = null;
-			for (let node = el.parentElement; node && !backdrop; node = node.parentElement) {
-				backdrop = toRgb(getComputedStyle(node).backgroundColor);
+			// The outline is drawn outside the element, against its ancestors' backgrounds:
+			// collect them nearest first until one is opaque (semi-transparent ones blend).
+			const backdropLayers: [number, number, number, number][] = [];
+			for (let node = el.parentElement; node; node = node.parentElement) {
+				const layer = toRgba(getComputedStyle(node).backgroundColor);
+				if (!layer || layer[3] === 0) continue;
+				backdropLayers.push(layer);
+				if (layer[3] >= 1) break;
 			}
 
 			const style = getComputedStyle(el);
 			return {
 				id: label(el),
-				outlineStyle: style.outlineStyle,
-				outlineWidthPx: parseFloat(style.outlineWidth) || 0,
-				outlineColor: toRgb(style.outlineColor),
+				domIndex: [...document.querySelectorAll('*')].indexOf(el),
+				outline: {
+					style: style.outlineStyle,
+					widthPx: parseFloat(style.outlineWidth) || 0,
+					color: toRgba(style.outlineColor),
+					signature: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
+				},
 				boxShadow: style.boxShadow,
-				backdrop: backdrop ?? [255, 255, 255],
+				backdropLayers,
 			};
 		});
 	}
@@ -174,8 +208,9 @@ export class SitePage {
 		}));
 	}
 
-	async hasElementWithId(id: string): Promise<boolean> {
-		return this.page.evaluate((target) => document.getElementById(target) !== null, id);
+	/** Every element id on the page: the targets `#fragment` links can point at. */
+	async elementIds(): Promise<string[]> {
+		return this.page.evaluate(() => [...document.querySelectorAll('[id]')].map((el) => el.id));
 	}
 
 	/** Heading levels inside `main`, in document order, e.g. `[1, 2, 3, 2]`. */

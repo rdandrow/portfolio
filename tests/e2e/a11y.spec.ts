@@ -1,4 +1,4 @@
-import { notFoundRoute, pageRoutes } from './data/routes';
+import { allRoutes } from './data/routes';
 import { expect, test } from './fixtures';
 
 // Section 6: an axe scan (via @axe-core/playwright) of every route, in light and dark
@@ -9,7 +9,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	test.describe(`axe in ${colorScheme} mode`, { tag: '@a11y' }, () => {
 		test.use({ colorScheme });
 
-		for (const route of [...pageRoutes, notFoundRoute]) {
+		for (const route of allRoutes) {
 			test(`${route} has no serious or critical violations`, async ({ sitePage, accessibility }, testInfo) => {
 				await sitePage.goto(route);
 

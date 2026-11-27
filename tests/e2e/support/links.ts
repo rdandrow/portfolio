@@ -25,11 +25,20 @@ export function classifyLink(href: string, pageUrl: string, origin: string): Lin
 	}
 
 	if (url.origin === origin) {
-		return { kind: 'internal', path: url.pathname, hash: decodeURIComponent(url.hash.slice(1)) };
+		return { kind: 'internal', path: url.pathname, hash: decodeFragment(url.hash.slice(1)) };
 	}
 
 	url.hash = '';
 	return { kind: 'external', url: url.href };
+}
+
+/** Percent-decodes a fragment, keeping it as written if the encoding is malformed. */
+function decodeFragment(fragment: string): string {
+	try {
+		return decodeURIComponent(fragment);
+	} catch {
+		return fragment;
+	}
 }
 
 /** The candidate URLs in an `srcset` attribute, without their width/density descriptors. */

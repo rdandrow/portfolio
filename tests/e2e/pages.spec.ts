@@ -1,4 +1,4 @@
-import { caseStudies, expectedFeatured, notFoundRoute, pageRoutes, pageTitles } from './data/routes';
+import { allRoutes, caseStudies, expectedFeatured, pageRoutes, pageTitles } from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -22,7 +22,7 @@ test.describe('every page', () => {
 test.describe('at a 320px-wide mobile viewport', () => {
 	test.use({ viewport: { width: 320, height: 640 } });
 
-	for (const route of [...pageRoutes, notFoundRoute]) {
+	for (const route of allRoutes) {
 		test(`${route} has no horizontal overflow`, async ({ sitePage }) => {
 			await sitePage.goto(route);
 

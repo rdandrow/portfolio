@@ -1,4 +1,4 @@
-import { caseStudies, notFoundRoute, pageRoutes } from './data/routes';
+import { allRoutes, caseStudies } from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -6,8 +6,8 @@ import { HomePage } from './pages';
 // motion (section 5.3), on every route against the production build. Color contrast is
 // covered by the axe suite (step 8) and Lighthouse.
 
-for (const route of [...pageRoutes, notFoundRoute]) {
-	test.describe(`structure of ${route}`, () => {
+for (const route of allRoutes) {
+	test.describe(`structure of ${route}`, { tag: '@a11y' }, () => {
 		test('has one banner, main, and contentinfo, a labeled primary nav, and a lang', async ({ sitePage }) => {
 			await sitePage.goto(route);
 
@@ -42,13 +42,13 @@ for (const route of [...pageRoutes, notFoundRoute]) {
 	});
 }
 
-test.describe('with reduced motion requested', () => {
+test.describe('with reduced motion requested', { tag: '@a11y' }, () => {
 	test.use({ reducedMotion: 'reduce' });
 
 	test('the skip link appears without animating', async ({ sitePage }) => {
 		await sitePage.goto(HomePage.path);
 
-		await sitePage.focusSkipLink();
+		await sitePage.pressTab();
 
 		await expect(sitePage.skipLink).toBeFocused();
 		// Effectively instant: compare numerically rather than one serialization ("1e-05s").

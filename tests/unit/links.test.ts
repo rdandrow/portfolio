@@ -60,6 +60,14 @@ describe('classifyLink', () => {
 		expect(classifyLink('http://[broken', onPage, origin)).toMatchObject({ kind: 'skip' });
 	});
 
+	it('keeps a malformed percent-encoded fragment as-is instead of throwing', () => {
+		expect(classifyLink('#100%-coverage', onPage, origin)).toEqual({
+			kind: 'internal',
+			path: '/projects',
+			hash: '100%-coverage',
+		});
+	});
+
 	it('skips an empty href', () => {
 		expect(classifyLink('', onPage, origin)).toMatchObject({ kind: 'skip' });
 	});
