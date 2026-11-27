@@ -1,113 +1,129 @@
-import { expect, test } from '@playwright/test';
+import { caseStudies, maxFeaturedOnHome, pageRoutes, pageTitles } from './data/routes';
+import { expect, test } from './fixtures';
+import { HomePage } from './pages';
 
-import { caseStudyRoutes, notFoundRoute } from './routes';
+// Smoke and page-behavior tests (section 6; build order step 4): every route returns 200
+// with the expected title and exactly one h1, navigation works, unknown routes show the
+// 404 page, and /resume.pdf is a PDF.
 
-// Page behavior tests written before each page exists (outside-in TDD, build order step 4,
-// section 8): every route in section 5.1 returns 200, has the expected title, and exactly
-// one h1.
+test.describe('every page', () => {
+	for (const route of pageRoutes) {
+		test(`${route} responds 200 with its title and exactly one h1`, async ({ sitePage, page }) => {
+			const response = await sitePage.goto(route);
 
-test.describe('home page', () => {
-	test('responds with 200, a title, and exactly one h1', async ({ page }) => {
-		const response = await page.goto('/');
-		expect(response?.status()).toBe(200);
-		await expect(page).toHaveTitle(/.+/);
-		await expect(page.locator('main h1')).toHaveCount(1);
-	});
-
-	// Section 5.1 / 12: the first screen links to GitHub, LinkedIn, the résumé, and email.
-	test('hero links to GitHub, LinkedIn, the résumé, and email', async ({ page }) => {
-		await page.goto('/');
-		const main = page.locator('main');
-		await expect(main.getByRole('link', { name: 'GitHub' })).toBeVisible();
-		await expect(main.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
-		await expect(main.locator('a[href="/resume.pdf"]')).toBeVisible();
-		await expect(main.locator('a[href^="mailto:"]')).toBeVisible();
-	});
-
-	test('lists featured projects that link to their case studies', async ({ page }) => {
-		await page.goto('/');
-		const featured = page.getByRole('region', { name: 'Featured projects' });
-		const links = featured.locator('a[href^="/projects/"]');
-		await expect(links.first()).toBeVisible();
-		expect(await links.count()).toBeLessThanOrEqual(3);
-	});
-});
-
-test.describe('projects index', () => {
-	test('responds with 200, a title, and exactly one h1', async ({ page }) => {
-		const response = await page.goto('/projects');
-		expect(response?.status()).toBe(200);
-		await expect(page).toHaveTitle(/.+/);
-		await expect(page.locator('main h1')).toHaveCount(1);
-	});
-
-	test('links to a case study page', async ({ page }) => {
-		await page.goto('/projects');
-		const firstCaseStudyLink = page.locator('a[href^="/projects/"]').first();
-		await expect(firstCaseStudyLink).toBeVisible();
-		await firstCaseStudyLink.click();
-		await expect(page.locator('main h1')).toHaveCount(1);
-	});
-});
-
-test.describe('case study pages', () => {
-	for (const route of caseStudyRoutes) {
-		test(`${route} responds with 200, a title, and exactly one h1`, async ({ page }) => {
-			const response = await page.goto(route);
 			expect(response?.status()).toBe(200);
-			await expect(page).toHaveTitle(/.+/);
-			await expect(page.locator('main h1')).toHaveCount(1);
+			await expect(page).toHaveTitle(pageTitles[route]);
+			await expect(sitePage.heading).toHaveCount(1);
 		});
 	}
 });
 
-test.describe('about page', () => {
-	test('responds with 200, a title, and exactly one h1', async ({ page }) => {
-		const response = await page.goto('/about');
-		expect(response?.status()).toBe(200);
-		await expect(page).toHaveTitle(/.+/);
-		await expect(page.locator('main h1')).toHaveCount(1);
+test.describe('home page', () => {
+	test('hero links to GitHub, LinkedIn, the résumé, and email', async ({ homePage }) => {
+		await homePage.open();
+
+		await expect(homePage.heroLink('GitHub')).toBeVisible();
+		await expect(homePage.heroLink('LinkedIn')).toBeVisible();
+		await expect(homePage.heroLink('Résumé (PDF)')).toHaveAttribute('href', '/resume.pdf');
+		await expect(homePage.heroLink('Email')).toHaveAttribute('href', /^mailto:/);
 	});
 
-	test('links to the resume download', async ({ page }) => {
-		await page.goto('/about');
-		await expect(page.locator('a[href="/resume.pdf"]')).toHaveCount(1);
+	test('lists the newest featured case studies, up to three', async ({ homePage }) => {
+		const featured = caseStudies.filter((study) => study.featured);
+		await homePage.open();
+
+		await expect(homePage.featuredProjects).toHaveCount(Math.min(featured.length, maxFeaturedOnHome));
+		await expect(homePage.featuredProjects.first()).toBeVisible();
+	});
+});
+
+test.describe('projects index', () => {
+	test('lists every case study', async ({ projectsPage }) => {
+		await projectsPage.open();
+
+		await expect(projectsPage.projectCards).toHaveCount(caseStudies.length);
+		for (const study of caseStudies) {
+			await expect(projectsPage.projectLink(study.title)).toBeVisible();
+		}
+	});
+
+	test('opens a case study from its card', async ({ projectsPage, caseStudyPage, page }) => {
+		const [study] = caseStudies;
+		await projectsPage.open();
+
+		await projectsPage.openProject(study.title);
+
+		await expect(page).toHaveURL(study.route);
+		await expect(caseStudyPage.heading).toHaveText(study.title);
+	});
+
+	test('case study links back to the index', async ({ caseStudyPage, page }) => {
+		await caseStudyPage.open(caseStudies[0].slug);
+
+		await caseStudyPage.backToProjectsLink.click();
+
+		await expect(page).toHaveURL('/projects');
+	});
+});
+
+test.describe('about page', () => {
+	test('links to the résumé download', async ({ aboutPage }) => {
+		await aboutPage.open();
+
+		await expect(aboutPage.resumeLink).toHaveAttribute('href', '/resume.pdf');
+	});
+
+	test('/resume.pdf is served as a PDF', async ({ siteFiles }) => {
+		const response = await siteFiles.get('/resume.pdf');
+
+		expect(response.status()).toBe(200);
+		expect(response.headers()['content-type']).toContain('application/pdf');
 	});
 });
 
 test.describe('contact page', () => {
-	test('responds with 200, a title, and exactly one h1', async ({ page }) => {
-		const response = await page.goto('/contact');
-		expect(response?.status()).toBe(200);
-		await expect(page).toHaveTitle(/.+/);
-		await expect(page.locator('main h1')).toHaveCount(1);
-	});
+	test('shows a visible email link', async ({ contactPage }) => {
+		await contactPage.open();
 
-	test('has a visible mailto link', async ({ page }) => {
-		await page.goto('/contact');
-		await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible();
+		await expect(contactPage.emailLink).toBeVisible();
+		await expect(contactPage.emailLink).toHaveAttribute('href', /^mailto:/);
 	});
 });
 
 test.describe('404 page', () => {
-	test('unknown routes show the 404 page with a link home', async ({ page }) => {
-		const response = await page.goto(notFoundRoute);
+	test('unknown routes respond 404 with one h1 and a working link home', async ({ notFoundPage, page }) => {
+		const response = await notFoundPage.open();
+
 		expect(response?.status()).toBe(404);
-		await expect(page.locator('main h1')).toHaveCount(1);
-		await expect(page.locator('a[href="/"]').first()).toBeVisible();
+		await expect(notFoundPage.heading).toHaveCount(1);
+
+		await notFoundPage.backHomeLink.click();
+
+		await expect(page).toHaveURL(HomePage.path);
 	});
 });
 
 test.describe('primary navigation', () => {
-	test('links to every top-level page', async ({ page }) => {
-		await page.goto('/');
-		await page.getByRole('link', { name: 'Projects' }).click();
-		expect(new URL(page.url()).pathname).toBe('/projects');
+	test('reaches every top-level page', async ({ homePage, page }) => {
+		await homePage.open();
 
-		await page.getByRole('link', { name: 'About' }).click();
-		expect(new URL(page.url()).pathname).toBe('/about');
+		await homePage.header.navigateTo('Projects');
+		await expect(page).toHaveURL('/projects');
 
-		await page.getByRole('link', { name: 'Contact' }).click();
-		expect(new URL(page.url()).pathname).toBe('/contact');
+		await homePage.header.navigateTo('About');
+		await expect(page).toHaveURL('/about');
+
+		await homePage.header.navigateTo('Contact');
+		await expect(page).toHaveURL('/contact');
+
+		await homePage.header.navigateTo('Home');
+		await expect(page).toHaveURL('/');
+	});
+
+	test('marks the current page with aria-current', async ({ sitePage }) => {
+		await sitePage.goto('/about');
+
+		await expect(sitePage.header.navLink('About')).toHaveAttribute('aria-current', 'page');
+		await expect(sitePage.header.navLink('Projects')).not.toHaveAttribute('aria-current');
 	});
 });
