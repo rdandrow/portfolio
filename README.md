@@ -32,6 +32,7 @@ All commands are run from the root of the project, from a terminal:
 | `npm run check`       | Type-check `.astro` and `.ts` files (`astro check`) |
 | `npm run test:unit`   | Run Vitest unit tests (`test:unit:watch` for TDD)  |
 | `npm run test:e2e`    | Build, serve on :4322, and run Playwright tests    |
+| `npm run generate:images` | Regenerate favicons and the default OG image from `src/lib/site.ts` |
 | `npm run astro ...`   | Run CLI commands like `astro add`                 |
 
 TODO(user): the following scripts will be added as the build order progresses:
@@ -47,11 +48,21 @@ TODO(user): the following scripts will be added as the build order progresses:
 │   ├── components/    # header, footer, project card, etc.
 │   ├── content/        # Markdown case studies (Astro content collection)
 │   └── styles/          # global styles (Tailwind entrypoint)
-├── public/             # resume.pdf, favicon, default OG image, robots.txt
+├── public/             # resume.pdf, favicon set, default OG image (robots.txt is generated)
+├── scripts/            # generate-images.ts (favicons + OG image)
 ├── tests/              # Playwright specs (smoke, keyboard, a11y, links)
 ├── docs/               # TESTING.md
 └── .github/workflows/  # CI
 ```
+
+## Personal details and SEO
+
+Name, role, email, social links, and the site URL live in `src/lib/site.ts`; it's the
+only place placeholders need replacing (then run `npm run generate:images`). Every page
+passes a title and description to `BaseLayout`, which builds the title, canonical URL,
+Open Graph, and Twitter card tags via `src/lib/seo.ts`. The build fails if a page's
+description is empty. The sitemap (`@astrojs/sitemap`) and `robots.txt` are generated
+at build time.
 
 ## Tech stack
 

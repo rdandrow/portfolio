@@ -17,7 +17,9 @@ invent.
   modifying repos, domains, or hosting accounts.
 
 Use clearly marked placeholders instead: `[Your Name]`, `[Your Tagline]`, and
-`TODO(user):` comments. Anywhere a real decision is still pending (see list below),
+`TODO(user):` comments. Site-wide personal details (name, role, value statement, email,
+social links, site URL) live only in `src/lib/site.ts`. Import from there; never
+hardcode them in pages or components. Anywhere a real decision is still pending (see list below),
 leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
@@ -53,6 +55,14 @@ Body sections (section 12): context, risk/problem, approach, tools, findings/res
 what you'd do next. Lead with outcomes; keep each study readable in a couple of
 minutes. Only personal/open-source/public/sanitized work — mark true status honestly
 (don't publish a case study for a concept as if it shipped).
+
+## URLs and SEO (section 5.4)
+
+`build.format: 'file'` + `trailingSlash: 'never'`: internal links, canonical URLs, and
+the sitemap all use `/about` (no trailing slash), matching how Cloudflare Pages serves
+`about.html`. New pages pass a bare `title` (no site-name suffix; omit it only on the
+home page) and a unique, non-empty `description` to `BaseLayout`; use `type="article"`
+for case studies and `noindex` for error pages.
 
 ## Design & accessibility (section 5.3) — check on every new page/component
 

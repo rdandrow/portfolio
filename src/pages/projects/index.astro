@@ -3,12 +3,11 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sortByDate } from '../../lib/projects';
-import { site } from '../../lib/site';
 
 const projects = sortByDate(await getCollection('projects'));
 ---
 
-<BaseLayout title={`Projects — ${site.name}`} description="Case studies showing QA thinking: risk, approach, artifacts, findings, and outcomes.">
+<BaseLayout title="Projects" description="Case studies showing QA thinking: risk, approach, artifacts, findings, and outcomes.">
 	<h1 class="text-3xl font-semibold">Projects</h1>
 	<ul class="mt-8 flex flex-col gap-8">
 		{

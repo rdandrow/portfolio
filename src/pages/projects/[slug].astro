@@ -3,7 +3,6 @@ import type { CollectionEntry } from 'astro:content';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, toIsoDate } from '../../lib/format';
-import { site } from '../../lib/site';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -27,7 +26,7 @@ const projectLinks = [
 ].filter((link) => !!link);
 ---
 
-<BaseLayout title={`${title} — ${site.name}`} description={summary}>
+<BaseLayout title={title} description={summary} type="article">
 	<article>
 		<p class="text-sm text-slate-600 dark:text-slate-400">
 			{role} &middot; {status} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
