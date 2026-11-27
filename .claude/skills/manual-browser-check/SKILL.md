@@ -41,11 +41,14 @@ Instead:
    `tests/e2e/_scratch-keyboard-check.spec.ts`. Delete it when done unless the check
    is worth keeping as a real regression test (in which case rename/move it to
    describe what it covers, dropping the `_scratch-` prefix).
-2. Use `page.keyboard.press('Tab')`, `page.locator(':focus')` /
-   `page.evaluate(() => ...)` against `document.activeElement`, and `expect(...)`
-   assertions — the same APIs that caused `runPlaywrightCode` to hang work fine
-   inside a real spec file. Prefer `page.locator(':focus').toHaveAttribute(...)`
-   over hand-rolled polling.
+2. Follow the `playwright-e2e` skill's conventions even in scratch specs: import
+   `{ test, expect }` from `./fixtures` and use page-object fixtures
+   (`sitePage.skipLink`, `homePage.header.navLink('About')`). Use
+   `page.keyboard.press('Tab')` with web-first assertions like
+   `await expect(sitePage.skipLink).toBeFocused()`. **Never `waitForTimeout`**: assert
+   the state you're waiting for (`toBeFocused`, `toBeVisible`, `toHaveCSS`) and let it
+   retry. If a check needs a locator that doesn't exist yet, add it to the page object;
+   it's probably worth keeping.
 3. Run it directly, scoped to just that file, against Chromium:
 
    ```bash
@@ -53,8 +56,10 @@ Instead:
    ```
 
 4. If you need to *see* the result rather than just assert on it, add
-   `await page.screenshot({ path: '/tmp/check.png' })` inside the test and then Read
-   the image, or run with `--headed` locally.
+   `await page.screenshot({ path: '<scratchpad>/check.png' })` after a web-first
+   assertion that the page is in the state you want (not after a sleep), then Read the
+   image. Use `page.setViewportSize` and `page.emulateMedia({ colorScheme })` for phone
+   width and light/dark.
 5. Delete the scratch spec file after reporting results (or fold it into a kept test
    with `replace_all`-free edits), so manual checks don't pollute the committed test
    suite.
