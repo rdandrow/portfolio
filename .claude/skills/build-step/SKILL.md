@@ -60,12 +60,24 @@ should only wire data to markup.
   pattern in `manual-browser-check`).
 - Tick off the step's "done when" check explicitly.
 
-## 6. Commit and PR
+## 6. Code review before pushing
+
+Commit locally, then run the built-in `/code-review` skill on the branch before asking to
+push (Skill tool: `skill: "code-review"`, `args: "high main...HEAD"`, or `medium` for
+docs/config-only changes). Never use `max` or `ultra` unless the user asks; those are
+the costly multi-agent levels.
+
+- Fix confirmed findings in follow-up commits and re-run the full test suite.
+- Rejecting a finding is fine; say why in the PR body.
+- Add a `- [x] /code-review (<level>): <N findings, how resolved>` line to the PR's
+  test plan.
+
+## 7. Commit and PR
 
 - Small commits; tests committed with or before the code they drive. Message: an
   imperative summary line, then a body explaining why, ending with the attribution line
   given in the system reminder.
-- Push only with the user's go-ahead. Open the PR with this body shape (matches PRs
+- Push only with the user's go-ahead, and only after step 6's review. Open the PR with this body shape (matches PRs
   #1–#5):
 
   ```markdown
@@ -80,6 +92,7 @@ should only wire data to markup.
   - [x] `npm run test:unit`: N passing
   - [x] `npm run test:e2e`: N passing
   - [x] Mutation check: <what was broken, what caught it>
+  - [x] /code-review (high): <N findings, how resolved>
 
   ## Still placeholder (`TODO(user)`)
   <anything left for the user>
