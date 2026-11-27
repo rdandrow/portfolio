@@ -15,8 +15,7 @@ export const site = {
 	resumePath: '/resume.pdf',
 	social: {
 		github: 'https://github.com/rdandrow',
-		// TODO(user): real LinkedIn profile URL.
-		linkedin: 'https://www.linkedin.com/in/TODO-user',
+		linkedin: 'https://www.linkedin.com/in/ryan-dandrow-540b60a3/',
 	},
 } as const;
 
