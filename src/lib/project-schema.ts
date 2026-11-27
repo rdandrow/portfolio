@@ -1,7 +1,10 @@
-import { z } from 'zod';
+import { z } from 'astro/zod';
 
 // Case study frontmatter schema, per section 5.2 of the handoff.
 export const projectStatuses = ['shipped', 'in-progress', 'concept'] as const;
+
+// Restrict links to http(s) so a frontmatter typo or paste can't render a javascript: href.
+const httpUrl = z.url({ protocol: /^https?$/ });
 
 export const projectSchema = z.object({
 	title: z.string(),
@@ -12,8 +15,8 @@ export const projectSchema = z.object({
 	status: z.enum(projectStatuses),
 	links: z
 		.object({
-			repo: z.string().url().optional(),
-			demo: z.string().url().optional(),
+			repo: httpUrl.optional(),
+			demo: httpUrl.optional(),
 		})
 		.optional(),
 	featured: z.boolean(),
