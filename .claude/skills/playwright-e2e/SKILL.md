@@ -19,8 +19,17 @@ tests/e2e/
 │   ├── components/        # SiteHeader, SiteFooter, SeoHead (reused via composition)
 │   ├── HomePage.ts …      # one class per page, `extends SitePage`
 │   └── index.ts           # barrel export
-├── support/SiteFiles.ts   # non-HTML output (sitemap, robots.txt, images) via `request`
-└── *.spec.ts              # pages (smoke), seo, structure; one file per concern
+├── support/
+│   ├── SiteFiles.ts       # non-HTML output (sitemap, robots, images) + checkExternal, via `request`
+│   ├── AccessibilityScanner.ts  # `accessibility` fixture: axe scan → blocking / advisory lines
+│   ├── crawl.ts           # crawlSite(): link/fragment/asset crawl used by links.spec
+│   └── links.ts, color.ts, focus.ts  # pure helpers, unit-tested in tests/unit/
+└── *.spec.ts              # one file per concern: pages (smoke), seo, structure,
+                           # a11y (axe), keyboard, links
+
+Tags: `@a11y` (a11y, keyboard), `@keyboard`, `@links`, `@external`. `@external` is
+excluded unless `LINKS_EXTERNAL=1` (see `playwright.config.ts`). Tag new specs with
+`test.describe('…', { tag: '@a11y' }, () => …)` so the npm scripts pick them up.
 ```
 
 ## Writing a spec
@@ -44,8 +53,10 @@ test('opens a case study from its card', async ({ projectsPage, caseStudyPage, p
   error). Ask for page objects as fixtures; don't `new` them in specs.
 - **No locators in specs.** Any `.locator(...)` / `.getBy*(...)` call in a `*.spec.ts`
   is a lint error, on any receiver (`page`, `sitePage.main`, ...). If a spec needs an
-  element, add a `readonly` locator or a method to the page object. Using `page` for
-  `toHaveURL`, `toHaveTitle`, and `page.title()` is fine.
+  element, add a `readonly` locator or a method to the page object. The same goes for
+  `evaluate*` / `$eval` and `keyboard` / `mouse` (lint errors in specs; use page-object
+  methods like `pressTab()` or `tabThroughPage()`). Using `page` for `toHaveURL`,
+  `toHaveTitle`, and `page.title()` is fine.
 - **Arrange / act / assert**, separated by blank lines. Test titles describe
   user-visible behavior ("opens a case study from its card"), not implementation.
 - **Isolated tests.** Each test navigates itself; never depend on another test's state
@@ -133,10 +144,17 @@ export class AboutPage extends SitePage {
 
 ## Running
 
+Keep pure logic (classification, math, problem detection) in `support/*.ts` helpers with
+Vitest tests, so specs only collect data from page objects and assert on the result.
+That also avoids conditionals inside test bodies.
+
 ```sh
 npm run test:e2e                                   # build + preview on :4322 + all specs
 npx playwright test tests/e2e/seo.spec.ts          # one file
 npx playwright test -g "sitemap"                   # by title
+npm run test:a11y                                  # @a11y only (axe, keyboard, structure)
+npm run test:links                                 # internal link crawl only
+npm run test:links:external                        # external links (non-blocking, scheduled)
 npm run lint                                       # conventions above
 ```
 

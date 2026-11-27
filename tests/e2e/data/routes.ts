@@ -80,6 +80,9 @@ export const pageRoutes = [...staticRoutes, ...caseStudyRoutes];
 /** Any path that doesn't exist, which serves the 404 page. */
 export const notFoundRoute = '/this-route-does-not-exist';
 
+/** Every page a visitor can land on: indexable pages plus the 404 page. */
+export const allRoutes = [...pageRoutes, notFoundRoute];
+
 /** Absolute canonical URL for a route, using the site's own helper (src/lib/seo.ts). */
 export function canonicalFor(route: string): string {
 	return canonicalUrl(route, new URL(site.url));

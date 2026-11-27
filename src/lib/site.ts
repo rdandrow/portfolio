@@ -10,13 +10,13 @@ export const site = {
 	role: 'QA Automation Engineer',
 	// TODO(user): one-sentence value statement for the home hero and default description.
 	valueStatement: 'TODO(user): a one-sentence value statement goes here.',
-	// TODO(user): the public contact email (domain forwarding address once set up).
-	email: 'TODO-user@example.com',
+	// Shown as a visible mailto: link (section 4 accepts the spam risk). Could switch to a
+	// forwarding address on the custom domain in build order step 13.
+	email: 'ryandandrow@gmail.com',
 	resumePath: '/resume.pdf',
 	social: {
-		// TODO(user): real profile URLs.
-		github: 'https://github.com/TODO-user',
-		linkedin: 'https://www.linkedin.com/in/TODO-user',
+		github: 'https://github.com/rdandrow',
+		linkedin: 'https://www.linkedin.com/in/ryan-dandrow-540b60a3/',
 	},
 } as const;
 

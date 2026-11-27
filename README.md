@@ -32,12 +32,15 @@ All commands are run from the root of the project, from a terminal:
 | `npm run lint`        | ESLint (Playwright suite conventions for now)       |
 | `npm run check`       | Type-check `.astro` and `.ts` files (`astro check`) |
 | `npm run test:unit`   | Run Vitest unit tests (`test:unit:watch` for TDD)  |
-| `npm run test:e2e`    | Build, serve on :4322, and run Playwright tests    |
+| `npm run test:e2e`    | Build, serve on :4322, and run Playwright tests (all blocking suites) |
+| `npm run test:a11y`   | Only the axe (light + dark), keyboard, and structure checks |
+| `npm run test:links`  | Only the internal link crawl (links, `#fragments`, assets, orphans) |
+| `npm run test:links:external` | External links (non-blocking; meant for a schedule) |
+| `npm run test:coverage` | Vitest with a v8 coverage report in `coverage/` (no thresholds) |
 | `npm run generate:images` | Regenerate favicons and the default OG image from `src/lib/site.ts` |
 | `npm run astro ...`   | Run CLI commands like `astro add`                 |
 
-TODO(user): the following scripts will be added as the build order progresses:
-`test:a11y`, `test:links`, and an `lhci` script for Lighthouse CI.
+TODO(user): an `lhci` script for Lighthouse CI is added in build order step 9.
 
 ## Project structure
 

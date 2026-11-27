@@ -88,9 +88,11 @@ later build step:
 - every route: 200, expected title, exactly one h1
 - navigation works; unknown routes show the 404 page; `/resume.pdf` returns a PDF
 - no horizontal overflow at mobile width
-- keyboard: skip link works, tab order is logical, focus always visible (step 8)
-- axe on every route in light and dark, failing on serious/critical (step 8)
-- internal links blocking, external links scheduled and non-blocking (step 8)
+- keyboard: skip link works, tab order is logical, focus always visible (keyboard.spec)
+- axe on every route in light and dark, failing on serious/critical (a11y.spec)
+- internal links blocking, external links scheduled and non-blocking (links.spec;
+  external runs only via `npm run test:links:external`, scheduled in CI from step 10)
+- Lighthouse CI budgets (step 9)
 
 A requirement whose build step has already passed but has no test is a finding.
 

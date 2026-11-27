@@ -26,6 +26,8 @@ npm run lint           # ESLint (currently tests/e2e: Playwright conventions)
 npm run check          # astro check (type-check); `astro build` does NOT type-check
 npm run test:unit      # Vitest (tests/unit); test:unit:watch for the TDD loop
 npm run test:e2e       # builds, serves dist on :4322, runs Playwright (tests/e2e)
+npm run test:a11y      # just @a11y (axe light+dark, keyboard, structure); test:links for the crawl
+npm run test:coverage  # Vitest + v8 coverage report in coverage/ (guide, not a gate)
 npm run build          # required before calling any step done
 npm run generate:images  # regenerate favicons + OG image after editing src/lib/site.ts
 ```
