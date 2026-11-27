@@ -1,6 +1,11 @@
+import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 
-import { projectSchema } from '../../src/lib/project-schema';
+import { createProjectSchema } from '../../src/lib/project-schema';
+
+// Astro supplies a real `image()` helper (which resolves and validates the file) when it
+// loads the collection; outside Astro a string stands in for the image reference.
+const projectSchema = createProjectSchema(() => z.string());
 
 // Build order step 5 (section 8): write failing Vitest tests first for the case study
 // content schema (section 5.2) before defining it — invalid frontmatter is rejected and
@@ -22,13 +27,32 @@ describe('project schema', () => {
 		expect(result.success).toBe(true);
 	});
 
-	it('accepts optional links and a cover image', () => {
+	it('accepts optional links and a cover image with alt text', () => {
 		const result = projectSchema.safeParse({
 			...validEntry,
 			links: { repo: 'https://github.com/example/example', demo: 'https://example.com' },
-			cover: '/images/how-this-site-is-tested.png',
+			cover: { src: './cover.png', alt: 'Test report dashboard showing 28 passing checks' },
 		});
 		expect(result.success).toBe(true);
+	});
+
+	// Section 5.3 / 7: images need descriptive alt text.
+	it('rejects a cover image without alt text', () => {
+		const result = projectSchema.safeParse({ ...validEntry, cover: { src: './cover.png' } });
+		expect(result.success).toBe(false);
+	});
+
+	it('rejects a cover image with blank alt text', () => {
+		const result = projectSchema.safeParse({
+			...validEntry,
+			cover: { src: './cover.png', alt: '   ' },
+		});
+		expect(result.success).toBe(false);
+	});
+
+	it('rejects a bare string cover (must be an object with alt text)', () => {
+		const result = projectSchema.safeParse({ ...validEntry, cover: './cover.png' });
+		expect(result.success).toBe(false);
 	});
 
 	it('rejects an entry missing required fields', () => {

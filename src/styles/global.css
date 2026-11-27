@@ -1,8 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-	/* TODO(user): replace with your chosen accent color and update any reference sites. */
-	--color-accent: oklch(0.58 0.19 260);
+	/*
+	 * TODO(user): replace with your chosen accent color. It's used for link text, so each
+	 * shade must keep WCAG AA contrast (≥ 4.5:1) against its background: the light shade
+	 * on white, the dark shade on slate-900. One shade can't do both, hence the override
+	 * below. Same hue (260), lightness tuned per mode:
+	 *   light: oklch(0.52 0.19 260) ≈ #1961d4 — 5.7:1 on white
+	 *   dark:  oklch(0.72 0.14 260) ≈ #6fa4fc — 7.1:1 on slate-900
+	 * Keep ACCENT in scripts/generate-images.ts in sync.
+	 */
+	--color-accent: oklch(0.52 0.19 260);
+	/* Text drawn on top of an accent background (the skip link). */
+	--color-on-accent: var(--color-white);
+}
+
+:root {
+	/* Native controls, scrollbars, and form fields follow the visitor's system setting. */
+	color-scheme: light dark;
+}
+
+/*
+ * Uses Tailwind's `dark` variant (not a raw media query) so the accent always switches
+ * together with every `dark:` utility, even if dark mode later becomes a manual toggle
+ * via `@custom-variant dark`.
+ */
+:root {
+	@variant dark {
+		--color-accent: oklch(0.72 0.14 260);
+		--color-on-accent: var(--color-slate-950);
+	}
 }
 
 /* Visually hidden until focused, per the skip-to-content requirement in section 5.3. */
@@ -14,7 +41,7 @@
 	border-radius: 0.25rem;
 	background-color: var(--color-accent);
 	padding: 0.5rem 1rem;
-	color: white;
+	color: var(--color-on-accent);
 	transition: top 0.2s ease-in-out;
 }
 
@@ -22,8 +49,19 @@
 	top: 1rem;
 }
 
+/*
+ * Section 5.3: respect reduced-motion settings everywhere, including any transition or
+ * animation added later (Tailwind `transition-*` / `animate-*` utilities included).
+ */
 @media (prefers-reduced-motion: reduce) {
-	.skip-link {
-		transition: none;
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0s !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
+		scroll-behavior: auto !important;
 	}
 }

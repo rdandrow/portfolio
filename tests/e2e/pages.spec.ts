@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { caseStudyRoutes, notFoundRoute } from './routes';
+
 // Page behavior tests written before each page exists (outside-in TDD, build order step 4,
 // section 8): every route in section 5.1 returns 200, has the expected title, and exactly
 // one h1.
@@ -48,13 +50,15 @@ test.describe('projects index', () => {
 	});
 });
 
-test.describe('case study page', () => {
-	test('responds with 200, a title, and exactly one h1', async ({ page }) => {
-		const response = await page.goto('/projects/how-this-site-is-tested');
-		expect(response?.status()).toBe(200);
-		await expect(page).toHaveTitle(/.+/);
-		await expect(page.locator('main h1')).toHaveCount(1);
-	});
+test.describe('case study pages', () => {
+	for (const route of caseStudyRoutes) {
+		test(`${route} responds with 200, a title, and exactly one h1`, async ({ page }) => {
+			const response = await page.goto(route);
+			expect(response?.status()).toBe(200);
+			await expect(page).toHaveTitle(/.+/);
+			await expect(page.locator('main h1')).toHaveCount(1);
+		});
+	}
 });
 
 test.describe('about page', () => {
@@ -87,7 +91,7 @@ test.describe('contact page', () => {
 
 test.describe('404 page', () => {
 	test('unknown routes show the 404 page with a link home', async ({ page }) => {
-		const response = await page.goto('/this-route-does-not-exist');
+		const response = await page.goto(notFoundRoute);
 		expect(response?.status()).toBe(404);
 		await expect(page.locator('main h1')).toHaveCount(1);
 		await expect(page.locator('a[href="/"]').first()).toBeVisible();

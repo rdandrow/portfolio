@@ -27,6 +27,8 @@ npm run generate:images  # regenerate favicons + OG image after editing src/lib/
 ```
 
 All of `check`, `test:unit`, and `test:e2e` must pass before every commit.
+Before pushing a branch, run the `/code-review` skill on it (`high main...HEAD`) and
+resolve its findings. See the `build-step` skill.
 
 ## Where things live
 
