@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel: Heading = 'h2' } = Astro.props;
+---
+
+<article>
+	<Heading class="text-xl font-semibold">
+		<a
+			href={`/projects/${project.id}`}
+			class="rounded-sm text-slate-900 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-100"
+		>
+			{project.data.title}
+		</a>
+	</Heading>
+	<p class="mt-2 text-slate-700 dark:text-slate-300">{project.data.summary}</p>
+	<ul class="mt-3 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-400" aria-label="Status and tags">
+		<li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">
+			{project.data.status}
+		</li>
+		{
+			project.data.tags.map((tag) => (
+				<li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">{tag}</li>
+			))
+		}
+	</ul>
+</article>

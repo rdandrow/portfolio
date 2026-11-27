@@ -11,6 +11,24 @@ test.describe('home page', () => {
 		await expect(page).toHaveTitle(/.+/);
 		await expect(page.locator('main h1')).toHaveCount(1);
 	});
+
+	// Section 5.1 / 12: the first screen links to GitHub, LinkedIn, the résumé, and email.
+	test('hero links to GitHub, LinkedIn, the résumé, and email', async ({ page }) => {
+		await page.goto('/');
+		const main = page.locator('main');
+		await expect(main.getByRole('link', { name: 'GitHub' })).toBeVisible();
+		await expect(main.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
+		await expect(main.locator('a[href="/resume.pdf"]')).toBeVisible();
+		await expect(main.locator('a[href^="mailto:"]')).toBeVisible();
+	});
+
+	test('lists featured projects that link to their case studies', async ({ page }) => {
+		await page.goto('/');
+		const featured = page.getByRole('region', { name: 'Featured projects' });
+		const links = featured.locator('a[href^="/projects/"]');
+		await expect(links.first()).toBeVisible();
+		expect(await links.count()).toBeLessThanOrEqual(3);
+	});
 });
 
 test.describe('projects index', () => {
