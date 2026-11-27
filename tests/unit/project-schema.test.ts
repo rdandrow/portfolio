@@ -51,6 +51,14 @@ describe('project schema', () => {
 		expect(result.success).toBe(false);
 	});
 
+	it('rejects links that are not http(s) URLs', () => {
+		const result = projectSchema.safeParse({
+			...validEntry,
+			links: { repo: 'javascript:alert(1)' },
+		});
+		expect(result.success).toBe(false);
+	});
+
 	it('rejects an unparseable date', () => {
 		const result = projectSchema.safeParse({ ...validEntry, date: 'not-a-date' });
 		expect(result.success).toBe(false);

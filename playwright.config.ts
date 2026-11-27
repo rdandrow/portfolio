@@ -1,13 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Tests run against the production build (`astro build` + `astro preview`), not the dev
+// server, so they exercise exactly what ships: build-time output like the sitemap,
+// robots.txt, and meta tags only exist there. A dedicated port keeps a stray dev server
+// on 4321 from being silently reused instead.
+const PORT = 4322;
+
 export default defineConfig({
 	testDir: './tests/e2e',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
-	reporter: 'html',
+	// `open: 'never'` so a local failure doesn't launch a browser and block the terminal.
+	reporter: [['list'], ['html', { open: 'never' }]],
 	use: {
-		baseURL: 'http://localhost:4321',
+		baseURL: `http://localhost:${PORT}`,
 		trace: 'on-first-retry',
 	},
 	projects: [
@@ -18,10 +25,11 @@ export default defineConfig({
 	],
 	webServer: {
 		// --ignore-lock keeps this foreground and one-off: Astro otherwise detects it's
-		// being run by an agent and auto-backgrounds the dev server, which breaks
-		// Playwright's webServer process lifecycle (see astro/dist/cli/dev/index.js).
-		command: 'npm run dev -- --ignore-lock',
-		url: 'http://localhost:4321',
+		// being run by an agent and auto-backgrounds the server, which breaks Playwright's
+		// webServer process lifecycle.
+		command: `npm run build && npx astro preview --port ${PORT} --ignore-lock`,
+		url: `http://localhost:${PORT}`,
 		reuseExistingServer: !process.env.CI,
+		timeout: 120_000,
 	},
 });

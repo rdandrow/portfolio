@@ -19,8 +19,7 @@ instead of staying attached to the process you started — so the shell job abov
 almost immediately even though the real server keeps running. That's fine for `curl`-
 or browser-tool-driven manual checks, but it breaks anything that expects the start
 command itself to stay alive and own the server's lifecycle (notably Playwright's
-`webServer`, already worked around in `playwright.config.ts` with
-`npm run dev -- --ignore-lock`). If you need a one-off foreground server yourself
+`webServer`, worked around in `playwright.config.ts` with `--ignore-lock`). If you need a one-off foreground server yourself
 (e.g. launching it from a script that then kills its own child PID), add
 `-- --ignore-lock` too. Before starting a fresh one, check `npx astro dev status` —
 an existing background instance from an earlier turn may already be serving 4321.
@@ -48,6 +47,13 @@ lsof -ti:4321 -sTCP:LISTEN | xargs -r kill
 npm run build      # outputs to ./dist/
 npm run preview    # serves the built ./dist/ output, defaults to port 4321 as well
 ```
+
+`npm run test:e2e` builds the site and serves it with `astro preview` on port **4322**
+(see `playwright.config.ts`), so e2e tests run against the production output, not the
+dev server. A leftover dev daemon on 4321 can't be mistaken for it.
+
+Run `npm run check` (`astro check`: type-checks `.astro` and `.ts` files) alongside the
+tests; `astro build` alone does not type-check.
 
 Always run `npm run build` (not just `npm run dev`) before declaring a step from the
 build order "done" — the content collection schema, sitemap, and some SEO tags are

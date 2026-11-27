@@ -1,4 +1,6 @@
 ---
+import { site } from '../lib/site';
+
 const navItems = [
 	{ href: '/', label: 'Home' },
 	{ href: '/projects', label: 'Projects' },
@@ -15,8 +17,7 @@ const currentPath = Astro.url.pathname;
 			href="/"
 			class="rounded-sm font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-100"
 		>
-			<!-- TODO(user): replace with the name shown on the site -->
-			[Your Name]
+			{site.name}
 		</a>
 		<nav aria-label="Primary">
 			<ul class="flex flex-wrap gap-4 text-sm">

@@ -1,26 +1,23 @@
 ---
+import { mailtoHref, site, socialLinks } from '../lib/site';
+
 interface Props {
 	year: number;
 }
 
 const { year } = Astro.props;
 
-const socialLinks = [
-	{ href: 'https://github.com/TODO-user', label: 'GitHub' },
-	{ href: 'https://www.linkedin.com/in/TODO-user', label: 'LinkedIn' },
-	{ href: 'mailto:TODO-user@example.com', label: 'Email' },
-];
+const footerLinks = [...socialLinks, { href: mailtoHref, label: 'Email' }];
 ---
 
 <footer class="border-t border-slate-200 dark:border-slate-800">
 	<div
 		class="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between dark:text-slate-400"
 	>
-		<!-- TODO(user): replace with the name shown on the site -->
-		<p>&copy; {year} [Your Name]. All rights reserved.</p>
+		<p>&copy; {year} {site.name}. All rights reserved.</p>
 		<ul class="flex gap-4">
 			{
-				socialLinks.map((link) => (
+				footerLinks.map((link) => (
 					<li>
 						<a
 							href={link.href}

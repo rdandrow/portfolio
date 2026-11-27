@@ -1,24 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const socialLinks = [
-	{ href: 'https://github.com/TODO-user', label: 'GitHub' },
-	{ href: 'https://www.linkedin.com/in/TODO-user', label: 'LinkedIn' },
-];
+import { mailtoHref, site, socialLinks } from '../lib/site';
 ---
 
-<BaseLayout title="Contact — [Your Name]" description="Get in touch by email or find me on GitHub and LinkedIn.">
+<BaseLayout title={`Contact — ${site.name}`} description="Get in touch by email or find me on GitHub and LinkedIn.">
 	<h1 class="text-3xl font-semibold">Contact</h1>
 	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">
 		The best way to reach me is email.
 	</p>
 	<p class="mt-4">
 		<a
-			href="mailto:TODO-user@example.com"
+			href={mailtoHref}
 			class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 		>
-			<!-- TODO(user): replace with your email address -->
-			TODO-user@example.com
+			{site.email}
 		</a>
 	</p>
 	<ul class="mt-6 flex gap-4">

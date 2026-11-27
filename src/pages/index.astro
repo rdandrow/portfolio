@@ -1,14 +1,53 @@
 ---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../components/ProjectCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { filterFeatured, sortByDate } from '../lib/projects';
+import { mailtoHref, site, socialLinks } from '../lib/site';
+
+// Section 5.1: two or three featured projects on the home page.
+const featured = sortByDate(filterFeatured(await getCollection('projects'))).slice(0, 3);
+
+const heroLinks = [
+	...socialLinks,
+	{ href: site.resumePath, label: 'Résumé (PDF)' },
+	{ href: mailtoHref, label: 'Email' },
+];
 ---
 
-<BaseLayout
-	title="[Your Name] — QA Automation Engineer"
-	description="TODO(user): one-sentence value statement for search results and link previews."
->
-	<h1 class="text-3xl font-semibold">[Your Name]</h1>
-	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">
-		<!-- TODO(user): one-sentence value statement introducing your work -->
-		TODO(user): a one-sentence value statement goes here.
-	</p>
+<BaseLayout title={`${site.name} — ${site.role}`} description={site.valueStatement}>
+	<h1 class="text-3xl font-semibold">{site.name}</h1>
+	<p class="mt-2 text-xl text-slate-700 dark:text-slate-300">{site.role}</p>
+	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{site.valueStatement}</p>
+	<ul class="mt-6 flex flex-wrap gap-4">
+		{
+			heroLinks.map((link) => (
+				<li>
+					<a
+						href={link.href}
+						class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					>
+						{link.label}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+
+	{
+		featured.length > 0 && (
+			<section class="mt-12" aria-labelledby="featured-heading">
+				<h2 id="featured-heading" class="text-2xl font-semibold">
+					Featured projects
+				</h2>
+				<ul class="mt-6 flex flex-col gap-8">
+					{featured.map((project) => (
+						<li>
+							<ProjectCard project={project} headingLevel="h3" />
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 </BaseLayout>
