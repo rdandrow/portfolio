@@ -1,3 +1,5 @@
+import { normalizePathname } from './url';
+
 // Pure SEO helpers (handoff sections 5.4 and 6). BaseLayout renders the result; unit
 // tests in tests/unit/seo.test.ts pin the behavior.
 
@@ -48,10 +50,7 @@ export interface PageMeta {
  * string or fragment.
  */
 export function canonicalUrl(path: string, site: URL): string {
-	const url = new URL(path, site);
-	let pathname = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
-	if (pathname.length > 1) pathname = pathname.replace(/\/+$/, '');
-	return new URL(pathname, site.origin).href;
+	return new URL(normalizePathname(new URL(path, site).pathname), site.origin).href;
 }
 
 export function buildMeta(input: MetaInput): PageMeta {

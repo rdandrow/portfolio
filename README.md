@@ -29,6 +29,7 @@ All commands are run from the root of the project, from a terminal:
 | `npm run dev`         | Starts local dev server at `localhost:4321`       |
 | `npm run build`       | Build the production site to `./dist/`            |
 | `npm run preview`     | Preview the build locally, before deploying       |
+| `npm run lint`        | ESLint (Playwright suite conventions for now)       |
 | `npm run check`       | Type-check `.astro` and `.ts` files (`astro check`) |
 | `npm run test:unit`   | Run Vitest unit tests (`test:unit:watch` for TDD)  |
 | `npm run test:e2e`    | Build, serve on :4322, and run Playwright tests    |
@@ -36,7 +37,7 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`   | Run CLI commands like `astro add`                 |
 
 TODO(user): the following scripts will be added as the build order progresses:
-`lint`, `test:a11y`, `test:links`, and an `lhci` script for Lighthouse CI.
+`test:a11y`, `test:links`, and an `lhci` script for Lighthouse CI.
 
 ## Project structure
 
@@ -50,7 +51,9 @@ TODO(user): the following scripts will be added as the build order progresses:
 │   └── styles/          # global styles (Tailwind entrypoint)
 ├── public/             # resume.pdf, favicon set, default OG image (robots.txt is generated)
 ├── scripts/            # generate-images.ts (favicons + OG image)
-├── tests/              # Playwright specs (smoke, keyboard, a11y, links)
+├── tests/
+│   ├── unit/           # Vitest specs for src/lib helpers
+│   └── e2e/            # Playwright: page objects (pages/), fixtures.ts, data/, specs
 ├── docs/               # TESTING.md
 └── .github/workflows/  # CI
 ```

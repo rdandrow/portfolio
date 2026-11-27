@@ -14,11 +14,15 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 - `portfolio-conventions`: fixed decisions, placeholders, and what never to invent.
 - `new-case-study`: adding or editing a file in `src/content/projects/`.
 - `run-locally`: dev/build/preview servers and their gotchas.
+- `playwright-e2e`: page objects, fixtures, locators, and assertions for any e2e test change.
+- `playwright-debug`: failing or flaky e2e tests.
+- `review-e2e`: after `/code-review`, on any branch that changes `tests/e2e/`.
 - `manual-browser-check`: keyboard, focus, and visual checks.
 
 ## Commands
 
 ```sh
+npm run lint           # ESLint (currently tests/e2e: Playwright conventions)
 npm run check          # astro check (type-check); `astro build` does NOT type-check
 npm run test:unit      # Vitest (tests/unit); test:unit:watch for the TDD loop
 npm run test:e2e       # builds, serves dist on :4322, runs Playwright (tests/e2e)
@@ -26,9 +30,10 @@ npm run build          # required before calling any step done
 npm run generate:images  # regenerate favicons + OG image after editing src/lib/site.ts
 ```
 
-All of `check`, `test:unit`, and `test:e2e` must pass before every commit.
+All of `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
 Before pushing a branch, run the `/code-review` skill on it (`high main...HEAD`) and
-resolve its findings. See the `build-step` skill.
+resolve its findings, then the `review-e2e` skill if `tests/e2e/` changed. See the
+`build-step` skill.
 
 ## Where things live
 
@@ -38,7 +43,9 @@ resolve its findings. See the `build-step` skill.
   to `BaseLayout`.
 - `src/lib/project-schema.ts`: case study schema (zod from `astro/zod`, so it can be
   unit-tested outside Astro).
-- `src/lib/projects.ts`, `src/lib/format.ts`: pure helpers, all unit-tested.
+- `src/lib/projects.ts`, `src/lib/format.ts`, `src/lib/url.ts`: pure helpers, all unit-tested.
+- `tests/e2e/`: page objects in `pages/`, fixtures in `fixtures.ts`, route data in
+  `data/routes.ts`. Specs never build locators or import from `@playwright/test`.
 
 ## Rules
 

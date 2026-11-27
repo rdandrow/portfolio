@@ -26,7 +26,7 @@ Load `portfolio-conventions` too: it holds the fixed decisions.
 
 ```sh
 npx astro dev status   # stop stale daemons: npx astro dev stop
-npm run check && npm run test:unit && npm run test:e2e
+npm run lint && npm run check && npm run test:unit && npm run test:e2e
 ```
 
 If the baseline isn't green, fix that first, in its own commit.
@@ -37,7 +37,8 @@ If the baseline isn't green, fix that first, in its own commit.
 
 ## 4. Work test-first where there is logic or page behavior
 
-1. Write the failing Playwright test for the page/build-output behavior (outside-in).
+1. Write the failing Playwright test for the page/build-output behavior (outside-in),
+   following the `playwright-e2e` skill (page objects + fixtures, no hard waits).
    Build-output checks (meta, sitemap, headers, files in dist) belong in Playwright,
    since e2e runs against `astro preview` of the real build.
 2. Write the failing Vitest tests for the pure logic in `src/lib/`.
@@ -51,7 +52,7 @@ should only wire data to markup.
 
 ## 5. Verify, including that the tests can fail
 
-- `npm run check`, `npm run test:unit`, `npm run test:e2e`: all green.
+- `npm run lint`, `npm run check`, `npm run test:unit`, `npm run test:e2e`: all green.
 - **Mutation check:** deliberately break the thing the step added (remove an
   integration, blank a field, delete a file) and confirm a test or the build fails.
   Then revert it. Revert with your editor or by saving a copy first, NOT with
@@ -71,6 +72,9 @@ the costly multi-agent levels.
 - Rejecting a finding is fine; say why in the PR body.
 - Add a `- [x] /code-review (<level>): <N findings, how resolved>` line to the PR's
   test plan.
+- **If the branch touches `tests/e2e/`**, run the `review-e2e` skill next. It checks
+  coverage through refactors, proves new tests can fail, checks flakiness, and maps the
+  suite to section 6. Add its report section to the PR body.
 
 ## 7. Commit and PR
 
@@ -88,11 +92,13 @@ the costly multi-agent levels.
   - [x] <the step's check, and how it was verified>
 
   ## Test plan
+  - [x] `npm run lint`: clean
   - [x] `npm run check`: 0 errors, warnings, or hints
   - [x] `npm run test:unit`: N passing
   - [x] `npm run test:e2e`: N passing
   - [x] Mutation check: <what was broken, what caught it>
   - [x] /code-review (high): <N findings, how resolved>
+  - [x] review-e2e (if tests/e2e changed): see the E2E review section
 
   ## Still placeholder (`TODO(user)`)
   <anything left for the user>
