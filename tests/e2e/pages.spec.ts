@@ -1,4 +1,4 @@
-import { caseStudies, maxFeaturedOnHome, pageRoutes, pageTitles } from './data/routes';
+import { caseStudies, expectedFeaturedTitles, pageRoutes, pageTitles } from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -28,12 +28,11 @@ test.describe('home page', () => {
 		await expect(homePage.heroLink('Email')).toHaveAttribute('href', /^mailto:/);
 	});
 
-	test('lists the newest featured case studies, up to three', async ({ homePage }) => {
-		const featured = caseStudies.filter((study) => study.featured);
+	test('lists the newest featured case studies, up to three, newest first', async ({ homePage }) => {
 		await homePage.open();
 
-		await expect(homePage.featuredProjects).toHaveCount(Math.min(featured.length, maxFeaturedOnHome));
-		await expect(homePage.featuredProjects.first()).toBeVisible();
+		// An empty list (nothing featured) asserts the section renders no cards.
+		await expect(homePage.featuredProjectTitles).toHaveText(expectedFeaturedTitles);
 	});
 });
 
@@ -58,7 +57,7 @@ test.describe('projects index', () => {
 	});
 
 	test('case study links back to the index', async ({ caseStudyPage, page }) => {
-		await caseStudyPage.open(caseStudies[0].slug);
+		await caseStudyPage.open(caseStudies[0].route);
 
 		await caseStudyPage.backToProjectsLink.click();
 

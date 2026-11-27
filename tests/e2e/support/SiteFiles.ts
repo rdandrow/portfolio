@@ -18,7 +18,9 @@ export class SiteFiles {
 		if (!index.ok()) throw new Error(`/sitemap-index.xml returned ${index.status()}`);
 		const urls: string[] = [];
 		for (const sitemapUrl of locs(await index.text())) {
-			const sitemap = await this.request.get(new URL(sitemapUrl).pathname);
+			const path = new URL(sitemapUrl).pathname;
+			const sitemap = await this.request.get(path);
+			if (!sitemap.ok()) throw new Error(`${path} (listed in the sitemap index) returned ${sitemap.status()}`);
 			urls.push(...locs(await sitemap.text()));
 		}
 		return urls;

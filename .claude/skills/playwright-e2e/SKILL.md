@@ -42,15 +42,18 @@ test('opens a case study from its card', async ({ projectsPage, caseStudyPage, p
 
 - **Import `test`/`expect` from `./fixtures`**, never from `@playwright/test` (lint
   error). Ask for page objects as fixtures; don't `new` them in specs.
-- **No locators in specs.** `page.locator` / `page.getBy*` in a `*.spec.ts` is a lint
-  error. If a spec needs an element, add a `readonly` locator or a method to the page
-  object. Using `page` for `toHaveURL`, `toHaveTitle`, and `page.title()` is fine.
+- **No locators in specs.** Any `.locator(...)` / `.getBy*(...)` call in a `*.spec.ts`
+  is a lint error, on any receiver (`page`, `sitePage.main`, ...). If a spec needs an
+  element, add a `readonly` locator or a method to the page object. Using `page` for
+  `toHaveURL`, `toHaveTitle`, and `page.title()` is fine.
 - **Arrange / act / assert**, separated by blank lines. Test titles describe
   user-visible behavior ("opens a case study from its card"), not implementation.
 - **Isolated tests.** Each test navigates itself; never depend on another test's state
   or order. Shared setup goes in a fixture or `test.beforeEach`.
-- **Data from `data/routes.ts`.** It derives routes, titles, featured flags, and cover
-  alt text from `src/lib/site.ts` and `src/content/projects/`. Loop over it to generate
+- **Data from `data/routes.ts`.** It derives routes, titles, dates, featured flags, and
+  cover alt text from `src/lib/site.ts` and `src/content/projects/` (frontmatter parsed
+  with the `yaml` package, never regexes; canonical URLs via the site's own
+  `canonicalUrl`). Loop over it to generate
   one test per route (`for (const route of pageRoutes) test(...)`), so new pages and
   case studies are covered automatically. Extend it rather than hardcoding strings.
 - **Assertions live in specs**, not page objects (team convention; the docs allow
@@ -70,8 +73,11 @@ Priority, following Playwright's "user-facing attributes and explicit contracts"
    Comment why. Never XPath; never Tailwind classes.
 
 Scope locators by chaining (`this.main.getByRole(...)`,
-`this.featuredSection.getByRole('article')`) and narrow with `.filter({ hasText })`
-instead of `.nth()`. Use `exact: true` on names that are substrings of others ("Home"
+`this.featuredSection.getByRole('article')`) and narrow by accessible name or
+`.filter({ hasText })` instead of `.first()` / `.nth()`. A locator that could match
+future content (e.g. any `img` in a case study body) must be pinned by name:
+`caseStudyPage.cover(alt)`, not `article.getByRole('img')`. Assert lists with
+`toHaveText([...])` to check both membership and order. Use `exact: true` on names that are substrings of others ("Home"
 vs "Back to home").
 
 ## Page objects
@@ -112,6 +118,8 @@ export class AboutPage extends SitePage {
   `networkidle` are lint errors. Actions auto-wait for actionability, and web-first
   assertions wait for state. For a value that isn't a locator, use
   `await expect.poll(() => fn()).toBe(x)` or `await expect(async () => {...}).toPass()`.
+  Measurements (`boundingBox()`, computed styles via a page-object query) go through
+  `expect.poll` and compare numerically, never against one string serialization.
 - **Always `await`** Playwright calls (lint: `no-floating-promises`,
   `missing-playwright-await`).
 - Plain `expect(value)` is fine for non-DOM values: HTTP responses (`response.status()`),

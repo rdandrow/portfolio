@@ -9,11 +9,14 @@ export class HomePage extends SitePage {
 	static readonly path = '/';
 	readonly featuredSection: Locator;
 	readonly featuredProjects: Locator;
+	/** Title headings of the featured cards, in page order. */
+	readonly featuredProjectTitles: Locator;
 
 	constructor(page: Page) {
 		super(page);
 		this.featuredSection = page.getByRole('region', { name: 'Featured projects' });
 		this.featuredProjects = this.featuredSection.getByRole('article');
+		this.featuredProjectTitles = this.featuredProjects.getByRole('heading');
 	}
 
 	async open(): Promise<Response | null> {
@@ -22,10 +25,5 @@ export class HomePage extends SitePage {
 
 	heroLink(label: HeroLinkLabel): Locator {
 		return this.main.getByRole('link', { name: label, exact: true });
-	}
-
-	/** The title link of a featured project card. */
-	featuredProjectLink(title: string): Locator {
-		return this.featuredProjects.getByRole('heading').getByRole('link', { name: title, exact: true });
 	}
 }

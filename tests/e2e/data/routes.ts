@@ -1,5 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
+import { parse as parseYaml } from 'yaml';
+
+import { canonicalUrl } from '../../../src/lib/seo';
 import { site } from '../../../src/lib/site';
 
 // Test data: the site's routes and expected page facts, derived from the source of truth
@@ -8,33 +11,44 @@ import { site } from '../../../src/lib/site';
 
 const contentDir = new URL('../../../src/content/projects/', import.meta.url);
 
-/** Reads one top-level scalar from a frontmatter block (enough for our flat fields). */
-function frontmatterValue(frontmatter: string, key: string): string | undefined {
-	const match = frontmatter.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'));
-	return match?.[1].trim().replace(/^(["'])(.*)\1$/, '$2');
-}
-
 export interface CaseStudyData {
 	slug: string;
 	route: string;
 	title: string;
+	date: Date;
 	featured: boolean;
 	coverAlt?: string;
+}
+
+interface Frontmatter {
+	title?: unknown;
+	date?: unknown;
+	featured?: unknown;
+	cover?: { alt?: unknown };
+}
+
+/** Parses a Markdown file's YAML frontmatter with a real YAML parser (quotes, escapes, block scalars, flow maps). */
+function readFrontmatter(file: string): Frontmatter {
+	const source = readFileSync(new URL(file, contentDir), 'utf8');
+	const block = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+	if (block === undefined) throw new Error(`${file}: no frontmatter block`);
+	return (parseYaml(block) ?? {}) as Frontmatter;
 }
 
 export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 	.filter((file) => file.endsWith('.md'))
 	.sort()
 	.map((file) => {
-		const frontmatter = readFileSync(new URL(file, contentDir), 'utf8').split(/^---$/m)[1] ?? '';
+		const data = readFrontmatter(file);
 		const slug = file.replace(/\.md$/, '');
-		const coverBlock = frontmatter.match(/^cover:\n((?:[ \t]+.+\n?)+)/m)?.[1];
 		return {
 			slug,
 			route: `/projects/${slug}`,
-			title: frontmatterValue(frontmatter, 'title') ?? slug,
-			featured: frontmatterValue(frontmatter, 'featured') === 'true',
-			coverAlt: coverBlock ? frontmatterValue(coverBlock.replace(/^[ \t]+/gm, ''), 'alt') : undefined,
+			title: String(data.title ?? slug),
+			// Same coercion as the content schema (`z.coerce.date()`).
+			date: new Date(data.date as string | number | Date),
+			featured: data.featured === true,
+			coverAlt: typeof data.cover?.alt === 'string' ? data.cover.alt.trim() : undefined,
 		};
 	});
 
@@ -42,6 +56,13 @@ export const caseStudyRoutes = caseStudies.map((study) => study.route);
 
 /** The home page shows at most this many featured case studies (src/pages/index.astro). */
 export const maxFeaturedOnHome = 3;
+
+/** Titles the home page should list as featured, newest first. */
+export const expectedFeaturedTitles = caseStudies
+	.filter((study) => study.featured)
+	.toSorted((a, b) => b.date.getTime() - a.date.getTime())
+	.slice(0, maxFeaturedOnHome)
+	.map((study) => study.title);
 
 /** Expected `<title>` for every indexable page. */
 export const pageTitles: Record<string, string> = {
@@ -60,7 +81,7 @@ export const pageRoutes = [...staticRoutes, ...caseStudyRoutes];
 /** Any path that doesn't exist, which serves the 404 page. */
 export const notFoundRoute = '/this-route-does-not-exist';
 
-/** Absolute canonical URL for a route, matching the site's no-trailing-slash format. */
+/** Absolute canonical URL for a route, using the site's own helper (src/lib/seo.ts). */
 export function canonicalFor(route: string): string {
-	return route === '/' ? `${site.url}/` : `${site.url}${route}`;
+	return canonicalUrl(route, new URL(site.url));
 }

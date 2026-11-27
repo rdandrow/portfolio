@@ -6,16 +6,9 @@ import tseslint from 'typescript-eslint';
 // Scoped to the Playwright suite for now. Build order step 10 extends linting (and adds
 // Prettier) to the rest of the repo, including .astro files.
 
-const locatorMethods = [
-	'locator',
-	'getByRole',
-	'getByText',
-	'getByLabel',
-	'getByPlaceholder',
-	'getByAltText',
-	'getByTitle',
-	'getByTestId',
-];
+// Locator-building calls (`x.locator(...)`, `x.getByRole(...)`, ...) on any object.
+const locatorCall =
+	"CallExpression[callee.type='MemberExpression'][callee.property.name=/^(locator|getBy(Role|Text|Label|Placeholder|AltText|Title|TestId))$/]";
 
 export default defineConfig(
 	{ ignores: ['dist/', '.astro/', 'node_modules/', 'playwright-report/', 'test-results/'] },
@@ -53,13 +46,14 @@ export default defineConfig(
 		// `test`/`expect` from ./fixtures so page objects arrive as fixtures.
 		files: ['tests/e2e/**/*.spec.ts'],
 		rules: {
-			'no-restricted-properties': [
+			// Matches on any receiver (`page`, `sitePage.main`, a renamed variable), not just
+			// an identifier called `page`.
+			'no-restricted-syntax': [
 				'error',
-				...locatorMethods.map((property) => ({
-					object: 'page',
-					property,
+				{
+					selector: locatorCall,
 					message: 'Define locators in a page object under tests/e2e/pages, not in specs.',
-				})),
+				},
 			],
 			'no-restricted-imports': [
 				'error',

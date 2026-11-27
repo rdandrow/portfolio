@@ -42,6 +42,16 @@ export class SitePage {
 		await this.page.keyboard.press('Tab');
 	}
 
+	/**
+	 * The skip link's longest computed transition duration, in seconds (handles lists
+	 * like "0.2s, 0s" and any serialization, e.g. "1e-05s").
+	 */
+	async skipLinkTransitionSeconds(): Promise<number> {
+		return this.skipLink.evaluate((el) =>
+			Math.max(...getComputedStyle(el).transitionDuration.split(',').map((value) => parseFloat(value))),
+		);
+	}
+
 	/** Heading levels inside `main`, in document order, e.g. `[1, 2, 3, 2]`. */
 	async headingLevels(): Promise<number[]> {
 		return this.main

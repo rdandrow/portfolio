@@ -65,7 +65,7 @@ test('the default Open Graph image is served as a 1200x630 PNG', async ({ homePa
 
 for (const study of caseStudies.filter((s) => s.coverAlt)) {
 	test(`${study.route} shares its cover as the Open Graph image`, async ({ caseStudyPage, siteFiles }) => {
-		await caseStudyPage.open(study.slug);
+		await caseStudyPage.open(study.route);
 
 		await expect(caseStudyPage.seo.og('image')).not.toHaveAttribute('content', /\/og-default\.png$/);
 		await expect(caseStudyPage.seo.og('image:width')).toHaveAttribute('content', /^\d+$/);

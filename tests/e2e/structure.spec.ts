@@ -51,8 +51,8 @@ test.describe('with reduced motion requested', () => {
 		await sitePage.focusSkipLink();
 
 		await expect(sitePage.skipLink).toBeFocused();
-		// 0.01ms from the global reduced-motion rule computes to "1e-05s".
-		await expect(sitePage.skipLink).toHaveCSS('transition-duration', /^(0s|1e-05s)$/);
+		// Effectively instant: compare numerically rather than one serialization ("1e-05s").
+		await expect.poll(() => sitePage.skipLinkTransitionSeconds()).toBeLessThan(0.001);
 	});
 });
 
@@ -65,15 +65,17 @@ test('at least one case study has a cover, so the image checks exercise a real i
 
 for (const study of caseStudies.filter((s) => s.coverAlt)) {
 	test(`${study.route} renders its cover as an optimized, described image`, async ({ caseStudyPage }) => {
-		await caseStudyPage.open(study.slug);
+		await caseStudyPage.open(study.route);
+		const cover = caseStudyPage.cover(study.coverAlt!);
 
-		await expect(caseStudyPage.cover).toBeVisible();
-		await expect(caseStudyPage.cover).toHaveAttribute('alt', study.coverAlt!);
-		await expect(caseStudyPage.cover).toHaveAttribute('srcset', /\.webp \d+w/);
+		await expect(cover).toBeVisible();
+		await expect(cover).toHaveAttribute('srcset', /\.webp \d+w/);
+		await expect(cover).toHaveAttribute('width', /^\d+$/);
 		// Never stretched past the source image's own width (its `width` attribute), which
-		// would blur small screenshots.
-		const intrinsicWidth = Number(await caseStudyPage.cover.getAttribute('width'));
-		const renderedWidth = (await caseStudyPage.cover.boundingBox())?.width ?? Infinity;
-		expect(renderedWidth).toBeLessThanOrEqual(intrinsicWidth);
+		// would blur small screenshots. Polled, since layout can settle after visibility.
+		const intrinsicWidth = Number(await cover.getAttribute('width'));
+		await expect
+			.poll(async () => (await cover.boundingBox())?.width ?? Number.POSITIVE_INFINITY)
+			.toBeLessThanOrEqual(intrinsicWidth);
 	});
 }
