@@ -105,6 +105,8 @@ describe('isTransparentShadow', () => {
 		['rgb(25, 97, 212) 0px 0px 0px 2px', false],
 		['rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(25, 97, 212) 0px 0px 0px 2px', false],
 		['oklch(0.52 0.19 260) 0px 0px 0px 2px', false],
+		// A color format we can't parse is treated as visible, never silently as transparent.
+		['currentcolor 0px 0px 0px 2px', false],
 	])('%s → %s', (shadow, expected) => {
 		expect(isTransparentShadow(shadow)).toBe(expected);
 	});
