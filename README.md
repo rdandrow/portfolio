@@ -37,10 +37,9 @@ All commands are run from the root of the project, from a terminal:
 | `npm run test:links`  | Only the internal link crawl (links, `#fragments`, assets, orphans) |
 | `npm run test:links:external` | External links (non-blocking; meant for a schedule) |
 | `npm run test:coverage` | Vitest with a v8 coverage report in `coverage/` (no thresholds) |
+| `npm run lhci`        | Build, then Lighthouse CI: every page 3× on mobile, budgets on the median (~3.5 min) |
 | `npm run generate:images` | Regenerate favicons and the default OG image from `src/lib/site.ts` |
 | `npm run astro ...`   | Run CLI commands like `astro add`                 |
-
-TODO(user): an `lhci` script for Lighthouse CI is added in build order step 9.
 
 ## Project structure
 

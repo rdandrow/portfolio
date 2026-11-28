@@ -19,7 +19,8 @@
     "test:a11y": "playwright test --grep @a11y",
     "test:links": "playwright test --grep @links",
     "test:links:external": "LINKS_EXTERNAL=1 playwright test --grep @external",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "lhci": "npm run build && lhci autorun"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.1",
