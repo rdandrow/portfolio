@@ -20,6 +20,7 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 - `manual-browser-check`: keyboard, focus, and visual checks.
 - `ci-github-actions`: anything in `.github/`, failing CI runs, required checks.
 - `lighthouse-ci`: running, reading, or changing the Lighthouse budgets.
+- `watch-pr-ci`: after every push to a PR: wait for checks, then act on pass/fail.
 
 ## Commands
 
