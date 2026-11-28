@@ -25,8 +25,10 @@ doesn't render, it's a build-time or markup issue.
   the time `npm run dev` returns.
 - **Port:** dev and `npm run preview` default to **4321**, and move to the next free
   port if it's taken (the real URL is in the log). e2e uses **4322**, LHCI **4323**.
-- **Status / stop:** `npx astro dev status` first, since an earlier turn's daemon may
-  already be serving 4321. Stop with `npx astro dev stop`, which frees the port on its
+- **Status / stop:** `npx astro dev status` **and** `npx astro preview status` first,
+  since an earlier turn's daemon may still be serving. `npm run preview` **also**
+  auto-backgrounds when an agent runs it (`npx astro preview status` / `stop` /
+  `logs`), and if 4321 is taken it lands on 4322, which then blocks e2e. Stop with `npx astro dev stop`, which frees the port on its
   own (verified). A foreground `--ignore-lock` server forks an `astro` child, so free
   its port too.
 - **Services:** n/a
@@ -39,10 +41,15 @@ doesn't render, it's a build-time or markup issue.
 
 ## Test
 
-- **Baseline (all gates):** `npx astro dev status` (stop stale daemons), then
+- **Baseline (all gates):** first rule out stale servers: `npx astro dev status`,
+  `npx astro preview status`, and `lsof -nP -iTCP:4321-4323 -sTCP:LISTEN`. Stop only
+  what you started; ask about the rest. Then
   `npm run format:check && npm run lint && npm run check && npm run test:unit && npm run test:e2e`
 - **Unit / one test:** `npm run test:unit` (Vitest, `tests/unit/`);
   `npx vitest run tests/unit/<file>`; `npm run test:coverage` (a guide, not a gate)
+- **Timezone:** Vitest pins `TZ: 'America/Los_Angeles'` (`vitest.config.ts`), so date
+  bugs fail on every machine. **Playwright doesn't pin it**: e2e date assertions run
+  in the machine's zone, which is UTC on CI runners.
 - **E2E:** `npm run test:e2e` builds the site and serves `dist/` with `astro preview` on
   **:4322**, so tests run against the production build. `reuseExistingServer` is off
   everywhere: a busy 4322 fails fast with "already used". Free it with
@@ -103,9 +110,13 @@ doesn't render, it's a build-time or markup issue.
 ## Browser
 
 - **Harness:** no repo browser harness. Use browser MCP tools for single actions, and
-  scratch specs `tests/e2e/_scratch-*.spec.ts` (the configured `testDir`) for anything
-  multi-step, following the e2e conventions above. Run with `--project=chromium`.
-  Delete them when done.
+  scratch specs `tests/e2e/_scratch-*.spec.ts` (the configured `testDir`, gitignored)
+  for anything multi-step. Run with `--project=chromium` and delete them when done.
+  **Don't use the kit's `scratch-check.template.ts` here.** It imports from
+  `@playwright/test`, which this repo's lint forbids in specs. Import `{ test, expect }`
+  from `./fixtures`, and use page-object fixtures and methods such as
+  `sitePage.skipLink` and `pressTab()`. If a check needs a missing locator, add it to
+  the page object; it's probably worth keeping.
 - **URLs / accounts:** `/`, `/projects`, `/projects/<slug>`, `/about`, `/contact`, a
   404 page, `/resume.pdf`. No logins.
 - **Viewports / themes:** desktop and phone width, light and dark (system setting),
@@ -130,7 +141,13 @@ doesn't render, it's a build-time or markup issue.
   it from the ruleset. The ruleset is planned for launch (build order step 14), because
   GitHub Free can't protect private repos. Never require `External link check`.
 - **Artifacts:** `coverage`, `playwright-report`, `lighthouse-report`. Run summaries
-  come from `scripts/ci-summary.ts` (`node scripts/ci-summary.ts lighthouse` locally).
+  come from `scripts/ci-summary.ts`, a thin CLI. The formatting logic is in
+  `scripts/lib/ci-summary.ts`, test-driven in `tests/unit/ci-summary.test.ts`.
+  `node scripts/ci-summary.ts lighthouse` reads the **last successful** LHCI run's
+  manifest, so after a failed `npm run lhci` it reports older scores.
+- **Docs to keep in step:** when jobs, checks, artifacts, or budgets change, update
+  this section, the README's CI section, **and `docs/TESTING.md`**. The public "How
+  this site is tested" case study is drawn from it.
 - **CI-only config:** `playwright.config.ts` sets `forbidOnly`, `retries: 2`, and the
   `github` reporter, with traces `on-first-retry`. `lighthouserc.cjs` adds
   `--no-sandbox` only when `GITHUB_ACTIONS` is set. `vitest.config.ts` sets
@@ -163,4 +180,12 @@ doesn't render, it's a build-time or markup issue.
 
 ## Kit candidates
 
-none yet
+- 2026-11-28 (kit-browser:browser-check): step 2 offers `scratch-check.template.ts`
+  (imports `@playwright/test`) without first checking the repo's e2e lint. Here, lint
+  forbids that import and raw locators in specs, so a copied template fails
+  `npm run lint` and CI. The skill should check for repo fixtures and lint rules before
+  offering the template. Evidence: code review of the kit-adoption branch.
+- 2026-11-28 (kit-dev:run-locally): frameworks can daemonize **preview** servers as
+  well as dev servers when an agent runs them (Astro 7 does both). Step 1's "status
+  command" check should cover every server command the profile lists, not just dev.
+  Evidence: `node_modules/astro/dist/cli/preview/index.js` (isRunByAgent → background).
