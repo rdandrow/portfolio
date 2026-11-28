@@ -88,14 +88,15 @@ Run from the project root.
 
 ### Troubleshooting
 
-| Symptom                                           | Fix                                                                                                          |
-| :------------------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
-| `Executable doesn't exist` / `Chromium not found` | `npx playwright install chromium`                                                                            |
-| `lighthouserc: port 4323 is already in use`       | A previous run is still serving. `lsof -ti:4323 -sTCP:LISTEN \| xargs kill`                                  |
-| E2E fails to start, port 4322 in use              | Same, with `4322`                                                                                            |
-| `npm run dev` returns immediately                 | Astro may have started it in the background. `npx astro dev status` / `npx astro dev stop`                   |
-| Build fails with a frontmatter or schema error    | A case study in `src/content/projects/` doesn't match `src/lib/project-schema.ts`. The error names the field |
-| Passes locally, fails in CI                       | Reproduce with CI settings: `CI=1 npm run test:e2e`. Then download the run's `playwright-report` artifact    |
+| Symptom                                           | Fix                                                                                                             |
+| :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
+| `Executable doesn't exist` / `Chromium not found` | `npx playwright install chromium`                                                                               |
+| `lighthouserc: port 4323 is already in use`       | A previous run is still serving. `lsof -ti:4323 -sTCP:LISTEN \| xargs kill`                                     |
+| E2E fails to start, port 4322 in use              | Same, with `4322`                                                                                               |
+| `npm run dev` returns immediately                 | Astro may have started it in the background. `npx astro dev status` / `npx astro dev stop`                      |
+| Build fails with a frontmatter or schema error    | A case study in `src/content/projects/` doesn't match `src/lib/project-schema.ts`. The error names the field    |
+| `npm ci` warns about `install-scripts` (fsevents) | Safe to ignore. npm blocks unapproved install scripts by default, and fsevents works without its fallback build |
+| Passes locally, fails in CI                       | Reproduce with CI settings: `CI=1 npm run test:e2e`. Then download the run's `playwright-report` artifact       |
 
 ## Continuous integration
 
