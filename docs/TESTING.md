@@ -49,7 +49,7 @@ slower Playwright tests that check behavior rather than pixels.
 - the case study schema (invalid frontmatter rejected, valid entries accepted)
 - project sorting and filtering (by date, tag, status, featured)
 - the SEO meta builder (title, description, canonical URL, Open Graph fields)
-- date formatting, slug and URL helpers
+- date formatting and URL path helpers
 - the e2e helpers: link classification, color contrast and alpha compositing, the
   focus-indicator rules
 - the CI job-summary formatter
@@ -134,75 +134,76 @@ to fail:
   confirm that test fails for the right reason. Then revert.
 - **CI proven red.** A temporary commit that added an image without alt text failed all
   three CI jobs, each for the right reason: lint `alt-text`, axe `image-alt [critical]`,
-  and the Lighthouse accessibility category. It was then reverted and the jobs went green.
+  and the Lighthouse accessibility and SEO categories (missing alt text counts against
+  both). It was then reverted and the jobs went green.
 - **Flakiness.** Changed specs are run with `--repeat-each=10` before merge. CI retries
   surface as "flaky" in the report and are treated as bugs, not noise.
 - **Review.** Every branch gets an automated code review, and branches that touch
   `tests/e2e/` get a dedicated test review. It checks coverage kept through refactors,
   mutations, flakiness, and traps that only spring when real content arrives.
-- **Real build, fresh server.** e2e runs against `astro build` + `astro preview` on a
-  dedicated port, and Lighthouse refuses to run if its port is already taken, so neither
-  can silently test a stale server.
+- **Real build, fresh server.** e2e always builds and serves the site itself on a
+  dedicated port, and both Playwright and Lighthouse refuse to start if their port is
+  already taken, so neither can silently test a stale build.
 
 ## Bugs found and fixed
 
-Real defects the process caught while building the site, each fixed before merge. PR
+Real defects the process caught while building the site, each fixed before merge
+(the site hasn't launched, so "production" below means the production build). PR
 numbers refer to this repository.
 
 **In the site**
 
-1. **Current-page navigation silently lost in production.** With file-style builds the
-   page's path is `/about.html` at build time, so the "current page" check never
-   matched. Production had no `aria-current` and no styling, while dev looked fine.
+1. **Current-page navigation silently lost in the production build.** With file-style
+   builds the page's path is `/about.html` at build time, so the "current page" check
+   never matched. The built site had no `aria-current` and no styling, while dev looked fine.
    Caught by a new navigation test during the page-object rewrite. Fixed test-first with
    a path normalizer that the canonical URL builder now also uses. (#8)
 2. **Accent color failed WCAG AA contrast.** The original blue measured 4.39:1 on white
    and 4.05:1 on the dark background; no single shade passes 4.5:1 on both. Caught by a
    Lighthouse run. Fixed with a per-scheme accent (5.7:1 light, 7.1:1 dark). (#7)
-3. **Dates could render a day early.** Midnight-UTC dates displayed as the previous day
-   west of UTC. Fixed by formatting in UTC. The unit tests run in `America/Los_Angeles`,
-   so the bug fails on every machine, not just some. (#4)
-4. **Reduced motion only partly honored.** Only the skip link respected it at first, and
+3. **Reduced motion only partly honored.** Only the skip link respected it at first, and
    then delays still ran. Fixed with a global rule covering transitions, animations, and
    their delays, with a structure test. (#7)
-5. **Cover images stretched and blurred.** Small screenshots were scaled up, the
+4. **Cover images stretched and blurred.** Small screenshots were scaled up, the
    responsive `sizes` overstated the column, and covers weren't used as share images.
    Caught in review, with a deliberately small cover as the mutation. (#7)
-6. **A placeholder link pointed at a stranger.** A `TODO` GitHub URL resolved to a real,
+5. **A placeholder link pointed at a stranger.** A `TODO` GitHub URL resolved to a real,
    unrelated account. Caught by the external link check. (#9)
 
 **In the tests**
 
-7. **Image checks that could never fail.** No page had an image, so alt and dimension
+6. **Image checks that could never fail.** No page had an image, so alt and dimension
    checks passed vacuously. Fixed with a real placeholder cover and a guard test that
    fails if no case study has one. (#7)
-8. **A page that was never tested.** Hand-maintained route lists in three specs all
+7. **A page that was never tested.** Hand-maintained route lists in three specs all
    missed one case study. Fixed by deriving routes from the content directory. (#7, #9)
-9. **A focus check that was too forgiving.** Any box-shadow counted as a focus indicator,
+8. **A focus check that was too forgiving.** Any box-shadow counted as a focus indicator,
    and translucent colors were treated as opaque. Fixed: focus must change the resting
    style and meet 3:1 after alpha compositing. Mutations such as a faint 30%-opacity
    outline now fail. (#9)
-10. **Tab order predicted, not observed.** The expected order came from a selector that
-    got scroll containers and media wrong. The test now presses Tab and checks what
-    actually received focus. (#9)
-11. **Lint blind spots.** Hand-rolled `setTimeout` waits, assertions inside page objects,
+9. **Tab order predicted, not observed.** The expected order came from a selector that
+   got scroll containers and media wrong. The test now presses Tab and checks what
+   actually received focus. (#9)
+10. **Lint blind spots.** Hand-rolled `setTimeout` waits, assertions inside page objects,
     locators on non-`page` receivers, and raw DOM or keyboard access in specs all passed
     lint. Each was confirmed with a scratch spec and then banned. (#8, #9)
-12. **Tests silently ran against a days-old dev server.** Playwright reused a background
-    dev server instead of the current code. Fixed by testing the production build on a
-    dedicated port. (#4)
+11. **Tests silently ran against a stale server.** Playwright reused a days-old
+    background dev server instead of the current code. Testing the production build on a
+    dedicated port fixed that case (#4), but a leftover server on that port was still
+    reused without a rebuild. Found by reviewing these docs against the config, and closed
+    by never reusing a server: a busy port now fails fast. (#13)
 
 **In the gates**
 
-13. **Budgets that let real regressions through.** Mutation testing showed that one
+12. **Budgets that let real regressions through.** Mutation testing showed that one
     contrast failure scored accessibility exactly 95, and one console error scored best
     practices 96. Both pass a ≥ 95 budget. Both audits are now hard errors. (#10)
-14. **Lighthouse could audit the wrong server.** If its port was busy, the preview server
+13. **Lighthouse could audit the wrong server.** If its port was busy, the preview server
     moved ports and LHCI audited whatever was already there. It now refuses to start,
     verified with IPv4 and IPv6 dummy servers. (#10)
-15. **A lint config that linted nothing.** The first repo-wide ESLint config reported
+14. **A lint config that linted nothing.** The first repo-wide ESLint config reported
     zero errors because it matched no files. Caught by planting violations. (#11)
-16. **The CI score table disagreed with the gate.** It showed one "representative" run
+15. **The CI score table disagreed with the gate.** It showed one "representative" run
     instead of the per-category medians the budgets assert. Fixed test-first to compute
     medians the way Lighthouse CI does. (#12)
 

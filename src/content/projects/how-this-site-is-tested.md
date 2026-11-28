@@ -1,6 +1,6 @@
 ---
 title: How This Site Is Tested
-summary: The risk-based test strategy behind this site — Playwright, axe, link checks, and Lighthouse CI, all gating every push.
+summary: The risk-based test strategy behind this site — Playwright, axe, link checks, and Lighthouse CI, all running on every pull request.
 date: 2026-11-23
 role: QA Automation Engineer
 tags: [playwright, accessibility, ci]
@@ -10,16 +10,16 @@ featured: true
 # TODO(user): add `links: { repo: https://github.com/rdandrow/portfolio }` once the repo is public (launch).
 ---
 
-**Outcome:** every pull request to this site has to pass three automated checks before it
-ships:
+**Outcome:** every pull request to this site runs three automated checks, which become
+required to merge at launch:
 
 - Unit tests and lint.
 - About 110 browser tests against the production build: accessibility in light and dark
   mode, keyboard and focus, links, and SEO.
 - Lighthouse performance budgets on a simulated phone.
 
-Building them caught 16 real defects before they reached the site, including one bug
-that had been silently broken in production since an earlier step.
+Building them caught 15 real defects before merge, including one that had silently
+broken the production build since an earlier step while development looked fine.
 
 ## Context
 
@@ -69,11 +69,11 @@ sites. I ranked the risks by visibility and damage, and spent the effort there:
 
 ## Findings and results
 
-The process caught 16 defects before merge, logged with fixes in `docs/TESTING.md`. The
+The process caught 15 defects before merge, logged with fixes in `docs/TESTING.md`. The
 most instructive:
 
-- **A navigation bug that only existed in production.** The "current page" highlight
-  worked in development, but a build setting changed the page paths, so in production it
+- **A navigation bug that only existed in the production build.** The "current page"
+  highlight worked in development, but a build setting changed the page paths, so in the built site it
   silently never matched. A new navigation test caught it.
 - **A brand color that failed contrast.** The original blue measured 4.39:1 on white,
   below the 4.5:1 minimum, and no single shade passes on both light and dark
@@ -83,9 +83,6 @@ most instructive:
   that audit a hard failure rather than trusting the score.
 - **Tests that couldn't fail.** The image alt-text checks passed because no page had an
   image yet. A guard test now fails if there's nothing to check.
-- **Dates a day early.** Dates written as midnight UTC displayed as the previous day west
-  of UTC. The unit tests now run in a Pacific timezone, so the bug fails on every
-  machine.
 
 Every page currently scores 100 on all four Lighthouse categories in CI. The one
 exception is the deliberately unindexed 404 page's SEO score.

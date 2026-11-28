@@ -15,7 +15,8 @@ The site is deliberately simple. The test suite and CI are the portfolio piece:
 
 They all run on every pull request. [`docs/TESTING.md`](docs/TESTING.md) explains the
 risk-based approach, the gates, and the bugs they caught. The "How this site is tested"
-case study is the short version.
+case study (`src/content/projects/how-this-site-is-tested.md`, at
+`/projects/how-this-site-is-tested`) is the short version.
 
 ## Prerequisites
 
@@ -76,7 +77,8 @@ Run from the project root.
 - **Writing logic test-first:** run `npm run test:unit:watch`, write a failing test in
   `tests/unit/`, then make it pass in `src/lib/`.
 - **E2E tests** run against the production build, not the dev server, on a dedicated
-  port (4322). They build the site first, so you don't need a separate `npm run build`.
+  port (4322). They always build the site first, so you don't need a separate
+  `npm run build`, and they refuse to start if something is already on that port.
   New specs use the page objects in `tests/e2e/pages/` and import `test`/`expect` from
   `tests/e2e/fixtures.ts`. Lint enforces both.
 - **Run one test:** `npx playwright test tests/e2e/pages.spec.ts -g "404"`. Add
@@ -92,7 +94,7 @@ Run from the project root.
 | :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
 | `Executable doesn't exist` / `Chromium not found` | `npx playwright install chromium`                                                                               |
 | `lighthouserc: port 4323 is already in use`       | A previous run is still serving. `lsof -ti:4323 -sTCP:LISTEN \| xargs kill`                                     |
-| E2E fails to start, port 4322 in use              | Same, with `4322`                                                                                               |
+| `http://localhost:4322 is already used`           | Same, with `4322`                                                                                               |
 | `npm run dev` returns immediately                 | Astro may have started it in the background. `npx astro dev status` / `npx astro dev stop`                      |
 | Build fails with a frontmatter or schema error    | A case study in `src/content/projects/` doesn't match `src/lib/project-schema.ts`. The error names the field    |
 | `npm ci` warns about `install-scripts` (fsevents) | Safe to ignore. npm blocks unapproved install scripts by default, and fsevents works without its fallback build |
