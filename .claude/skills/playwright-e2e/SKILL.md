@@ -39,13 +39,13 @@ import { caseStudies } from './data/routes';
 import { expect, test } from './fixtures';
 
 test('opens a case study from its card', async ({ projectsPage, caseStudyPage, page }) => {
-  const [study] = caseStudies;
-  await projectsPage.open();
+	const [study] = caseStudies;
+	await projectsPage.open();
 
-  await projectsPage.openProject(study.title);
+	await projectsPage.openProject(study.title);
 
-  await expect(page).toHaveURL(study.route);
-  await expect(caseStudyPage.heading).toHaveText(study.title);
+	await expect(page).toHaveURL(study.route);
+	await expect(caseStudyPage.heading).toHaveText(study.title);
 });
 ```
 
@@ -95,17 +95,17 @@ vs "Back to home").
 
 ```ts
 export class AboutPage extends SitePage {
-  static readonly path = '/about';
-  readonly resumeLink: Locator;
+	static readonly path = '/about';
+	readonly resumeLink: Locator;
 
-  constructor(page: Page) {
-    super(page);
-    this.resumeLink = this.main.getByRole('link', { name: 'Download résumé (PDF)' });
-  }
+	constructor(page: Page) {
+		super(page);
+		this.resumeLink = this.main.getByRole('link', { name: 'Download résumé (PDF)' });
+	}
 
-  async open(): Promise<Response | null> {
-    return this.goto(AboutPage.path);
-  }
+	async open(): Promise<Response | null> {
+		return this.goto(AboutPage.path);
+	}
 }
 ```
 

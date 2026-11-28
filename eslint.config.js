@@ -3,7 +3,8 @@ import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import astro from 'eslint-plugin-astro';
 import playwright from 'eslint-plugin-playwright';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, includeIgnoreFile } from 'eslint/config';
+import { fileURLToPath } from 'node:url';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -26,17 +27,7 @@ const locatorCall =
 	"CallExpression[callee.type='MemberExpression'][callee.property.name=/^(locator|getBy(Role|Text|Label|Placeholder|AltText|Title|TestId))$/]";
 
 export default defineConfig(
-	{
-		ignores: [
-			'dist/',
-			'.astro/',
-			'node_modules/',
-			'coverage/',
-			'.lighthouseci/',
-			'playwright-report/',
-			'test-results/',
-		],
-	},
+	includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url)), 'Imported .gitignore patterns'),
 	js.configs.recommended,
 	tseslint.configs.recommended,
 	astro.configs['flat/recommended'],

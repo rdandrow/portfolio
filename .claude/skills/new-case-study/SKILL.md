@@ -25,12 +25,12 @@ build.
 ---
 title: Short Descriptive Title
 summary: One sentence that leads with the outcome. Used as the meta description, so it must be unique.
-date: 2026-01-31 # YYYY-MM-DD; drives sort order (newest first)
+date: 2026-01-31            # YYYY-MM-DD; drives sort order (newest first)
 role: QA Automation Engineer # the user's role on this project
-tags: [playwright, api-testing] # lowercase, hyphenated
-status: in-progress # shipped | in-progress | concept
-featured: false # true shows it on the home page (newest 3 featured)
-links: # optional; http(s) only
+tags: [playwright, api-testing]  # lowercase, hyphenated
+status: in-progress         # shipped | in-progress | concept
+featured: false             # true shows it on the home page (newest 3 featured)
+links:                      # optional; http(s) only
   repo: https://github.com/...
   demo: https://...
 # cover: { src: ./foo-bar-cover.png, alt: ... }  # optional; see Style

@@ -6,7 +6,23 @@
   "proseWrap": "preserve",
   "plugins": ["prettier-plugin-astro"],
   "overrides": [
-    { "files": "*.astro", "options": { "parser": "astro" } },
-    { "files": ["*.md", "*.yml", "*.yaml", "*.json"], "options": { "useTabs": false } }
+    {
+      "files": "*.astro",
+      "options": {
+        "parser": "astro"
+      }
+    },
+    {
+      "files": ["*.md", "*.yml", "*.yaml", "*.json"],
+      "options": {
+        "useTabs": false
+      }
+    },
+    {
+      "files": "*.md",
+      "options": {
+        "embeddedLanguageFormatting": "off"
+      }
+    }
   ]
 }

@@ -23,7 +23,7 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 
 ```sh
 npm run lint           # ESLint: JS/TS, .astro (+ jsx-a11y), stricter Playwright rules in tests/e2e
-npm run format         # Prettier --write (format:check is what CI runs)
+npm run format         # Prettier --write; format:check verifies (CI gates it from step 10)
 npm run check          # astro check (type-check); `astro build` does NOT type-check
 npm run test:unit      # Vitest (tests/unit); test:unit:watch for the TDD loop
 npm run test:e2e       # builds, serves dist on :4322, runs Playwright (tests/e2e)

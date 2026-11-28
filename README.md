@@ -30,7 +30,7 @@ All commands are run from the root of the project, from a terminal:
 | `npm run build`               | Build the production site to `./dist/`                                               |
 | `npm run preview`             | Preview the build locally, before deploying                                          |
 | `npm run lint`                | ESLint: JS/TS, `.astro` templates (with jsx-a11y), and the Playwright conventions    |
-| `npm run format`              | Format with Prettier (`format:check` verifies without writing; CI runs it)           |
+| `npm run format`              | Format with Prettier (`format:check` verifies without writing)                       |
 | `npm run check`               | Type-check `.astro` and `.ts` files (`astro check`)                                  |
 | `npm run test:unit`           | Run Vitest unit tests (`test:unit:watch` for TDD)                                    |
 | `npm run test:e2e`            | Build, serve on :4322, and run Playwright tests (all blocking suites)                |

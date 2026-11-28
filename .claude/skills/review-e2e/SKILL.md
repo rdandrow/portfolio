@@ -120,7 +120,6 @@ or record why one is accepted. Then add a compact section to the PR body:
 
 ```markdown
 ## E2E review (`review-e2e`)
-
 - Coverage: N old tests → M new; all mapped / <gaps and why>
 - Mutation: K tests checked; <mutations>; all failed as expected / <vacuous tests found and fixed>
 - Flakiness: --repeat-each=10 on <specs>: N/N passed

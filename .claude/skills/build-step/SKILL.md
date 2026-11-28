@@ -87,15 +87,12 @@ the costly multi-agent levels.
 
   ```markdown
   ## Summary
-
   Implements build order step N (section 8). <bullets: what and why>
 
   ## Done when (per section 8, step N)
-
   - [x] <the step's check, and how it was verified>
 
   ## Test plan
-
   - [x] `npm run format:check` and `npm run lint`: clean
   - [x] `npm run check`: 0 errors, warnings, or hints
   - [x] `npm run test:unit`: N passing
@@ -105,7 +102,6 @@ the costly multi-agent levels.
   - [x] review-e2e (if tests/e2e changed): see the E2E review section
 
   ## Still placeholder (`TODO(user)`)
-
   <anything left for the user>
   ```
 

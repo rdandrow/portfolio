@@ -1,10 +1,4 @@
-# Generated output and reports
-dist/
-.astro/
-coverage/
-playwright-report/
-test-results/
-.lighthouseci/
+# .gitignore entries (build output, reports) are already ignored by Prettier.
 package-lock.json
-# Binary or generated assets
+# Binary and generated assets
 public/
