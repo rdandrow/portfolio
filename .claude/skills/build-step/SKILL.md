@@ -62,6 +62,9 @@ should only wire data to markup.
   pattern in `manual-browser-check`).
 - Tick off the step's "done when" check explicitly.
 
+After pushing, CI must be green on the PR before it's done: follow the `watch-pr-ci`
+skill (watch in the background, triage failures, bounded fix cycles).
+
 ## 6. Code review before pushing
 
 Commit locally, then run the built-in `/code-review` skill on the branch before asking to

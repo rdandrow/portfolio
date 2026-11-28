@@ -17,11 +17,16 @@ export default getViteConfig({
 				'tests/e2e/support/links.ts',
 				'tests/e2e/support/color.ts',
 				'tests/e2e/support/focus.ts',
+				// CI job-summary formatting (scripts/ci-summary.ts is the untested I/O wrapper).
+				'scripts/lib/**/*.ts',
 			],
 			// Placeholder data with no logic; covering it would only inflate the numbers.
 			exclude: ['src/lib/site.ts'],
 			reporter: ['text', 'html', 'lcov', 'json-summary'],
 			reportsDirectory: 'coverage',
+			// Still write the report when a test fails, so CI's coverage artifact and summary
+			// exist on exactly the runs where someone is looking.
+			reportOnFailure: true,
 		},
 	},
 });

@@ -112,7 +112,10 @@ module.exports = {
 				// Lighthouse's default form factor is mobile (with simulated throttling),
 				// which is what section 6 budgets. Pin light mode so scores don't depend on
 				// the machine's OS setting; dark-mode contrast is gated by tests/e2e/a11y.spec.ts.
-				chromeFlags: '--headless=new --blink-settings=preferredColorScheme=1',
+				// --no-sandbox only on GitHub Actions runners, whose Ubuntu images restrict the user
+				// namespaces Chrome's sandbox needs (LHCI's documented CI setup). Keyed off
+				// GITHUB_ACTIONS, not CI, so `CI=1 npm run lhci` locally keeps the sandbox on.
+				chromeFlags: `--headless=new --blink-settings=preferredColorScheme=1${process.env.GITHUB_ACTIONS ? ' --no-sandbox' : ''}`,
 			},
 		},
 		assert: {
@@ -141,7 +144,7 @@ module.exports = {
 			],
 		},
 		upload: {
-			// Reports stay local (and become a CI artifact in step 10). Not
+			// Reports stay local, or become the `lighthouse-report` CI artifact. Not
 			// temporary-public-storage, which publishes them to a public URL.
 			target: 'filesystem',
 			outputDir: '.lighthouseci/reports',
