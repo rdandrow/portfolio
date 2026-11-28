@@ -1,0 +1,10 @@
+# Generated output and reports
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+package-lock.json
+# Binary or generated assets
+public/

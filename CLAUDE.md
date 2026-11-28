@@ -22,7 +22,8 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 ## Commands
 
 ```sh
-npm run lint           # ESLint (currently tests/e2e: Playwright conventions)
+npm run lint           # ESLint: JS/TS, .astro (+ jsx-a11y), stricter Playwright rules in tests/e2e
+npm run format         # Prettier --write (format:check is what CI runs)
 npm run check          # astro check (type-check); `astro build` does NOT type-check
 npm run test:unit      # Vitest (tests/unit); test:unit:watch for the TDD loop
 npm run test:e2e       # builds, serves dist on :4322, runs Playwright (tests/e2e)
@@ -33,7 +34,7 @@ npm run build          # required before calling any step done
 npm run generate:images  # regenerate favicons + OG image after editing src/lib/site.ts
 ```
 
-All of `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
+All of `format:check`, `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
 Before pushing a branch, run the `/code-review` skill on it (`high main...HEAD`) and
 resolve its findings, then the `review-e2e` skill if `tests/e2e/` changed. See the
 `build-step` skill.

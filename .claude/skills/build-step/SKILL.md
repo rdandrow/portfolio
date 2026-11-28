@@ -26,7 +26,7 @@ Load `portfolio-conventions` too: it holds the fixed decisions.
 
 ```sh
 npx astro dev status   # stop stale daemons: npx astro dev stop
-npm run lint && npm run check && npm run test:unit && npm run test:e2e
+npm run format:check && npm run lint && npm run check && npm run test:unit && npm run test:e2e
 ```
 
 If the baseline isn't green, fix that first, in its own commit.
@@ -52,7 +52,8 @@ should only wire data to markup.
 
 ## 5. Verify, including that the tests can fail
 
-- `npm run lint`, `npm run check`, `npm run test:unit`, `npm run test:e2e`: all green.
+- `npm run format` (then `format:check`), `npm run lint`, `npm run check`, `npm run test:unit`,
+  `npm run test:e2e`: all green.
 - **Mutation check:** deliberately break the thing the step added (remove an
   integration, blank a field, delete a file) and confirm a test or the build fails.
   Then revert it. Revert with your editor or by saving a copy first, NOT with
@@ -86,13 +87,16 @@ the costly multi-agent levels.
 
   ```markdown
   ## Summary
+
   Implements build order step N (section 8). <bullets: what and why>
 
   ## Done when (per section 8, step N)
+
   - [x] <the step's check, and how it was verified>
 
   ## Test plan
-  - [x] `npm run lint`: clean
+
+  - [x] `npm run format:check` and `npm run lint`: clean
   - [x] `npm run check`: 0 errors, warnings, or hints
   - [x] `npm run test:unit`: N passing
   - [x] `npm run test:e2e`: N passing
@@ -101,6 +105,7 @@ the costly multi-agent levels.
   - [x] review-e2e (if tests/e2e changed): see the E2E review section
 
   ## Still placeholder (`TODO(user)`)
+
   <anything left for the user>
   ```
 

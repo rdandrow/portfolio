@@ -1,16 +1,22 @@
 // @ts-check
-import { defineConfig } from 'eslint/config';
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier/flat';
+import astro from 'eslint-plugin-astro';
 import playwright from 'eslint-plugin-playwright';
+import { defineConfig } from 'eslint/config';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-// Scoped to the Playwright suite for now. Build order step 10 extends linting (and adds
-// Prettier) to the rest of the repo, including .astro files.
+// Whole repo: JS/TS recommended rules, Astro's recommended and jsx-a11y rules for
+// .astro templates (a static first pass; axe in tests/e2e/a11y.spec.ts is the real
+// gate), then the stricter Playwright conventions for tests/e2e. Formatting belongs to
+// Prettier (`npm run format`), so eslint-config-prettier switches off stylistic rules last.
 
 // Hand-rolled sleeps (`await new Promise((r) => setTimeout(r, 500))`) slip past
 // playwright/no-wait-for-timeout, so ban the timer calls themselves in the e2e suite.
 const hardWaits = [
 	{
-		selector: "CallExpression[callee.name=/^set(Timeout|Interval)$/]",
+		selector: 'CallExpression[callee.name=/^set(Timeout|Interval)$/]',
 		message: 'No hard waits: rely on auto-waiting, web-first assertions, or expect.poll.',
 	},
 ];
@@ -20,10 +26,34 @@ const locatorCall =
 	"CallExpression[callee.type='MemberExpression'][callee.property.name=/^(locator|getBy(Role|Text|Label|Placeholder|AltText|Title|TestId))$/]";
 
 export default defineConfig(
-	{ ignores: ['dist/', '.astro/', 'node_modules/', 'coverage/', '.lighthouseci/', 'playwright-report/', 'test-results/'] },
+	{
+		ignores: [
+			'dist/',
+			'.astro/',
+			'node_modules/',
+			'coverage/',
+			'.lighthouseci/',
+			'playwright-report/',
+			'test-results/',
+		],
+	},
+	js.configs.recommended,
+	tseslint.configs.recommended,
+	astro.configs['flat/recommended'],
+	astro.configs['flat/jsx-a11y-recommended'],
+	{
+		// Config files and scripts run in Node.
+		files: ['*.{js,cjs,mjs,ts}', 'scripts/**/*.ts'],
+		languageOptions: { globals: globals.node },
+	},
+	{
+		files: ['*.cjs'],
+		languageOptions: { sourceType: 'commonjs' },
+		rules: { '@typescript-eslint/no-require-imports': 'off' },
+	},
 	{
 		files: ['tests/e2e/**/*.ts'],
-		extends: [tseslint.configs.base, playwright.configs['flat/recommended']],
+		extends: [playwright.configs['flat/recommended']],
 		languageOptions: {
 			parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
 		},
@@ -88,7 +118,7 @@ export default defineConfig(
 				{
 					// Raw DOM queries and input devices bypass page objects just like raw locators.
 					selector:
-						"CallExpression[callee.property.name=/^(evaluate|evaluateAll|evaluateHandle|\\$eval|\\$\\$eval)$/], MemberExpression[property.name=/^(keyboard|mouse|touchscreen)$/]",
+						'CallExpression[callee.property.name=/^(evaluate|evaluateAll|evaluateHandle|\\$eval|\\$\\$eval)$/], MemberExpression[property.name=/^(keyboard|mouse|touchscreen)$/]',
 					message: 'Put DOM queries and keyboard/mouse actions in a page object method, not in specs.',
 				},
 			],
@@ -106,4 +136,5 @@ export default defineConfig(
 			],
 		},
 	},
+	prettier,
 );
