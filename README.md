@@ -1,11 +1,13 @@
 # Portfolio
 
+[![CI](https://github.com/rdandrow/portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rdandrow/portfolio/actions/workflows/ci.yml)
+
 [Your Name]'s personal portfolio and brand site: a fast, accessible, test-covered
 static site built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
 
 The site itself is a portfolio piece — see `docs/TESTING.md` (and the "How this site
 is tested" case study once published) for the automated quality gate (Playwright,
-axe accessibility checks, link checks, and Lighthouse CI) that runs in CI on every push.
+axe accessibility checks, link checks, and Lighthouse CI) that runs in CI on every pull request and every push to `main`.
 
 ## Project status
 
@@ -74,6 +76,26 @@ at build time.
 
 Astro (TypeScript strict) + Tailwind CSS, tested with Playwright, `@axe-core/playwright`,
 a link checker, and Lighthouse CI, built by GitHub Actions, hosted on Cloudflare Pages.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request, every push to `main`, and on
+demand (Actions tab → CI → Run workflow). Three jobs run in parallel:
+
+| Job (status check)             | Runs                                                                           | Artifact            |
+| :----------------------------- | :----------------------------------------------------------------------------- | :------------------ |
+| Lint, types, and unit tests    | `format:check`, `lint`, `check`, `test:coverage` (coverage in the run summary) | `coverage`          |
+| E2E (Playwright, Chromium)     | `test:e2e` against the production build                                        | `playwright-report` |
+| Lighthouse CI (mobile budgets) | `lhci` (scores table in the run summary)                                       | `lighthouse-report` |
+
+`.github/workflows/external-links.yml` checks external links weekly (and on demand). It
+is non-blocking by design: third-party sites are flaky, so it never runs on pull
+requests. Dependabot opens monthly grouped updates for npm packages and the SHA-pinned
+actions.
+
+TODO(user): at launch (build order step 14, when the repo goes public), add a ruleset on
+`main` requiring the three CI checks above. GitHub Free doesn't offer branch protection
+on private repositories.
 
 ## Deployment
 

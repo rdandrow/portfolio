@@ -18,6 +18,8 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 - `playwright-debug`: failing or flaky e2e tests.
 - `review-e2e`: after `/code-review`, on any branch that changes `tests/e2e/`.
 - `manual-browser-check`: keyboard, focus, and visual checks.
+- `ci-github-actions`: anything in `.github/`, failing CI runs, required checks.
+- `lighthouse-ci`: running, reading, or changing the Lighthouse budgets.
 
 ## Commands
 
@@ -48,6 +50,8 @@ resolve its findings, then the `review-e2e` skill if `tests/e2e/` changed. See t
 - `src/lib/project-schema.ts`: case study schema (zod from `astro/zod`, so it can be
   unit-tested outside Astro).
 - `src/lib/projects.ts`, `src/lib/format.ts`, `src/lib/url.ts`: pure helpers, all unit-tested.
+- `.github/workflows/`: `ci.yml` (the gate: quality, e2e, lighthouse jobs) and
+  `external-links.yml` (weekly, non-blocking). `scripts/ci-summary.ts` writes run summaries.
 - `tests/e2e/`: page objects in `pages/`, fixtures in `fixtures.ts`, route data in
   `data/routes.ts`. Specs never build locators or import from `@playwright/test`.
 
