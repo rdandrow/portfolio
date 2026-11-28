@@ -15,7 +15,11 @@ export default defineConfig({
 	grepInvert: process.env.LINKS_EXTERNAL ? undefined : /@external/,
 	retries: process.env.CI ? 2 : 0,
 	// `open: 'never'` so a local failure doesn't launch a browser and block the terminal.
-	reporter: [['list'], ['html', { open: 'never' }]],
+	// In CI, the github reporter also annotates failures on the PR's changed-files view; the
+	// HTML report is uploaded as the `playwright-report` artifact (.github/workflows/ci.yml).
+	reporter: process.env.CI
+		? [['github'], ['list'], ['html', { open: 'never' }]]
+		: [['list'], ['html', { open: 'never' }]],
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		trace: 'on-first-retry',

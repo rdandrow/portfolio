@@ -1,0 +1,21 @@
+# Keeps the SHA-pinned actions and npm dev tooling current with one grouped PR each per
+# month. Every Dependabot PR runs the full CI gate before it can be merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # Major versions arrive as separate PRs: tooling here moves fast (section 13), and a
+      # major bump needs its release notes read, not a rubber stamp.
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
