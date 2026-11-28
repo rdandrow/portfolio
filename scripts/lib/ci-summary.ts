@@ -5,7 +5,10 @@
 /** One entry of `.lighthouseci/reports/manifest.json` (LHCI filesystem upload target). */
 export interface LhciManifestEntry {
 	url: string;
-	/** LHCI marks the median run for each URL as representative. */
+	/**
+	 * LHCI's pick of one run per URL by median FCP and TTI. Not used here: the budgets are
+	 * asserted on each category's own median, which can come from different runs.
+	 */
 	isRepresentativeRun: boolean;
 	htmlPath: string;
 	jsonPath: string;
@@ -20,27 +23,40 @@ const CATEGORIES = [
 	['seo', 'SEO'],
 ] as const;
 
-const score = (value: number | null | undefined) => (typeof value === 'number' ? String(Math.round(value * 100)) : '–');
+const score = (value: number | undefined) => (value === undefined ? '–' : String(Math.round(value * 100)));
+
+/** Median as LHCI's `aggregationMethod: 'median'` computes it (mean of the middle two when even). */
+function median(values: number[]): number | undefined {
+	if (values.length === 0) return undefined;
+	const sorted = [...values].sort((a, b) => a - b);
+	const mid = Math.floor((sorted.length - 1) / 2);
+	return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid]! + sorted[mid + 1]!) / 2;
+}
 
 const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
 
 export function lighthouseSummaryMarkdown(manifest: LhciManifestEntry[]): string {
-	const heading = '### Lighthouse (mobile, representative run per page)';
-	const runs = manifest
-		.filter((entry) => entry.isRepresentativeRun)
-		.map((entry) => ({ path: new URL(entry.url).pathname, summary: entry.summary }))
+	const heading = '### Lighthouse (mobile, median of runs per page)';
+	const runsByPath = Map.groupBy(manifest, (entry) => new URL(entry.url).pathname);
+	const pages = [...runsByPath]
+		.map(([path, runs]) => ({
+			path,
+			scores: CATEGORIES.map(([key]) =>
+				median(runs.map((run) => run.summary[key]).filter((value) => typeof value === 'number')),
+			),
+		}))
 		.sort((a, b) => a.path.localeCompare(b.path));
 
-	if (runs.length === 0) return `${heading}\n\nNo Lighthouse results found.\n`;
+	if (pages.length === 0) return `${heading}\n\nNo Lighthouse results found.\n`;
 
 	return [
 		heading,
 		'',
 		row(['Page', ...CATEGORIES.map(([, label]) => label)]),
 		row(['Page', ...CATEGORIES].map(() => '---')),
-		...runs.map(({ path, summary }) => row([`\`${path}\``, ...CATEGORIES.map(([key]) => score(summary[key]))])),
+		...pages.map(({ path, scores }) => row([`\`${path}\``, ...scores.map(score)])),
 		'',
-		'Budgets are asserted on the median of each category across runs; see `lighthouserc.cjs`. `/404` is',
+		'These are the medians the budgets are asserted on; see `lighthouserc.cjs`. `/404` is',
 		'`noindex` by design, so its SEO category is not asserted (its individual SEO audits are).',
 		'',
 	].join('\n');
@@ -50,7 +66,8 @@ interface CoverageMetric {
 	total: number;
 	covered: number;
 	skipped: number;
-	pct: number;
+	/** istanbul writes 'Unknown' when a metric has nothing to cover (total 0). */
+	pct: number | 'Unknown';
 }
 
 /** The `total` block of Vitest's `json-summary` coverage reporter (coverage/coverage-summary.json). */
@@ -65,7 +82,7 @@ export function coverageSummaryMarkdown({ total }: CoverageSummary): string {
 		'',
 		row(['Lines', 'Statements', 'Functions', 'Branches']),
 		row(metrics.map(() => '---')),
-		row(metrics.map((metric) => `${total[metric].pct}%`)),
+		row(metrics.map((metric) => (typeof total[metric].pct === 'number' ? `${total[metric].pct}%` : total[metric].pct))),
 		'',
 		'A guide, not a gate (section 6): no thresholds are enforced. Full report: the `coverage` artifact.',
 		'',

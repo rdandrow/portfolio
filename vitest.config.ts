@@ -24,6 +24,9 @@ export default getViteConfig({
 			exclude: ['src/lib/site.ts'],
 			reporter: ['text', 'html', 'lcov', 'json-summary'],
 			reportsDirectory: 'coverage',
+			// Still write the report when a test fails, so CI's coverage artifact and summary
+			// exist on exactly the runs where someone is looking.
+			reportOnFailure: true,
 		},
 	},
 });

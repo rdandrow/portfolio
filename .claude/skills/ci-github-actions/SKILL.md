@@ -69,15 +69,18 @@ in `tests/unit/ci-summary.test.ts`). Locally it prints to stdout:
 - `playwright.config.ts`: `forbidOnly`, `retries: 2`, `reuseExistingServer: false`, and
   the `github` reporter (failure annotations on the PR). Retries surface as "flaky" in
   the report. A test that only passes on retry is a bug: see `playwright-debug`.
-- `lighthouserc.cjs`: adds `--no-sandbox`, because GitHub's Ubuntu runners restrict the
-  user namespaces Chrome's sandbox needs. Never add it locally.
+- `lighthouserc.cjs`: adds `--no-sandbox` only when `GITHUB_ACTIONS` is set (not `CI`),
+  because GitHub's Ubuntu runners restrict the user namespaces Chrome's sandbox needs.
+  `CI=1` locally keeps the sandbox on.
+- `vitest.config.ts`: `reportOnFailure: true`, so failing unit runs still produce the
+  coverage artifact and summary.
 
 ## Reproduce a CI failure locally
 
 ```sh
 nvm use && npm ci                 # same Node and lockfile as CI
 CI=1 npm run test:e2e             # CI's retries, forbidOnly, reporter, fresh server
-CI=1 npm run lhci                 # CI's Chrome flags
+CI=1 npm run lhci                 # same audits (sandbox stays on; only GitHub runners drop it)
 ```
 
 If it passes locally but fails in CI, suspect: timing on the slower 4-vCPU runner (see
@@ -120,7 +123,7 @@ checks are visible but not enforced until the repo goes public. Then, **with the
 user's approval** (it changes repo settings), create a ruleset:
 
 ```sh
-gh api -X POST repos/rdandrow/portfolio/rulesets --input - <<'JSON'
+gh api -X POST 'repos/{owner}/{repo}/rulesets' --input - <<'JSON'   # gh fills in this repo
 {
   "name": "main: require CI",
   "target": "branch",

@@ -112,9 +112,10 @@ module.exports = {
 				// Lighthouse's default form factor is mobile (with simulated throttling),
 				// which is what section 6 budgets. Pin light mode so scores don't depend on
 				// the machine's OS setting; dark-mode contrast is gated by tests/e2e/a11y.spec.ts.
-				// --no-sandbox only in CI: GitHub's Ubuntu runners restrict the user namespaces
-				// Chrome's sandbox needs (LHCI's documented CI setup). Never locally.
-				chromeFlags: `--headless=new --blink-settings=preferredColorScheme=1${process.env.CI ? ' --no-sandbox' : ''}`,
+				// --no-sandbox only on GitHub Actions runners, whose Ubuntu images restrict the user
+				// namespaces Chrome's sandbox needs (LHCI's documented CI setup). Keyed off
+				// GITHUB_ACTIONS, not CI, so `CI=1 npm run lhci` locally keeps the sandbox on.
+				chromeFlags: `--headless=new --blink-settings=preferredColorScheme=1${process.env.GITHUB_ACTIONS ? ' --no-sandbox' : ''}`,
 			},
 		},
 		assert: {

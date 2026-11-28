@@ -40,6 +40,7 @@ jobs:
       - name: Unit tests with coverage
         run: npm run test:coverage
       - name: Coverage summary
+        # vitest.config.ts sets reportOnFailure, so this runs after failing tests too.
         if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
         run: node scripts/ci-summary.ts coverage
       - name: Upload coverage report

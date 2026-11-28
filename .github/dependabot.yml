@@ -7,8 +7,10 @@ updates:
     schedule:
       interval: monthly
     groups:
+      # Majors arrive as separate PRs, like npm below (breaking inputs, e.g. upload-artifact v4).
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /
     schedule:

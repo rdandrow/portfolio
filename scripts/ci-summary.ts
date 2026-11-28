@@ -12,7 +12,14 @@ const kind = process.argv[2];
 
 async function markdown(): Promise<string> {
 	if (kind === 'lighthouse') {
-		const manifest = await readFile('.lighthouseci/reports/manifest.json', 'utf8').catch(() => '[]');
+		// Written only when a run completes (LHCI's upload step); a failed collect leaves the
+		// previous run's manifest in place locally, so this reflects the last *successful* run.
+		const manifest = await readFile('.lighthouseci/reports/manifest.json', 'utf8').catch(
+			(error: NodeJS.ErrnoException) => {
+				if (error.code === 'ENOENT') return '[]';
+				throw error;
+			},
+		);
 		return lighthouseSummaryMarkdown(JSON.parse(manifest));
 	}
 	if (kind === 'coverage') {

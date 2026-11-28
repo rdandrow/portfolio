@@ -30,10 +30,10 @@ from `dist/sitemap-index.xml`.
 
 ```sh
 npm run lhci                                   # full gate, as CI runs it
-CI=1 npm run lhci                              # plus CI's --no-sandbox flag
+CI=1 npm run lhci                              # CI env; --no-sandbox is added only on GitHub runners
 # Quick look at one page (not the gate: one run, so no median):
 npm run build && npx lhci autorun --collect.numberOfRuns=1 --collect.url=http://localhost:4323/about
-node scripts/ci-summary.ts lighthouse          # score table from the last run
+node scripts/ci-summary.ts lighthouse          # median score table from the last *successful* run
 ```
 
 The config throws before any audit if:
