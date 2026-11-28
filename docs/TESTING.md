@@ -6,7 +6,7 @@ how each risk is tested, which gates block a merge, how the tests are themselves
 and the real bugs this process caught.
 
 To run things, see the [README](../README.md#testing). To change tests, the conventions
-live in `.claude/skills/` (`playwright-e2e`, `lighthouse-ci`, `ci-github-actions`).
+come from the agent-skills-kit plugins (`kit-testing:playwright-e2e`, `kit-ci:lighthouse-ci`, `kit-ci:ci-github-actions`), with this repo's facts in `.claude/project-profile.md`.
 
 ## Contents
 
@@ -36,7 +36,7 @@ most visible or most damaging, not evenly across the code.
 | Invalid case study content                                                | Medium: a typo in frontmatter could ship a broken page             | Zod schema (unit-tested) fails the build on invalid frontmatter                                                                                                    |
 | Date, sort, and filter logic                                              | Low–medium: wrong order or an off-by-one date looks careless       | Unit tests, with the test timezone pinned west of UTC so date bugs fail on every machine                                                                           |
 | Layout breaks on small phones                                             | Medium                                                             | No horizontal overflow at 320px on every route                                                                                                                     |
-| The tests themselves are wrong (vacuous, flaky, stale server)             | High: a green check that proves nothing is worse than none         | Mutation checks on every new test, `review-e2e` review, `--repeat-each` flake runs, lint rules that ban hard waits, tests run against the production build         |
+| The tests themselves are wrong (vacuous, flaky, stale server)             | High: a green check that proves nothing is worse than none         | Mutation checks on every new test, `review-tests` review, `--repeat-each` flake runs, lint rules that ban hard waits, tests run against the production build       |
 | Confidential or personal data published                                   | High and irreversible                                              | Process, not tests: content rules, and a manual review before the repo goes public (launch checklist)                                                              |
 
 ## Unit vs end-to-end: who tests what

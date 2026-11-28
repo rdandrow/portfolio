@@ -34,5 +34,19 @@
       "Bash(npx playwright show-report*)",
       "Bash(npx playwright --version)"
     ]
+  },
+  "enabledPlugins": {
+    "kit-dev@agent-skills-kit": true,
+    "kit-testing@agent-skills-kit": true,
+    "kit-browser@agent-skills-kit": true,
+    "kit-ci@agent-skills-kit": true
+  },
+  "extraKnownMarketplaces": {
+    "agent-skills-kit": {
+      "source": {
+        "source": "github",
+        "repo": "rdandrow/agent-skills-kit"
+      }
+    }
   }
 }

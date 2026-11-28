@@ -30,3 +30,6 @@ pnpm-debug.log*
 
 # Lighthouse CI results
 .lighthouseci/
+
+# Throwaway browser checks (see .claude/project-profile.md, Browser)
+tests/e2e/_scratch-*

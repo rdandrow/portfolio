@@ -90,8 +90,8 @@ Lighthouse CI mobile budgets (≥90 perf, ≥95 a11y/SEO/best-practices) in
 written reason. Two audits are tightened to hard errors because their category budget
 alone lets them through: `color-contrast` (one failure scores exactly 0.95) and
 `errors-in-console`. `/404` skips only the SEO _category_ (it's `noindex` by design);
-its individual SEO audits are still asserted. Details: `lighthouse-ci` skill. All of it
-runs in GitHub Actions on every PR (`ci-github-actions` skill).
+its individual SEO audits are still asserted. Details: `kit-ci:lighthouse-ci` skill and the profile's CI section. All of it
+runs in GitHub Actions on every PR (`kit-ci:ci-github-actions` skill).
 
 ## When in doubt
 
