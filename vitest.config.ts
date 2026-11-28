@@ -17,6 +17,8 @@ export default getViteConfig({
 				'tests/e2e/support/links.ts',
 				'tests/e2e/support/color.ts',
 				'tests/e2e/support/focus.ts',
+				// CI job-summary formatting (scripts/ci-summary.ts is the untested I/O wrapper).
+				'scripts/lib/**/*.ts',
 			],
 			// Placeholder data with no logic; covering it would only inflate the numbers.
 			exclude: ['src/lib/site.ts'],
