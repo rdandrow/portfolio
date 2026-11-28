@@ -15,7 +15,10 @@ describe('contrastRatio', () => {
 	});
 
 	it('is symmetric', () => {
-		expect(contrastRatio([255, 255, 255], [25, 97, 212])).toBeCloseTo(contrastRatio([25, 97, 212], [255, 255, 255]), 10);
+		expect(contrastRatio([255, 255, 255], [25, 97, 212])).toBeCloseTo(
+			contrastRatio([25, 97, 212], [255, 255, 255]),
+			10,
+		);
 	});
 
 	it('matches the step 7 measurement for the old accent on white (4.398:1)', () => {
@@ -30,13 +33,20 @@ describe('composite', () => {
 	});
 
 	it('blends a 50% black layer over white to mid grey', () => {
-		const [r, g, b] = composite([[0, 0, 0, 0.5], [255, 255, 255, 1]]);
+		const [r, g, b] = composite([
+			[0, 0, 0, 0.5],
+			[255, 255, 255, 1],
+		]);
 		expect([r, g, b].map(Math.round)).toEqual([128, 128, 128]);
 	});
 
 	it('stacks layers nearest-first and stops at the first opaque one', () => {
 		// 50% white over an opaque black; the red underneath is hidden.
-		const [r] = composite([[255, 255, 255, 0.5], [0, 0, 0, 1], [255, 0, 0, 1]]);
+		const [r] = composite([
+			[255, 255, 255, 0.5],
+			[0, 0, 0, 1],
+			[255, 0, 0, 1],
+		]);
 		expect(Math.round(r)).toBe(128);
 	});
 

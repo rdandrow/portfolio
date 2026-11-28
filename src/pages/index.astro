@@ -20,34 +20,30 @@ const heroLinks = [
 	<p class="mt-2 text-xl text-slate-700 dark:text-slate-300">{site.role}</p>
 	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{site.valueStatement}</p>
 	<ul class="mt-6 flex flex-wrap gap-4">
-		{
-			heroLinks.map((link) => (
-				<li>
-					<a
-						href={link.href}
-						class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-					>
-						{link.label}
-					</a>
-				</li>
-			))
-		}
+		{heroLinks.map((link) => (
+			<li>
+				<a
+					href={link.href}
+					class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+				>
+					{link.label}
+				</a>
+			</li>
+		))}
 	</ul>
 
-	{
-		featured.length > 0 && (
-			<section class="mt-12" aria-labelledby="featured-heading">
-				<h2 id="featured-heading" class="text-2xl font-semibold">
-					Featured projects
-				</h2>
-				<ul class="mt-6 flex flex-col gap-8">
-					{featured.map((project) => (
-						<li>
-							<ProjectCard project={project} headingLevel="h3" />
-						</li>
-					))}
-				</ul>
-			</section>
-		)
-	}
+	{featured.length > 0 && (
+		<section class="mt-12" aria-labelledby="featured-heading">
+			<h2 id="featured-heading" class="text-2xl font-semibold">
+				Featured projects
+			</h2>
+			<ul class="mt-6 flex flex-col gap-8">
+				{featured.map((project) => (
+					<li>
+						<ProjectCard project={project} headingLevel="h3" />
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
 </BaseLayout>

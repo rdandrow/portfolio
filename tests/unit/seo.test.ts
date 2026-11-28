@@ -101,8 +101,6 @@ describe('buildMeta', () => {
 
 describe('buildRobotsTxt', () => {
 	it('allows all crawlers and points to the absolute sitemap index', () => {
-		expect(buildRobotsTxt(site)).toBe(
-			'User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap-index.xml\n',
-		);
+		expect(buildRobotsTxt(site)).toBe('User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap-index.xml\n');
 	});
 });

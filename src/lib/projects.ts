@@ -15,10 +15,7 @@ export function filterByTag<T extends ProjectEntry>(entries: T[], tag: string): 
 	return entries.filter((entry) => entry.data.tags.includes(tag));
 }
 
-export function filterByStatus<T extends ProjectEntry>(
-	entries: T[],
-	status: ProjectFrontmatter['status'],
-): T[] {
+export function filterByStatus<T extends ProjectEntry>(entries: T[], status: ProjectFrontmatter['status']): T[] {
 	return entries.filter((entry) => entry.data.status === status);
 }
 

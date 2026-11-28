@@ -13,7 +13,7 @@ throwaway Playwright spec instead and run it through the CLI, which is reliable
 ## "Interrupted" does not mean failed
 
 In this environment, `mcp__client__navigatePage` and `mcp__client__screenshotPage`
-can *also* return "The tool call was interrupted before a result was received" even
+can _also_ return "The tool call was interrupted before a result was received" even
 for a single, otherwise-valid action — not just `runPlaywrightCode`. The action
 server-side frequently still completed. Do not assume failure and do not immediately
 retry the same call (a second `navigatePage` to the same URL, or back-to-back
@@ -55,7 +55,7 @@ Instead:
    npx playwright test tests/e2e/_scratch-keyboard-check.spec.ts --project=chromium
    ```
 
-4. If you need to *see* the result rather than just assert on it, add
+4. If you need to _see_ the result rather than just assert on it, add
    `await page.screenshot({ path: '<scratchpad>/check.png' })` after a web-first
    assertion that the page is in the state you want (not after a sleep), then Read the
    image. Use `page.setViewportSize` and `page.emulateMedia({ colorScheme })` for phone
