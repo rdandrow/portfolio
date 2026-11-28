@@ -1,0 +1,166 @@
+# Project profile
+
+<!--
+Read by agent-skills-kit skills (kit-dev, kit-testing, kit-browser, kit-ci).
+Facts about THIS repo only. The workflows live in the kit; fixed product decisions live
+in the `portfolio-conventions` skill.
+-->
+
+## Stack
+
+Static personal portfolio: Astro 7 (TypeScript strict), Tailwind v4 via
+`@tailwindcss/vite`, Markdown content collection, Vitest + Playwright, npm, Node from
+`.nvmrc`, Cloudflare Pages. No backend, no `.env`, no server runtime. If something
+doesn't render, it's a build-time or markup issue.
+
+## Run
+
+- **Start:** `npm run dev` with the Bash tool's `run_in_background`. Astro detects an
+  agent and **auto-backgrounds the dev server as a detached daemon**, so the command
+  exits 0 almost at once while the server keeps running. Use `npx astro dev status`
+  (prints the real URL and pid), `npx astro dev stop`, and `npx astro dev logs`, not the
+  exit code. For a foreground server that a script owns,
+  add `-- --ignore-lock`.
+- **Ready check:** `curl -sf -o /dev/null -w '%{http_code}\n' http://localhost:4321/`, which is usually ready by
+  the time `npm run dev` returns.
+- **Port:** dev and `npm run preview` default to **4321**, and move to the next free
+  port if it's taken (the real URL is in the log). e2e uses **4322**, LHCI **4323**.
+- **Status / stop:** `npx astro dev status` first, since an earlier turn's daemon may
+  already be serving 4321. Stop with `npx astro dev stop`, which frees the port on its
+  own (verified). A foreground `--ignore-lock` server forks an `astro` child, so free
+  its port too.
+- **Services:** n/a
+- **Production build:** `npm run build` → `dist/`. Required before calling any step
+  done. The content schema, sitemap, and some SEO tags are only validated at build
+  time. `astro build` does **not** type-check, so also run `npm run check`.
+  `build.format: 'file'`: pages are `dist/about.html`, not `dist/about/index.html`.
+- **Quirks:** Tailwind classes only apply if the layout in use imports
+  `src/styles/global.css`. Keep that import in any new layout.
+
+## Test
+
+- **Baseline (all gates):** `npx astro dev status` (stop stale daemons), then
+  `npm run format:check && npm run lint && npm run check && npm run test:unit && npm run test:e2e`
+- **Unit / one test:** `npm run test:unit` (Vitest, `tests/unit/`);
+  `npx vitest run tests/unit/<file>`; `npm run test:coverage` (a guide, not a gate)
+- **E2E:** `npm run test:e2e` builds the site and serves `dist/` with `astro preview` on
+  **:4322**, so tests run against the production build. `reuseExistingServer` is off
+  everywhere: a busy 4322 fails fast with "already used". Free it with
+  `lsof -ti:4322 -sTCP:LISTEN | xargs -r kill`, but only if you started that server.
+  One file: `npx playwright test tests/e2e/<spec>`; by title: `-g "<title>"`.
+  Groups: `npm run test:a11y` (@a11y), `test:links` (internal crawl),
+  `test:links:external` (non-blocking, scheduled). Chromium only for now (a user
+  decision: Tab focus differs across engines).
+- **Types / lint / format:** `npm run check` (`astro check`); `npm run lint` (ESLint,
+  which enforces the e2e conventions below); `npm run format` / `format:check`
+  (Prettier).
+- **Generated code:** `npm run generate:images` regenerates favicons and the OG image
+  after editing `src/lib/site.ts`. They're committed, not gitignored.
+- **Mutation testing:** manual only (see `kit-testing:review-tests`). Each e2e run
+  rebuilds the site, so batch mutations.
+- **Test locations:** `tests/unit/` (Vitest; pure logic lives in `src/lib/` and
+  `tests/e2e/support/*.ts`); `tests/e2e/`:
+  - `fixtures.ts`: specs import `test` / `expect` only from here (lint)
+  - `pages/`: page objects extending `SitePage`; components in `pages/components/`;
+    barrel `pages/index.ts`
+  - `data/routes.ts`: routes, titles, and case-study facts derived from `src/` (YAML
+    parsed, never regex)
+  - `support/`: `SiteFiles`, `AccessibilityScanner`, `crawl.ts`, pure helpers
+  - tags: `@a11y`, `@keyboard`, `@links`, `@external` (excluded unless `LINKS_EXTERNAL=1`)
+  - lint bans in specs: locators, `evaluate*`, `keyboard` / `mouse`, `@playwright/test`
+    imports, hard waits, `force: true`, and non-web-first assertions. There's no
+    `expect` in `pages/` or `support/`.
+  - a new site page needs a page object, an export in `pages/index.ts`, a fixture, and
+    an entry in `data/routes.ts`.
+
+  Full map of suites and gates: `docs/TESTING.md`.
+
+## Plan
+
+- **Source of work:** section 8 (build order) of the handoff PDF,
+  `/Users/ryandandrow/Documents/Portfolio Website Implementation Handoff.pdf`. Extract
+  its text with macOS PDFKit (no poppler on this machine):
+  `osascript -l JavaScript -e 'ObjC.import("PDFKit"); $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath("<pdf>")).string.js' > "$SCRATCH/handoff.txt"`
+- **Picking the next item:** `git log --oneline -15` and `gh pr list --state all`. PR
+  titles and bodies name the "build order step N" they implemented.
+- **Done when:** each step's "done when" in section 8. Also check section 6 (testing
+  requirements), 9 (acceptance criteria), and 13 (risks).
+- **Conventions skill:** `portfolio-conventions` (fixed decisions, pending user items,
+  section 6 quality bar). `new-case-study` covers files in `src/content/projects/`.
+
+## Branching
+
+- **Base branch:** `main`. Never commit to it directly.
+- **Branch names:** `feature/<short-name>` for build steps, `chore/<short-name>` for
+  tooling and cleanup.
+- **Merge method:** merge commits (hashes on `main` match the branch).
+- **Stacked PRs:** allowed. Branch from the newest unmerged step and say it's stacked.
+- **PR body:** Summary ("Implements build order step N (section 8)"), **Done when (per
+  section 8, step N)**, Test plan (format/lint, `check`, unit and e2e counts, mutation
+  check, /code-review, `review-tests` if `tests/e2e/` changed, CI run link), and
+  **Still placeholder (`TODO(user)`)**.
+
+## Browser
+
+- **Harness:** no repo browser harness. Use browser MCP tools for single actions, and
+  scratch specs `tests/e2e/_scratch-*.spec.ts` (the configured `testDir`) for anything
+  multi-step, following the e2e conventions above. Run with `--project=chromium`.
+  Delete them when done.
+- **URLs / accounts:** `/`, `/projects`, `/projects/<slug>`, `/about`, `/contact`, a
+  404 page, `/resume.pdf`. No logins.
+- **Viewports / themes:** desktop and phone width, light and dark (system setting),
+  plus keyboard focus order and reduced motion.
+- **Stale-build guard:** e2e refuses a busy 4322 (above). For manual checks, the dev
+  server reflects the working tree.
+- **PR screenshots:** n/a so far. If needed, use the kit's `publish-shots.sh`.
+- **Tool quirks:** `mcp__client__runPlaywrightCode` reliably hangs or returns
+  "interrupted before a result was received" for anything beyond one action, so don't
+  loop it. `navigatePage` and `screenshotPage` can also report "interrupted" after
+  succeeding. Check the page-list banner's title and URL before retrying, retry at
+  most once, and fall back to a scratch spec.
+
+## CI
+
+- **Workflows:** `.github/workflows/ci.yml` runs on PRs, pushes to `main`, and manual
+  dispatch, with three parallel jobs: `quality`, `e2e`, `lighthouse`.
+  `external-links.yml` runs weekly (Mon 13:17 UTC) and manually, and is never blocking.
+  `.github/dependabot.yml` is monthly: grouped actions, plus npm minor/patch.
+- **Required checks:** job names `Lint, types, and unit tests`,
+  `E2E (Playwright, Chromium)`, `Lighthouse CI (mobile budgets)`. Renaming a job drops
+  it from the ruleset. The ruleset is planned for launch (build order step 14), because
+  GitHub Free can't protect private repos. Never require `External link check`.
+- **Artifacts:** `coverage`, `playwright-report`, `lighthouse-report`. Run summaries
+  come from `scripts/ci-summary.ts` (`node scripts/ci-summary.ts lighthouse` locally).
+- **CI-only config:** `playwright.config.ts` sets `forbidOnly`, `retries: 2`, and the
+  `github` reporter, with traces `on-first-retry`. `lighthouserc.cjs` adds
+  `--no-sandbox` only when `GITHUB_ACTIONS` is set. `vitest.config.ts` sets
+  `reportOnFailure: true`. A full run takes about 5 min; Lighthouse is the long pole at
+  about 4.5 min.
+- **Lighthouse / perf budgets:** `npm run lhci` (about 3.5 min) builds, serves `dist/`
+  on **:4323**, and audits every sitemap URL plus `/404`: 3 mobile runs each, with the
+  median asserted. Budgets are in `lighthouserc.cjs`: perf ≥ 0.90; a11y, best
+  practices, and SEO ≥ 0.95; `color-contrast` and `errors-in-console` as errors; LCP,
+  CLS, and TBT as warnings. `/404` turns off only the SEO category. The config refuses
+  to run if 4323 is busy, `dist/` is missing, or Chromium is missing. Loosening a
+  budget needs a reason in the config comment, the PR, and `docs/TESTING.md`, plus the
+  user's OK. For a quick single page:
+  `npx lhci autorun --collect.numberOfRuns=1 --collect.url=http://localhost:4323/about`
+  after a build.
+- **Workflow validation:** no `actionlint` here (no Go or Docker on this machine).
+  GitHub validates on push, and a YAML or expression error fails within seconds with
+  "Invalid workflow file". Check `gh run list` right after pushing.
+- **Minutes:** the repo is private on GitHub Free, so 2,000 Linux minutes a month.
+  Check before adding browsers or a matrix.
+
+## Dependencies
+
+- **Package managers / lockfiles:** npm (`package-lock.json`). Install with `npm ci`.
+- **Upgrade policy:** Dependabot monthly. Actions and npm minor/patch are grouped;
+  majors come as single PRs.
+- **Held packages:** none
+- **Tooling traps:** a `@playwright/test` bump needs `npx playwright install chromium`
+  (Lighthouse uses Playwright's Chromium too).
+
+## Kit candidates
+
+none yet

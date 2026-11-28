@@ -10,17 +10,26 @@ collection · Vitest + Playwright · npm · Node from `.nvmrc` · Cloudflare Pag
 
 ## Skills — load before acting
 
-- `build-step`: executing the next step of the handoff's section 8 build order.
+Shared workflows come from the [agent-skills-kit](https://github.com/rdandrow/agent-skills-kit)
+plugins (enabled in `.claude/settings.json`). This repo's facts for them (commands,
+ports, plan source, PR body, CI) live in `.claude/project-profile.md`.
+
+- `kit-dev:work-step`: executing the next step of the handoff's section 8 build order.
+- `kit-dev:run-locally`: dev/build/preview servers and their gotchas.
+- `kit-dev:wrap-up`: end of a session: clean up, record lessons, hand off.
+- `kit-testing:playwright-e2e`: page objects, fixtures, locators, and assertions for any e2e test change.
+- `kit-testing:playwright-debug`: failing or flaky e2e tests.
+- `kit-testing:review-tests`: after `/code-review`, on any branch that changes `tests/e2e/`.
+- `kit-browser:browser-check`: keyboard, focus, and visual checks.
+- `kit-ci:ci-github-actions`: anything in `.github/`, failing CI runs, required checks.
+- `kit-ci:lighthouse-ci`: running, reading, or changing the Lighthouse budgets.
+- `kit-ci:watch-pr-ci`: after every push to a PR: wait for checks, then act on pass/fail.
+- `kit-ci:dependency-upgrades`: Dependabot PRs and audit fixes.
+
+Local skills (this repo only):
+
 - `portfolio-conventions`: fixed decisions, placeholders, and what never to invent.
 - `new-case-study`: adding or editing a file in `src/content/projects/`.
-- `run-locally`: dev/build/preview servers and their gotchas.
-- `playwright-e2e`: page objects, fixtures, locators, and assertions for any e2e test change.
-- `playwright-debug`: failing or flaky e2e tests.
-- `review-e2e`: after `/code-review`, on any branch that changes `tests/e2e/`.
-- `manual-browser-check`: keyboard, focus, and visual checks.
-- `ci-github-actions`: anything in `.github/`, failing CI runs, required checks.
-- `lighthouse-ci`: running, reading, or changing the Lighthouse budgets.
-- `watch-pr-ci`: after every push to a PR: wait for checks, then act on pass/fail.
 
 ## Commands
 
@@ -39,8 +48,8 @@ npm run generate:images  # regenerate favicons + OG image after editing src/lib/
 
 All of `format:check`, `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
 Before pushing a branch, run the `/code-review` skill on it (`high main...HEAD`) and
-resolve its findings, then the `review-e2e` skill if `tests/e2e/` changed. See the
-`build-step` skill.
+resolve its findings, then `kit-testing:review-tests` if `tests/e2e/` changed. See
+`kit-dev:work-step`.
 
 ## Where things live
 
