@@ -66,7 +66,7 @@ in `tests/unit/ci-summary.test.ts`). Locally it prints to stdout:
 
 ### CI-only behavior in configs (all keyed off `process.env.CI`, which Actions sets)
 
-- `playwright.config.ts`: `forbidOnly`, `retries: 2`, `reuseExistingServer: false`, and
+- `playwright.config.ts`: `forbidOnly`, `retries: 2`, and
   the `github` reporter (failure annotations on the PR). Retries surface as "flaky" in
   the report. A test that only passes on retry is a bug: see `playwright-debug`.
 - `lighthouserc.cjs`: adds `--no-sandbox` only when `GITHUB_ACTIONS` is set (not `CI`),

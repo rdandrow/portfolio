@@ -4,8 +4,8 @@ description: Diagnose failing or flaky Playwright e2e tests in this repo — rea
 ---
 
 The suite runs against the **production build** (`astro build` + `astro preview` on
-:4322, see `playwright.config.ts`), not the dev server. A stale `dist/` or a server left
-on 4322 is the first thing to rule out.
+:4322, see `playwright.config.ts`), not the dev server. A server left on 4322 now fails fast
+instead of being reused.
 
 ## 1. Read the failure first
 
@@ -30,8 +30,9 @@ npx playwright test -g "opens a case study"              # by title
 lsof -ti:4322 -sTCP:LISTEN | xargs -r kill               # free the port if a server lingers
 ```
 
-Locally `reuseExistingServer` is on: if a preview from an older build is still serving
-4322, tests run against stale output. Kill it, or run `npm run build` first.
+`reuseExistingServer` is off everywhere: if anything is still serving 4322, Playwright
+refuses to start ("http://localhost:4322 is already used") rather than test stale
+output. Kill it with the command above.
 
 ## 3. Look at what the browser saw
 

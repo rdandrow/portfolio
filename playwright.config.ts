@@ -36,7 +36,10 @@ export default defineConfig({
 		// webServer process lifecycle.
 		command: `npm run build && npx astro preview --port ${PORT} --ignore-lock`,
 		url: `http://localhost:${PORT}`,
-		reuseExistingServer: !process.env.CI,
+		// Never reuse: a server already on 4322 is a build of unknown age, and reusing it would
+		// skip `npm run build` and test stale output with no warning. If the port is busy,
+		// Playwright fails fast instead (stop it: lsof -ti:4322 -sTCP:LISTEN | xargs kill).
+		reuseExistingServer: false,
 		timeout: 120_000,
 	},
 });

@@ -2,80 +2,103 @@
 
 [![CI](https://github.com/rdandrow/portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rdandrow/portfolio/actions/workflows/ci.yml)
 
-[Your Name]'s personal portfolio and brand site: a fast, accessible, test-covered
-static site built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
+[Your Name]'s personal portfolio and brand site: a fast, accessible, static site built
+with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
 
-The site itself is a portfolio piece — see `docs/TESTING.md` (and the "How this site
-is tested" case study once published) for the automated quality gate (Playwright,
-axe accessibility checks, link checks, and Lighthouse CI) that runs in CI on every pull request and every push to `main`.
+The site is deliberately simple. The test suite and CI are the portfolio piece:
 
-## Project status
+- Playwright end-to-end tests
+- axe accessibility checks in light and dark mode
+- keyboard and focus checks
+- link checks
+- Lighthouse CI performance budgets
 
-🚧 Under construction — see `docs/TESTING.md` and the project issues for current progress.
+They all run on every pull request. [`docs/TESTING.md`](docs/TESTING.md) explains the
+risk-based approach, the gates, and the bugs they caught. The "How this site is tested"
+case study (`src/content/projects/how-this-site-is-tested.md`, at
+`/projects/how-this-site-is-tested`) is the short version.
+
+## Prerequisites
+
+- **Node.js**: the version in [`.nvmrc`](.nvmrc), currently 26. With
+  [nvm](https://github.com/nvm-sh/nvm): `nvm install && nvm use`.
+- **npm**: comes with Node. This repo uses npm and `package-lock.json`. Don't use yarn or pnpm.
+- **Git**, and the [GitHub CLI](https://cli.github.com/) (`gh`) if you want to read CI
+  runs from the terminal.
+- macOS, Linux, or WSL. CI runs on Ubuntu.
 
 ## Getting started
 
 ```sh
-nvm use        # use the Node version pinned in .nvmrc
-npm install
-npm run dev    # starts the dev server at http://localhost:4321
+git clone https://github.com/rdandrow/portfolio.git
+cd portfolio
+nvm use                              # the Node version pinned in .nvmrc
+npm ci                               # exact dependency versions from the lockfile
+npx playwright install chromium      # browser for e2e tests and Lighthouse (one time)
+npm run dev                          # http://localhost:4321
+```
+
+On Linux, use `npx playwright install --with-deps chromium` to also install the
+browser's system libraries.
+
+Check that everything works (about 1 minute):
+
+```sh
+npm run format:check && npm run lint && npm run check && npm run test:unit && npm run test:e2e
 ```
 
 ## Commands
 
-All commands are run from the root of the project, from a terminal:
+Run from the project root.
 
-| Command                       | Action                                                                               |
+| Command                       | What it does                                                                         |
 | :---------------------------- | :----------------------------------------------------------------------------------- |
-| `npm install`                 | Installs dependencies                                                                |
-| `npm run dev`                 | Starts local dev server at `localhost:4321`                                          |
-| `npm run build`               | Build the production site to `./dist/`                                               |
-| `npm run preview`             | Preview the build locally, before deploying                                          |
+| `npm run dev`                 | Dev server with hot reload at `localhost:4321`                                       |
+| `npm run build`               | Production build to `dist/` (also validates case study frontmatter)                  |
+| `npm run preview`             | Serve the production build locally                                                   |
+| `npm run format`              | Format everything with Prettier (`format:check` verifies without writing)            |
 | `npm run lint`                | ESLint: JS/TS, `.astro` templates (with jsx-a11y), and the Playwright conventions    |
-| `npm run format`              | Format with Prettier (`format:check` verifies without writing)                       |
-| `npm run check`               | Type-check `.astro` and `.ts` files (`astro check`)                                  |
-| `npm run test:unit`           | Run Vitest unit tests (`test:unit:watch` for TDD)                                    |
-| `npm run test:e2e`            | Build, serve on :4322, and run Playwright tests (all blocking suites)                |
+| `npm run check`               | Type-check `.astro` and `.ts` files (`astro check`; `build` does not type-check)     |
+| `npm run test:unit`           | Vitest unit tests (`test:unit:watch` for the TDD loop)                               |
+| `npm run test:coverage`       | Unit tests with a v8 coverage report in `coverage/` (a guide, no thresholds)         |
+| `npm run test:e2e`            | Build, serve on :4322, run every blocking Playwright suite                           |
 | `npm run test:a11y`           | Only the axe (light + dark), keyboard, and structure checks                          |
 | `npm run test:links`          | Only the internal link crawl (links, `#fragments`, assets, orphans)                  |
-| `npm run test:links:external` | External links (non-blocking; meant for a schedule)                                  |
-| `npm run test:coverage`       | Vitest with a v8 coverage report in `coverage/` (no thresholds)                      |
+| `npm run test:links:external` | External links. Non-blocking; CI runs it weekly                                      |
 | `npm run lhci`                | Build, then Lighthouse CI: every page 3× on mobile, budgets on the median (~3.5 min) |
-| `npm run generate:images`     | Regenerate favicons and the default OG image from `src/lib/site.ts`                  |
-| `npm run astro ...`           | Run CLI commands like `astro add`                                                    |
+| `npm run generate:images`     | Regenerate favicons and the default share image from `src/lib/site.ts`               |
 
-## Project structure
+## Testing
 
-```text
-/
-├── src/
-│   ├── pages/        # routes: home, about, contact, 404, projects/*
-│   ├── layouts/       # shared layout(s)
-│   ├── components/    # header, footer, project card, etc.
-│   ├── content/        # Markdown case studies (Astro content collection)
-│   └── styles/          # global styles (Tailwind entrypoint)
-├── public/             # resume.pdf, favicon set, default OG image (robots.txt is generated)
-├── scripts/            # generate-images.ts (favicons + OG image)
-├── tests/
-│   ├── unit/           # Vitest specs for src/lib helpers
-│   └── e2e/            # Playwright: page objects (pages/), fixtures.ts, data/, specs
-├── docs/               # TESTING.md
-└── .github/workflows/  # CI
-```
+[`docs/TESTING.md`](docs/TESTING.md) has the full strategy. Day to day:
 
-## Personal details and SEO
+- **Before every commit:** `format:check`, `lint`, `check`, `test:unit`, and `test:e2e`
+  must all pass. CI runs the same commands.
+- **Writing logic test-first:** run `npm run test:unit:watch`, write a failing test in
+  `tests/unit/`, then make it pass in `src/lib/`.
+- **E2E tests** run against the production build, not the dev server, on a dedicated
+  port (4322). They always build the site first, so you don't need a separate
+  `npm run build`, and they refuse to start if something is already on that port.
+  New specs use the page objects in `tests/e2e/pages/` and import `test`/`expect` from
+  `tests/e2e/fixtures.ts`. Lint enforces both.
+- **Run one test:** `npx playwright test tests/e2e/pages.spec.ts -g "404"`. Add
+  `--headed` to watch it, or `--ui` for Playwright's UI mode.
+- **After a failure:** `npx playwright show-report` opens the HTML report, with traces
+  for retried tests.
+- **Lighthouse:** `npm run lhci` takes a few minutes. Reports go to
+  `.lighthouseci/reports/`. Open any `.report.html` in a browser.
 
-Name, role, email, social links, and the site URL live in `src/lib/site.ts`; it's the
-only place placeholders need replacing (then run `npm run generate:images`). Every page
-passes a title and description to `BaseLayout`, which builds the title, canonical URL,
-Open Graph, and Twitter card tags via `src/lib/seo.ts`. The build fails if a page's
-description is empty. The sitemap (`@astrojs/sitemap`) and `robots.txt` are generated
-at build time.
+### Troubleshooting
 
-## Tech stack
-
-Astro (TypeScript strict) + Tailwind CSS, tested with Playwright, `@axe-core/playwright`,
-a link checker, and Lighthouse CI, built by GitHub Actions, hosted on Cloudflare Pages.
+| Symptom                                           | Fix                                                                                                             |
+| :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
+| `Executable doesn't exist` / `Chromium not found` | `npx playwright install chromium`                                                                               |
+| `lighthouserc: port 4323 is already in use`       | A previous run is still serving. `lsof -ti:4323 -sTCP:LISTEN \| xargs kill`                                     |
+| `http://localhost:4322 is already used`           | Same, with `4322`                                                                                               |
+| `npm run dev` returns immediately                 | Astro may have started it in the background. `npx astro dev status` / `npx astro dev stop`                      |
+| Build fails with a frontmatter or schema error    | A case study in `src/content/projects/` doesn't match `src/lib/project-schema.ts`. The error names the field    |
+| `npm ci` warns about `install-scripts` (fsevents) | Safe to ignore. npm blocks unapproved install scripts by default, and fsevents works without its fallback build |
+| Passes locally, fails in CI                       | Reproduce with CI settings: `CI=1 npm run test:e2e`. Then download the run's `playwright-report` artifact       |
 
 ## Continuous integration
 
@@ -86,7 +109,11 @@ demand (Actions tab → CI → Run workflow). Three jobs run in parallel:
 | :----------------------------- | :----------------------------------------------------------------------------- | :------------------ |
 | Lint, types, and unit tests    | `format:check`, `lint`, `check`, `test:coverage` (coverage in the run summary) | `coverage`          |
 | E2E (Playwright, Chromium)     | `test:e2e` against the production build                                        | `playwright-report` |
-| Lighthouse CI (mobile budgets) | `lhci` (scores table in the run summary)                                       | `lighthouse-report` |
+| Lighthouse CI (mobile budgets) | `lhci` (per-page score table in the run summary)                               | `lighthouse-report` |
+
+A full run takes about 5 minutes; Lighthouse is the slowest job. Artifacts are kept for
+14 days. From the terminal: `gh pr checks`, `gh run view <id> --log-failed`, and
+`gh run download <id> -n playwright-report`.
 
 `.github/workflows/external-links.yml` checks external links weekly (and on demand). It
 is non-blocking by design: third-party sites are flaky, so it never runs on pull
@@ -97,6 +124,65 @@ TODO(user): at launch (build order step 14, when the repo goes public), add a ru
 `main` requiring the three CI checks above. GitHub Free doesn't offer branch protection
 on private repositories.
 
+## Project structure
+
+```text
+/
+├── src/
+│   ├── pages/         # routes: home, about, contact, 404, projects/*, robots.txt
+│   ├── layouts/       # BaseLayout (meta tags, header, footer, skip link)
+│   ├── components/    # header, footer, project card
+│   ├── content/       # Markdown case studies (Astro content collection)
+│   ├── lib/           # pure, unit-tested helpers; site.ts holds personal details
+│   └── styles/        # global styles (Tailwind entrypoint, accent colors)
+├── public/            # resume.pdf, favicon set, default OG image
+├── scripts/           # generate-images.ts, ci-summary.ts (CI job summaries)
+├── tests/
+│   ├── unit/          # Vitest
+│   └── e2e/           # Playwright: specs, page objects (pages/), fixtures.ts, data/, support/
+├── docs/              # TESTING.md
+├── .github/           # CI workflows, Dependabot
+├── lighthouserc.cjs   # Lighthouse CI budgets
+└── playwright.config.ts, vitest.config.ts, eslint.config.js, astro.config.mjs
+```
+
+## Content and personal details
+
+- **Personal details:** name, role, value statement, email, social links, and the
+  site URL live only in `src/lib/site.ts`. After changing them, run
+  `npm run generate:images` and commit the regenerated images.
+- **Case studies:** one Markdown file each in `src/content/projects/`. The filename is
+  the URL slug. Invalid frontmatter fails the build. Tests and Lighthouse pick up new
+  case studies automatically.
+- **Résumé:** replace `public/resume.pdf`. Remove your phone number and home address
+  from the web version first.
+- **SEO:** every page passes a title and a unique description to `BaseLayout`, which
+  builds the canonical URL, Open Graph, and Twitter card tags via `src/lib/seo.ts`. The
+  sitemap and `robots.txt` are generated at build time.
+
+URLs have no trailing slash (`/about`, not `/about/`), matching how Cloudflare Pages
+serves `about.html`.
+
 ## Deployment
 
-TODO(user): document the Cloudflare Pages project and custom domain once connected.
+The plan (build order steps 12–13; handoff section 11):
+
+- **Hosting:** Cloudflare Pages, connected to this GitHub repo.
+  - Build command `npm run build`, output directory `dist`, production branch `main`.
+  - Node version to match `.nvmrc`.
+  - Every push to `main` deploys, and pull requests get preview URLs.
+- **Domain:** a custom domain with automatic HTTPS. One canonical host (apex or `www`),
+  with the other redirecting to it. Update `url` in `src/lib/site.ts` to match.
+- **Email:** forwarding from the domain to an existing inbox (e.g. Cloudflare Email
+  Routing).
+- **Secrets:** none. It's a static site. Never commit tokens. Use the hosting or CI
+  secret stores if one is ever needed.
+
+TODO(user): fill in the Cloudflare Pages project name, `*.pages.dev` URL, and custom
+domain once connected.
+
+## Tech stack
+
+Astro 7 (TypeScript strict) · Tailwind CSS v4 · Markdown content collection · Vitest ·
+Playwright with `@axe-core/playwright` · Lighthouse CI · ESLint and Prettier · GitHub
+Actions · Cloudflare Pages
