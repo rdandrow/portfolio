@@ -1,14 +1,6 @@
 import { test as base } from '@playwright/test';
 
-import {
-	AboutPage,
-	CaseStudyPage,
-	ContactPage,
-	HomePage,
-	NotFoundPage,
-	ProjectsPage,
-	SitePage,
-} from './pages';
+import { AboutPage, CaseStudyPage, ContactPage, HomePage, NotFoundPage, ProjectsPage, SitePage } from './pages';
 import { AccessibilityScanner } from './support/AccessibilityScanner';
 import { SiteFiles } from './support/SiteFiles';
 

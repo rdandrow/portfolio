@@ -40,7 +40,8 @@ export function focusIndicatorProblems(state: FocusState | null): string[] {
 	if (!state) return ['nothing has focus'];
 	const { outline, resting } = state;
 
-	const outlineShown = outline.style !== 'none' && outline.widthPx > 0 && outline.signature !== resting.outlineSignature;
+	const outlineShown =
+		outline.style !== 'none' && outline.widthPx > 0 && outline.signature !== resting.outlineSignature;
 	const ringShown = state.boxShadow !== resting.boxShadow && !isTransparentShadow(state.boxShadow);
 	if (!outlineShown && !ringShown) return [`${state.id}: no visible focus indicator`];
 

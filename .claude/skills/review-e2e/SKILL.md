@@ -45,14 +45,14 @@ For every test that is new or whose assertions changed, break the **site** behav
 claims to check (not the test) and confirm that test, and ideally only that test or its
 family, fails. Typical mutations here:
 
-| Test asserts | Mutation |
-|---|---|
-| a link, heading, landmark, or label exists | remove or rename it in the `.astro` component |
-| attribute or state (`aria-current`, `href`, `noindex`) | change the logic that sets it |
-| build output (sitemap, robots, OG image, favicons) | remove the integration or file, or change `site` |
-| image alt or dimensions | add a cover without alt, or a small cover with `w-full` |
-| content-derived expectation (titles, featured order) | edit frontmatter (title, `featured`, date) |
-| reduced motion / CSS behavior | delete the rule in `global.css` |
+| Test asserts                                           | Mutation                                                |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| a link, heading, landmark, or label exists             | remove or rename it in the `.astro` component           |
+| attribute or state (`aria-current`, `href`, `noindex`) | change the logic that sets it                           |
+| build output (sitemap, robots, OG image, favicons)     | remove the integration or file, or change `site`        |
+| image alt or dimensions                                | add a cover without alt, or a small cover with `w-full` |
+| content-derived expectation (titles, featured order)   | edit frontmatter (title, `featured`, date)              |
+| reduced motion / CSS behavior                          | delete the rule in `global.css`                         |
 
 Procedure: copy the file to `$SCRATCH` first, mutate, run only the relevant spec
 (`npx playwright test <file> -g "<title>"`), then **restore from the copy** and confirm

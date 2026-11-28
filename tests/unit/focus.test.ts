@@ -39,9 +39,9 @@ describe('focusIndicatorProblems', () => {
 
 	it('reports an outline the element also has at rest (focus changes nothing)', () => {
 		const outline = focused().outline;
-		expect(focusIndicatorProblems(focused({ resting: { outlineSignature: outline.signature, boxShadow: 'none' } }))).toEqual([
-			'a /about "About": no visible focus indicator',
-		]);
+		expect(
+			focusIndicatorProblems(focused({ resting: { outlineSignature: outline.signature, boxShadow: 'none' } })),
+		).toEqual(['a /about "About": no visible focus indicator']);
 	});
 
 	it('accepts a box-shadow ring that appears on focus', () => {
@@ -53,7 +53,13 @@ describe('focusIndicatorProblems', () => {
 	it('rejects a decorative box-shadow the element has at rest', () => {
 		const shadow = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px';
 		expect(
-			focusIndicatorProblems(focused({ outline: noOutline, boxShadow: shadow, resting: { outlineSignature: noOutline.signature, boxShadow: shadow } })),
+			focusIndicatorProblems(
+				focused({
+					outline: noOutline,
+					boxShadow: shadow,
+					resting: { outlineSignature: noOutline.signature, boxShadow: shadow },
+				}),
+			),
 		).toEqual(['a /about "About": no visible focus indicator']);
 	});
 
@@ -70,15 +76,15 @@ describe('focusIndicatorProblems', () => {
 	});
 
 	it('reports a transparent solid outline', () => {
-		expect(
-			focusIndicatorProblems(focused({ outline: { ...focused().outline, color: [25, 97, 212, 0] } })),
-		).toEqual(['a /about "About": focus outline is transparent']);
+		expect(focusIndicatorProblems(focused({ outline: { ...focused().outline, color: [25, 97, 212, 0] } }))).toEqual([
+			'a /about "About": focus outline is transparent',
+		]);
 	});
 
 	it('reports an outline below 3:1 against its backdrop', () => {
-		expect(
-			focusIndicatorProblems(focused({ outline: { ...focused().outline, color: [200, 200, 200, 1] } })),
-		).toEqual(['a /about "About": focus outline contrast 1.67:1 is below 3:1']);
+		expect(focusIndicatorProblems(focused({ outline: { ...focused().outline, color: [200, 200, 200, 1] } }))).toEqual([
+			'a /about "About": focus outline contrast 1.67:1 is below 3:1',
+		]);
 	});
 
 	it('blends a semi-transparent outline before measuring contrast', () => {
@@ -91,7 +97,10 @@ describe('focusIndicatorProblems', () => {
 	it('blends a semi-transparent backdrop over what is beneath it', () => {
 		// White outline on 50% black over white (mid grey): ~4:1, passes; on solid black it would be 21:1.
 		const problems = focusIndicatorProblems(
-			focused({ outline: { ...focused().outline, color: [255, 255, 255, 1] }, backdropLayers: [[0, 0, 0, 0.5], white] }),
+			focused({
+				outline: { ...focused().outline, color: [255, 255, 255, 1] },
+				backdropLayers: [[0, 0, 0, 0.5], white],
+			}),
 		);
 		expect(problems).toEqual([]);
 	});

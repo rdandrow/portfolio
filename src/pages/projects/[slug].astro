@@ -50,38 +50,36 @@ const projectLinks = [
 		<h1 class="mt-2 text-3xl font-semibold">{title}</h1>
 		<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{summary}</p>
 		<ul class="mt-4 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-400" aria-label="Tags">
-			{tags.map((tag) => <li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">{tag}</li>)}
+			{tags.map((tag) => (
+				<li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">{tag}</li>
+			))}
 		</ul>
-		{
-			projectLinks.length > 0 && (
-				<ul class="mt-4 flex flex-wrap gap-4">
-					{projectLinks.map((link) => (
-						<li>
-							<a
-								href={link.href}
-								class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-							>
-								{link.label}
-							</a>
-						</li>
-					))}
-				</ul>
-			)
-		}
+		{projectLinks.length > 0 && (
+			<ul class="mt-4 flex flex-wrap gap-4">
+				{projectLinks.map((link) => (
+					<li>
+						<a
+							href={link.href}
+							class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						>
+							{link.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		)}
 
-		{
-			cover && (
-				<Image
-					src={cover.src}
-					alt={cover.alt}
-					widths={[400, 800, 1200]}
-					sizes="(min-width: 38rem) 36rem, calc(100vw - 2rem)"
-					loading="eager"
-					fetchpriority="high"
-					class="mt-8 h-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800"
-				/>
-			)
-		}
+		{cover && (
+			<Image
+				src={cover.src}
+				alt={cover.alt}
+				widths={[400, 800, 1200]}
+				sizes="(min-width: 38rem) 36rem, calc(100vw - 2rem)"
+				loading="eager"
+				fetchpriority="high"
+				class="mt-8 h-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800"
+			/>
+		)}
 
 		<div class="mt-8 [&_h2:first-child]:mt-0 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3 [&_p]:text-slate-700 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mt-1 dark:[&_p]:text-slate-300 dark:[&_li]:text-slate-300">
 			<Content />

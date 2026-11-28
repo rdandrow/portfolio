@@ -1,0 +1,4 @@
+# .gitignore entries (build output, reports) are already ignored by Prettier.
+package-lock.json
+# Binary and generated assets
+public/

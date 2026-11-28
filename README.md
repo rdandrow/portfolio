@@ -23,23 +23,24 @@ npm run dev    # starts the dev server at http://localhost:4321
 
 All commands are run from the root of the project, from a terminal:
 
-| Command             | Action                                           |
-| :------------------- | :----------------------------------------------- |
-| `npm install`        | Installs dependencies                            |
-| `npm run dev`         | Starts local dev server at `localhost:4321`       |
-| `npm run build`       | Build the production site to `./dist/`            |
-| `npm run preview`     | Preview the build locally, before deploying       |
-| `npm run lint`        | ESLint (Playwright suite conventions for now)       |
-| `npm run check`       | Type-check `.astro` and `.ts` files (`astro check`) |
-| `npm run test:unit`   | Run Vitest unit tests (`test:unit:watch` for TDD)  |
-| `npm run test:e2e`    | Build, serve on :4322, and run Playwright tests (all blocking suites) |
-| `npm run test:a11y`   | Only the axe (light + dark), keyboard, and structure checks |
-| `npm run test:links`  | Only the internal link crawl (links, `#fragments`, assets, orphans) |
-| `npm run test:links:external` | External links (non-blocking; meant for a schedule) |
-| `npm run test:coverage` | Vitest with a v8 coverage report in `coverage/` (no thresholds) |
-| `npm run lhci`        | Build, then Lighthouse CI: every page 3× on mobile, budgets on the median (~3.5 min) |
-| `npm run generate:images` | Regenerate favicons and the default OG image from `src/lib/site.ts` |
-| `npm run astro ...`   | Run CLI commands like `astro add`                 |
+| Command                       | Action                                                                               |
+| :---------------------------- | :----------------------------------------------------------------------------------- |
+| `npm install`                 | Installs dependencies                                                                |
+| `npm run dev`                 | Starts local dev server at `localhost:4321`                                          |
+| `npm run build`               | Build the production site to `./dist/`                                               |
+| `npm run preview`             | Preview the build locally, before deploying                                          |
+| `npm run lint`                | ESLint: JS/TS, `.astro` templates (with jsx-a11y), and the Playwright conventions    |
+| `npm run format`              | Format with Prettier (`format:check` verifies without writing)                       |
+| `npm run check`               | Type-check `.astro` and `.ts` files (`astro check`)                                  |
+| `npm run test:unit`           | Run Vitest unit tests (`test:unit:watch` for TDD)                                    |
+| `npm run test:e2e`            | Build, serve on :4322, and run Playwright tests (all blocking suites)                |
+| `npm run test:a11y`           | Only the axe (light + dark), keyboard, and structure checks                          |
+| `npm run test:links`          | Only the internal link crawl (links, `#fragments`, assets, orphans)                  |
+| `npm run test:links:external` | External links (non-blocking; meant for a schedule)                                  |
+| `npm run test:coverage`       | Vitest with a v8 coverage report in `coverage/` (no thresholds)                      |
+| `npm run lhci`                | Build, then Lighthouse CI: every page 3× on mobile, budgets on the median (~3.5 min) |
+| `npm run generate:images`     | Regenerate favicons and the default OG image from `src/lib/site.ts`                  |
+| `npm run astro ...`           | Run CLI commands like `astro add`                                                    |
 
 ## Project structure
 

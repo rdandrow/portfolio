@@ -65,7 +65,9 @@ try {
 // CHROME_PATH overrides it.
 const chromePath = process.env.CHROME_PATH || require('@playwright/test').chromium.executablePath();
 if (!existsSync(chromePath)) {
-	throw new Error(`lighthouserc: Chromium not found at ${chromePath}. Run \`npx playwright install chromium\` (or set CHROME_PATH).`);
+	throw new Error(
+		`lighthouserc: Chromium not found at ${chromePath}. Run \`npx playwright install chromium\` (or set CHROME_PATH).`,
+	);
 }
 
 /** Assert on the median of the runs, not the best one (section 6: limit variance). */

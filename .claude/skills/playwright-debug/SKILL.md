@@ -66,6 +66,7 @@ viewport) before the test. Some runs fail: it's flaky, so find the race:
 ## 5. Fix the cause, not the symptom
 
 Never:
+
 - add `page.waitForTimeout` (lint error), raise timeouts, or add retries to make it pass
 - use `{ force: true }` (lint error)
 - loosen an assertion to `.toBeTruthy()` or a broad regex to dodge a real difference

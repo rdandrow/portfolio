@@ -48,15 +48,17 @@ export class SitePage {
 	 */
 	async skipLinkTransitionSeconds(): Promise<number> {
 		return this.skipLink.evaluate((el) =>
-			Math.max(...getComputedStyle(el).transitionDuration.split(',').map((value) => parseFloat(value))),
+			Math.max(
+				...getComputedStyle(el)
+					.transitionDuration.split(',')
+					.map((value) => parseFloat(value)),
+			),
 		);
 	}
 
 	/** How far the page scrolls horizontally past the viewport, in CSS pixels (0 = no overflow). */
 	async horizontalOverflow(): Promise<number> {
-		return this.page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-		);
+		return this.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	}
 
 	// ---- Keyboard ---------------------------------------------------------------------
@@ -198,7 +200,9 @@ export class SitePage {
 	async assetReferences(): Promise<{ urls: string[]; srcsets: string[] }> {
 		return this.page.evaluate(() => ({
 			urls: [
-				...[...document.querySelectorAll('img[src], script[src], source[src]')].map((el) => el.getAttribute('src') ?? ''),
+				...[...document.querySelectorAll('img[src], script[src], source[src]')].map(
+					(el) => el.getAttribute('src') ?? '',
+				),
 				...[...document.querySelectorAll('link[href]')]
 					// canonical points at the production domain, not this server.
 					.filter((el) => el.getAttribute('rel') !== 'canonical')
@@ -229,4 +233,3 @@ export class SitePage {
 		return this.page.locator('img');
 	}
 }
-
