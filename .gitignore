@@ -38,6 +38,8 @@ tests/e2e/_scratch-*
 # README is tracked; CI fails if anything else in it is ever force-added.
 /docs/implementation-guides/*
 !/docs/implementation-guides/README.md
-# Belt and braces: a guide dropped in the repo root (any letter case), and personal notes.
-/*.[pP][dD][fF]
+# PDFs anywhere (any letter case), except the published résumé: usually a private original
+# added by mistake. CI fails if any other PDF is tracked.
+*.[pP][dD][fF]
+!/public/resume.pdf
 CLAUDE.local.md

@@ -39,8 +39,9 @@ jobs:
       - name: No private documents tracked
         run: |
           # Capture first so a failing `git ls-files` fails the step instead of passing silently.
-          files=$(git ls-files -- docs/implementation-guides ':(glob,icase)*.pdf') || exit 1
-          leaked=$(printf '%s\n' "$files" | grep -vx 'docs/implementation-guides/README.md' | grep . || true)
+          # ':(icase)*.pdf' (no glob magic) matches PDFs at any depth, in any letter case.
+          files=$(git ls-files -- docs/implementation-guides ':(icase)*.pdf') || exit 1
+          leaked=$(printf '%s\n' "$files" | grep -vx -e 'docs/implementation-guides/README.md' -e 'public/resume.pdf' | grep . || true)
           if [ -n "$leaked" ]; then
             printf '%s\n' "$leaked"
             echo "::error::Private guides must never be committed (see .gitignore and docs/implementation-guides/README.md)"

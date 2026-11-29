@@ -9,8 +9,9 @@ Agents read the guides from here. `.claude/project-profile.md` → **Plan** list
 what each guide covers. In a fresh clone, a worktree, CI, or a cloud session the
 guides aren't present, so ask the repo owner for them.
 
-To add a guide, drop the file in this folder and list it in the profile's Plan
-section. Don't `git add -f` it.
+To add a guide, drop it in this folder **as Markdown** (agents can search and cite it)
+and list it in the profile's Plan section. Don't name it `README.md`, and don't
+`git add -f` it. PDFs aren't committed anywhere in the repo except `public/resume.pdf`.
 
 Never write extracted text, notes, or copies of a guide anywhere else in the repo.
 Use the session's scratchpad (outside the repo), or this folder. The CI guard only
