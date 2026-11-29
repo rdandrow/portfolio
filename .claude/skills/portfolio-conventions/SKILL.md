@@ -95,7 +95,7 @@ runs in GitHub Actions on every PR (`kit-ci:ci-github-actions` skill).
 
 ## When in doubt
 
-Re-read the source PDF
-(`/Users/ryandandrow/Documents/Portfolio Website Implementation Handoff.pdf`) for
+Re-read the handoff
+(`docs/implementation-guides/portfolio-handoff.md`, gitignored; ask the user if it's missing) for
 anything not captured here — this skill is a quick-reference, not a replacement for
 section 8's full build order or the acceptance criteria in section 9.

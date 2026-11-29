@@ -84,10 +84,14 @@ doesn't render, it's a build-time or markup issue.
 
 ## Plan
 
-- **Source of work:** section 8 (build order) of the handoff PDF,
-  `/Users/ryandandrow/Documents/Portfolio Website Implementation Handoff.pdf`. Extract
-  its text with macOS PDFKit (no poppler on this machine):
-  `osascript -l JavaScript -e 'ObjC.import("PDFKit"); $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath("<pdf>")).string.js' > "$SCRATCH/handoff.txt"`
+- **Source of work:** section 8 (build order) of the handoff,
+  `docs/implementation-guides/portfolio-handoff.md`. It's Markdown, so `grep -n` it and
+  read only the section you need. The folder holds private guides: it's gitignored
+  except its README, and CI fails if anything else there, any handoff copy, or any PDF
+  other than `public/resume.pdf` is tracked. New guides go there too, as Markdown. The
+  guides exist only in the author's main checkout, not in clones, worktrees, CI, or
+  cloud sessions, so ask the user if they're missing. Never copy a guide elsewhere in
+  the repo; use the scratchpad.
 - **Picking the next item:** `git log --oneline -15` and `gh pr list --state all`. PR
   titles and bodies name the "build order step N" they implemented.
 - **Done when:** each step's "done when" in section 8. Also check section 6 (testing

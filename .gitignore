@@ -33,3 +33,18 @@ pnpm-debug.log*
 
 # Throwaway browser checks (see .claude/project-profile.md, Browser)
 tests/e2e/_scratch-*
+
+# Private implementation guides (handoffs, specs), never committed. Only the folder's
+# README is tracked; CI fails if anything else in it is ever force-added.
+/docs/implementation-guides/*
+!/docs/implementation-guides/README.md
+# PDFs anywhere (any letter case), except the published résumé: usually a private original
+# added by mistake. CI fails if any other PDF is tracked.
+*.[pP][dD][fF]
+!/public/resume.pdf
+# Other document originals, and copies of a guide left outside its folder.
+*.[dD][oO][cC][xX]
+*.pages
+*handoff*.md
+!/docs/implementation-guides/README.md
+CLAUDE.local.md

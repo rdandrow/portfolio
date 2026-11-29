@@ -1,8 +1,8 @@
 # Portfolio site
 
 Static personal portfolio for a QA automation engineer, built from a fixed spec: the
-"Portfolio Website: Implementation Handoff" PDF
-(`/Users/ryandandrow/Documents/Portfolio Website Implementation Handoff.pdf`). The site is
+"Portfolio Website: Implementation Handoff"
+(`docs/implementation-guides/portfolio-handoff.md`, private and gitignored, never committed). The site is
 deliberately simple; the test suite and CI are the portfolio piece.
 
 Astro 7 (TypeScript strict) · Tailwind v4 via `@tailwindcss/vite` · Markdown content

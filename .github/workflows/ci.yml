@@ -34,6 +34,20 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Private guides must never be committed (see .gitignore). Fails if anything is tracked
+      # in docs/implementation-guides/ except its README, or a copy of a handoff anywhere, or any
+      # PDF anywhere except public/resume.pdf. All matches ignore letter case.
+      - name: No private documents tracked
+        run: |
+          # Capture first so a failing `git ls-files` fails the step instead of passing silently.
+          # ':(icase)*.pdf' (no glob magic) matches PDFs at any depth, in any letter case.
+          files=$(git ls-files -- ':(icase)docs/implementation-guides' ':(icase)*.pdf' ':(icase)*handoff*.md') || exit 1
+          leaked=$(printf '%s\n' "$files" | grep -vxF -e 'docs/implementation-guides/README.md' -e 'public/resume.pdf' | grep . || true)
+          if [ -n "$leaked" ]; then
+            printf '%s\n' "$leaked"
+            echo "::error::Private guides must never be committed (see .gitignore and docs/implementation-guides/README.md)"
+            exit 1
+          fi
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
