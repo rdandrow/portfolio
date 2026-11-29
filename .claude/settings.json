@@ -22,7 +22,10 @@
       "Bash(git log*)",
       "Bash(git diff*)",
       "Bash(git show*)",
-      "Bash(git branch*)",
+      "Bash(git branch --list*)",
+      "Bash(git branch -a)",
+      "Bash(git branch -vv)",
+      "Bash(git branch --show-current)",
       "Bash(gh pr list*)",
       "Bash(gh pr view*)",
       "Bash(gh pr checks*)",
@@ -32,7 +35,17 @@
       "Bash(npm run lint)",
       "Bash(npx eslint*)",
       "Bash(npx playwright show-report*)",
-      "Bash(npx playwright --version)"
+      "Bash(npx playwright --version)",
+      "Bash(npm run format:check)",
+      "Bash(npm run test:coverage)",
+      "Bash(npm run test:a11y)",
+      "Bash(npm run test:links)",
+      "Bash(npm run lhci)",
+      "Bash(node scripts/ci-summary.ts *)",
+      "Bash(gh run watch *)",
+      "Bash(lsof -nP -iTCP*)",
+      "Bash(npx astro dev logs)",
+      "Bash(npx astro preview logs)"
     ]
   },
   "enabledPlugins": {

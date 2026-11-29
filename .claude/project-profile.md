@@ -174,7 +174,19 @@ doesn't render, it's a build-time or markup issue.
 - **Package managers / lockfiles:** npm (`package-lock.json`). Install with `npm ci`.
 - **Upgrade policy:** Dependabot monthly. Actions and npm minor/patch are grouped;
   majors come as single PRs.
-- **Held packages:** none
+- **Held packages:** `typescript` at **6.0.x**, pinned `~6.0.3` (since 2026-11-28).
+  - **Why:** `typescript-eslint` 8.74.0 accepts only `<6.1.0`, and `@astrojs/check`
+    0.9.12 accepts only `^5 || ^6`. TypeScript 7 failed `npm ci` with ERESOLVE (#15),
+    and a 6.1.x would fail the same way.
+  - Dependabot was told to ignore 7.x on #15, so **no PR will announce when support
+    arrives**.
+  - **Re-check** at every monthly Dependabot triage, with
+    `npm view @astrojs/check peerDependencies` and
+    `npm view typescript-eslint peerDependencies`.
+  - When both accept the next version, upgrade with `kit-ci:dependency-upgrades`
+    section 3 on `chore/upgrade-typescript-<v>`. Then comment
+    `@dependabot unignore typescript` on #15, otherwise the ignore silently suppresses
+    every later 7.x update, security fixes included.
 - **Tooling traps:** a `@playwright/test` bump needs `npx playwright install chromium`
   (Lighthouse uses Playwright's Chromium too).
 
