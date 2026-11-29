@@ -42,4 +42,9 @@ tests/e2e/_scratch-*
 # added by mistake. CI fails if any other PDF is tracked.
 *.[pP][dD][fF]
 !/public/resume.pdf
+# Other document originals, and copies of a guide left outside its folder.
+*.[dD][oO][cC][xX]
+*.pages
+*handoff*.md
+!/docs/implementation-guides/README.md
 CLAUDE.local.md
