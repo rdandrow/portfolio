@@ -57,6 +57,7 @@ doesn't render, it's a build-time or markup issue.
 - **Timezone:** Vitest pins `TZ: 'America/Los_Angeles'` (`vitest.config.ts`), so date
   bugs fail on every machine. **Playwright doesn't pin it**: e2e date assertions run
   in the machine's zone, which is UTC on CI runners.
+- **Scoped runs:** n/a (single Astro site, not a monorepo).
 - **E2E:** `npm run test:e2e` builds the site and serves `dist/` with `astro preview` on
   **:4322**, so tests run against the production build. `reuseExistingServer` is off
   everywhere: a busy 4322 fails fast with "already used". Free it with
