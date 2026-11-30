@@ -36,9 +36,13 @@ doesn't render, it's a build-time or markup issue.
   done. The content schema, sitemap, and some SEO tags are only validated at build
   time. `astro build` does **not** type-check, so also run `npm run check`.
   `build.format: 'file'`: pages are `dist/about.html`, not `dist/about/index.html`.
-- **Worktree setup:** n/a: `npm ci` is enough. There's no `.env`, and Astro writes its
-  `.astro/` types during `npm run check` and `npm run build`. Never copy the gitignored
-  `docs/implementation-guides/` files into a worktree.
+- **Worktree setup:** inside the worktree, `npm ci`, then `npx astro sync` so the
+  `.astro/` types exist before lint and unit tests (`npm run check` and `npm run build`
+  would write them, but they run later in the baseline). There's no `.env`. The plan
+  source in `docs/implementation-guides/` is gitignored: read it from the main checkout,
+  and never copy it into a worktree. A server started from the worktree takes the next
+  free port, so give it an explicit `--port` outside 4321 to 4323 (dev, e2e, LHCI), and
+  check `npx astro dev status` / `npx astro preview status` first.
 - **Quirks:** Tailwind classes only apply if the layout in use imports
   `src/styles/global.css`. Keep that import in any new layout.
 
@@ -198,5 +202,9 @@ doesn't render, it's a build-time or markup issue.
   (Lighthouse uses Playwright's Chromium too).
 
 ## Kit candidates
+
+<!--
+Format: - YYYY-MM-DD (<kit skill, or "new">): <lesson>. Evidence: <commit/PR/what happened>
+-->
 
 none yet
