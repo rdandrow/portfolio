@@ -36,6 +36,9 @@ doesn't render, it's a build-time or markup issue.
   done. The content schema, sitemap, and some SEO tags are only validated at build
   time. `astro build` does **not** type-check, so also run `npm run check`.
   `build.format: 'file'`: pages are `dist/about.html`, not `dist/about/index.html`.
+- **Worktree setup:** n/a: `npm ci` is enough. There's no `.env`, and Astro writes its
+  `.astro/` types during `npm run check` and `npm run build`. Never copy the gitignored
+  `docs/implementation-guides/` files into a worktree.
 - **Quirks:** Tailwind classes only apply if the layout in use imports
   `src/styles/global.css`. Keep that import in any new layout.
 
@@ -196,12 +199,4 @@ doesn't render, it's a build-time or markup issue.
 
 ## Kit candidates
 
-- 2026-11-28 (kit-browser:browser-check): step 2 offers `scratch-check.template.ts`
-  (imports `@playwright/test`) without first checking the repo's e2e lint. Here, lint
-  forbids that import and raw locators in specs, so a copied template fails
-  `npm run lint` and CI. The skill should check for repo fixtures and lint rules before
-  offering the template. Evidence: code review of the kit-adoption branch.
-- 2026-11-28 (kit-dev:run-locally): frameworks can daemonize **preview** servers as
-  well as dev servers when an agent runs them (Astro 7 does both). Step 1's "status
-  command" check should cover every server command the profile lists, not just dev.
-  Evidence: `node_modules/astro/dist/cli/preview/index.js` (isRunByAgent → background).
+none yet
