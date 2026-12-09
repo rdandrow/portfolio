@@ -12,6 +12,7 @@ export class SeoHead {
 	readonly twitterCard: Locator;
 	readonly appleTouchIcon: Locator;
 	readonly svgIcon: Locator;
+	readonly jsonLd: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -21,6 +22,7 @@ export class SeoHead {
 		this.twitterCard = page.locator('meta[name="twitter:card"]');
 		this.appleTouchIcon = page.locator('link[rel="apple-touch-icon"]');
 		this.svgIcon = page.locator('link[rel="icon"][type="image/svg+xml"]');
+		this.jsonLd = page.locator('script[type="application/ld+json"]');
 	}
 
 	/** An Open Graph tag, e.g. `og('image:alt')` for `<meta property="og:image:alt">`. */
@@ -37,5 +39,13 @@ export class SeoHead {
 		const content = await this.og('image').getAttribute('content');
 		if (!content) throw new Error('og:image is missing');
 		return new URL(content).pathname;
+	}
+
+	/**
+	 * The page's single JSON-LD block, parsed. Relies on the locator's auto-wait and
+	 * strictness: a missing block times out, and a second one is a strict-mode error.
+	 */
+	async jsonLdData(): Promise<unknown> {
+		return JSON.parse((await this.jsonLd.textContent()) ?? '');
 	}
 }

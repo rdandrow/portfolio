@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildMeta, buildRobotsTxt, canonicalUrl } from '../../src/lib/seo';
+import { buildMeta, buildPersonJsonLd, buildRobotsTxt, canonicalUrl, serializeJsonLd } from '../../src/lib/seo';
 
 // Build order step 6 (section 8): the SEO meta builder is a pure function that returns
 // each page's title, description, canonical URL, and Open Graph fields — written
@@ -102,5 +102,51 @@ describe('buildMeta', () => {
 describe('buildRobotsTxt', () => {
 	it('allows all crawlers and points to the absolute sitemap index', () => {
 		expect(buildRobotsTxt(site)).toBe('User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap-index.xml\n');
+	});
+});
+
+// Section 5.4 (optional): JSON-LD `Person` markup on the home page.
+describe('buildPersonJsonLd', () => {
+	const person = {
+		site,
+		name: 'Jane Doe',
+		jobTitle: 'QA Automation Engineer',
+		sameAs: ['https://github.com/janedoe', 'https://www.linkedin.com/in/janedoe/'],
+	};
+
+	it('describes the site owner as a schema.org Person at the canonical home URL', () => {
+		expect(buildPersonJsonLd(person)).toEqual({
+			'@context': 'https://schema.org',
+			'@type': 'Person',
+			name: 'Jane Doe',
+			jobTitle: 'QA Automation Engineer',
+			url: 'https://example.com/',
+			sameAs: ['https://github.com/janedoe', 'https://www.linkedin.com/in/janedoe/'],
+		});
+	});
+
+	it('omits sameAs when there are no profiles', () => {
+		expect(buildPersonJsonLd({ ...person, sameAs: [] })).not.toHaveProperty('sameAs');
+	});
+
+	it('rejects an empty name', () => {
+		expect(() => buildPersonJsonLd({ ...person, name: ' ' })).toThrow(/name/);
+	});
+
+	it('rejects an empty job title', () => {
+		expect(() => buildPersonJsonLd({ ...person, jobTitle: '' })).toThrow(/jobTitle/);
+	});
+});
+
+describe('serializeJsonLd', () => {
+	it('round-trips as JSON', () => {
+		const data = { '@type': 'Person', name: 'Jane Doe' };
+		expect(JSON.parse(serializeJsonLd(data))).toEqual(data);
+	});
+
+	it('escapes < so a value cannot close the script element', () => {
+		const out = serializeJsonLd({ name: '</script><script>alert(1)</script>' });
+		expect(out).not.toContain('<');
+		expect(JSON.parse(out)).toEqual({ name: '</script><script>alert(1)</script>' });
 	});
 });

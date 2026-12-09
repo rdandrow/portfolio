@@ -1,5 +1,5 @@
-import { site } from '../../src/lib/site';
-import { canonicalFor, caseStudies, pageRoutes, pageTitles } from './data/routes';
+import { site, socialLinks } from '../../src/lib/site';
+import { allRoutes, canonicalFor, caseStudies, pageRoutes, pageTitles } from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -103,3 +103,27 @@ test('the favicon set is served', async ({ sitePage, siteFiles }) => {
 	}
 	expect((await siteFiles.get('/favicon.ico')).status()).toBe(200);
 });
+
+// Section 5.4 (optional): JSON-LD `Person` markup on the home page, built from site.ts.
+test('the home page describes its owner as a schema.org Person', async ({ homePage }) => {
+	await homePage.open();
+
+	await expect(homePage.seo.jsonLd).toHaveCount(1);
+	await expect
+		.poll(() => homePage.seo.jsonLdData())
+		.toEqual({
+			'@context': 'https://schema.org',
+			'@type': 'Person',
+			name: site.name,
+			jobTitle: site.role,
+			url: canonicalFor('/'),
+			sameAs: socialLinks.map((link) => link.href),
+		});
+});
+
+for (const route of allRoutes.filter((r) => r !== '/')) {
+	test(`${route} has no JSON-LD (Person markup is home-only)`, async ({ sitePage }) => {
+		await sitePage.goto(route);
+		await expect(sitePage.seo.jsonLd).toHaveCount(0);
+	});
+}

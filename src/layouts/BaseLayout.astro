@@ -1,7 +1,7 @@
 ---
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { buildMeta, type MetaImage } from '../lib/seo';
+import { buildMeta, serializeJsonLd, type MetaImage } from '../lib/seo';
 import { defaultOgImage, site } from '../lib/site';
 import '../styles/global.css';
 
@@ -12,9 +12,11 @@ interface Props {
 	image?: MetaImage;
 	type?: 'website' | 'article';
 	noindex?: boolean;
+	/** Structured data rendered as one `application/ld+json` script (e.g. Person on home). */
+	jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, image, type, noindex } = Astro.props;
+const { title, description, image, type, noindex, jsonLd } = Astro.props;
 
 if (!Astro.site) throw new Error('BaseLayout: `site` must be set in astro.config.mjs');
 
@@ -58,6 +60,7 @@ const currentYear = new Date().getFullYear();
 		<meta property="og:image:height" content={String(meta.openGraph.image.height)} />
 		<meta property="og:image:alt" content={meta.openGraph.image.alt} />
 		<meta name="twitter:card" content={meta.twitter.card} />
+		{jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
 
 		<meta name="generator" content={Astro.generator} />
 	</head>
