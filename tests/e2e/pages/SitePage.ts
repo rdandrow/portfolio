@@ -67,7 +67,9 @@ export class SitePage {
 	 * Moves focus forward one stop, as a keyboard user would. WebKit on macOS follows
 	 * Safari's default, where Tab skips links unless "Press Tab to highlight each item"
 	 * is on; Option+Tab reaches them, the way a Safari keyboard user moves through
-	 * links. Linux WebKit (CI) and the other engines reach links with plain Tab.
+	 * links. Linux WebKit (CI) and the other engines reach links with plain Tab. Assumes a
+	 * local browser (the OS check is the runner's), launched normally (a persistent context
+	 * has no `browser()`, so it would get plain Tab).
 	 */
 	async pressTab(): Promise<void> {
 		const webkitOnMac =

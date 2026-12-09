@@ -111,7 +111,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # lighthouserc.cjs audits with Playwright's Chromium, the same browser as the e2e job.
+      # lighthouserc.cjs audits with Playwright's Chromium, the browser of the e2e job's
+      # `chromium` project.
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Lighthouse CI

@@ -60,7 +60,10 @@ sites. I ranked the risks by visibility and damage, and spent the effort there:
 ## Tools
 
 - **Vitest:** unit tests and v8 coverage
-- **Playwright:** end-to-end tests, organized with page objects and fixtures
+- **Playwright:** end-to-end tests in Chromium, Firefox, and WebKit, organized with page
+  objects and fixtures. Each engine is driven by its own keyboard convention: WebKit on
+  macOS skips links on Tab by default, so there the tests press Option+Tab, as a Safari
+  keyboard user would
 - **axe-core:** WCAG 2.2 AA scans in light and dark mode
 - **Lighthouse CI:** mobile budgets of at least 90 for performance and 95 for the other
   categories, asserted on the median of 3 runs
@@ -89,8 +92,6 @@ exception is the deliberately unindexed 404 page's SEO score.
 
 ## What's next
 
-- Run the browser suites in Firefox and WebKit too, which first needs per-engine handling
-  of the Tab key.
 - Make the CI checks required on `main` once the repository is public.
 - Consider screenshot-based visual regression for the key pages, kept to intentional
   updates only.
