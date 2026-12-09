@@ -68,7 +68,7 @@ jobs:
           if-no-files-found: ignore
 
   e2e:
-    name: E2E (Playwright, Chromium)
+    name: E2E (Playwright, Chromium/Firefox/WebKit)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -82,8 +82,8 @@ jobs:
       - run: npm ci
       # Not cached: Playwright's CI guide notes restoring the browser cache takes about as
       # long as downloading it, and the OS dependencies can't be cached anyway.
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
       # Builds the site and serves dist/ itself (playwright.config.ts webServer).
       - name: Playwright tests
         run: npm run test:e2e
@@ -111,7 +111,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # lighthouserc.cjs audits with Playwright's Chromium, the same browser as the e2e job.
+      # lighthouserc.cjs audits with Playwright's Chromium, the browser of the e2e job's
+      # `chromium` project.
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Lighthouse CI

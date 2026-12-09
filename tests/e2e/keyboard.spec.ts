@@ -5,8 +5,8 @@ import { focusIndicatorProblems } from './support/focus';
 // Section 6 keyboard and focus checks, on every route: the skip link works, tab order is
 // logical, and focus is always visible (in light and dark mode, since the focus color
 // changes with the accent). Tab order is observed from the browser rather than
-// predicted, so scroll containers, media, and iframes are handled however Chromium
-// handles them.
+// predicted, so scroll containers, media, and iframes are handled however each engine
+// handles them. The Tab key itself is per-engine: see `SitePage.pressTab()`.
 
 test.describe('keyboard navigation', { tag: ['@a11y', '@keyboard'] }, () => {
 	for (const route of allRoutes) {

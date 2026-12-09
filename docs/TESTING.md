@@ -99,11 +99,11 @@ How the e2e suite is built, so it stays trustworthy as content grows:
 **In CI** (`.github/workflows/ci.yml`, every pull request and every push to `main`),
 three parallel jobs:
 
-| Check                            | Fails on                                                                             | Artifact            |
-| :------------------------------- | :----------------------------------------------------------------------------------- | :------------------ |
-| `Lint, types, and unit tests`    | formatting, ESLint (incl. jsx-a11y and Playwright rules), type errors, any unit test | `coverage`          |
-| `E2E (Playwright, Chromium)`     | any e2e test, including axe serious/critical violations and broken internal links    | `playwright-report` |
-| `Lighthouse CI (mobile budgets)` | any budget below (median of 3 runs per page)                                         | `lighthouse-report` |
+| Check                                       | Fails on                                                                             | Artifact            |
+| :------------------------------------------ | :----------------------------------------------------------------------------------- | :------------------ |
+| `Lint, types, and unit tests`               | formatting, ESLint (incl. jsx-a11y and Playwright rules), type errors, any unit test | `coverage`          |
+| `E2E (Playwright, Chromium/Firefox/WebKit)` | any e2e test, including axe serious/critical violations and broken internal links    | `playwright-report` |
+| `Lighthouse CI (mobile budgets)`            | any budget below (median of 3 runs per page)                                         | `lighthouse-report` |
 
 Lighthouse budgets (mobile, simulated throttling):
 
@@ -213,8 +213,12 @@ numbers refer to this repository.
 
 ## Known limitations and accepted risks
 
-- **Chromium only.** Firefox and WebKit are a planned follow-up. Tab-key focus behavior
-  differs between engines, so the keyboard suite needs per-browser handling first.
+- **Cross-browser keyboard tests use each engine's own convention.** The e2e suite runs
+  in Chromium, Firefox, and WebKit. WebKit on macOS skips links on Tab by default
+  (Safari's "Press Tab to highlight each item" is off), so locally the suite presses
+  Option+Tab there, the way a Safari keyboard user reaches links. Linux WebKit, which
+  CI runs, reaches links with plain Tab. The external link check runs in Chromium only,
+  since it checks servers, not browsers.
 - **No visual regression tests.** These are optional in the spec. Layout is covered
   structurally (overflow, landmarks, contrast) rather than by screenshots, which would
   need careful baseline management.
