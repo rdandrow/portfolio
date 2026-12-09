@@ -2,7 +2,7 @@
 title: How This Site Is Tested
 summary: The risk-based test strategy behind this site — Playwright, axe, link checks, and Lighthouse CI, all running on every pull request.
 date: 2026-11-23
-role: QA Automation Engineer
+role: Senior QA Engineer
 tags: [playwright, accessibility, ci]
 status: in-progress
 featured: true
@@ -14,8 +14,9 @@ featured: true
 required to merge at launch:
 
 - Unit tests and lint.
-- About 110 browser tests against the production build: accessibility in light and dark
-  mode, keyboard and focus, links, and SEO.
+- About 130 browser tests, each run in Chromium, Firefox, and WebKit against the
+  production build: accessibility in light and dark mode, keyboard and focus, links,
+  and SEO.
 - Lighthouse performance budgets on a simulated phone.
 
 Building them caught 15 real defects before merge, including one that had silently

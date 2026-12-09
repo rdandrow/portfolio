@@ -1,13 +1,11 @@
-// Single source of truth for personal details shown across the site. Every value here
-// is a placeholder until the user supplies it (handoff section 4) — don't invent them.
+// Single source of truth for personal details shown across the site. Values still marked
+// TODO(user) are placeholders until the user supplies them (handoff section 4): don't invent them.
 export const site = {
 	// TODO(user): the final custom domain, or the *.pages.dev URL until one is chosen.
 	// No trailing slash. Read by astro.config.mjs as Astro's `site`.
 	url: 'https://example.com',
-	// TODO(user): the name shown on the site.
-	name: '[Your Name]',
-	// TODO(user): confirm the role title (handoff default: "QA Automation Engineer").
-	role: 'QA Automation Engineer',
+	name: 'Ryan Dandrow',
+	role: 'Senior QA Engineer',
 	// TODO(user): one-sentence value statement for the home hero and default description.
 	valueStatement: 'TODO(user): a one-sentence value statement goes here.',
 	// Shown as a visible mailto: link (section 4 accepts the spam risk). Could switch to a

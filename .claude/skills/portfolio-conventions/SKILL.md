@@ -16,24 +16,34 @@ invent.
 - Domain name, registrar, or hosting-account changes — ask the user before creating or
   modifying repos, domains, or hosting accounts.
 
-Use clearly marked placeholders instead: `[Your Name]`, `[Your Tagline]`, and
-`TODO(user):` comments. Site-wide personal details (name, role, value statement, email,
+For facts still pending (list below), use clearly marked placeholders instead:
+`TODO(user):` comments (and `[Your Tagline]`-style brackets in visible copy). Site-wide personal details (name, role, value statement, email,
 social links, site URL) live only in `src/lib/site.ts`. Import from there; never
 hardcode them in pages or components. Anywhere a real decision is still pending (see list below),
 leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
 
-Name shown on site, exact role title/tagline (default: "QA Automation Engineer",
-needs confirming), one-sentence value statement, About bio and skills, domain
-name/registrar, résumé PDF, accent color / visual reference sites. Analytics is opt-in
-and off by default.
+One-sentence value statement, About bio and skills, domain name/registrar, résumé PDF,
+a logo or monogram (the favicon is a placeholder check mark). Analytics is opt-in and
+off by default, and waits for Cloudflare Pages.
 
-Already supplied (real values in `src/lib/site.ts`): email, GitHub, and LinkedIn.
+Already supplied (2026-12-09; read the values from `src/lib/site.ts`, never copy them):
+name, role (chosen "for now", so it may change), email, GitHub, and LinkedIn. Accent
+color: keep the current blue (2026-12-09).
 
 License (decided 2026-12-08): MIT for code; written content, résumé, and images are
-all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so its
-`[Your Name]` is the one other place the name must be filled in.
+all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so it repeats the
+name: change both together.
+
+## Case studies
+
+Written from facts in the projects' own public repos (READMEs, plans, git history),
+never from memory or guesses. Each needs the user's read for voice before launch.
+
+- Live: "How this site is tested", agent-skills-kit, qa-evidence-toolkit.
+- **Revisit soon (user, 2026-12-09):** `rdandrow/keelson` and `rdandrow/rd-blog`, once
+  they are more polished. Ask the user before writing them up.
 
 ## Fixed tech decisions
 
