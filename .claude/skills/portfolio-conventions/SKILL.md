@@ -25,8 +25,15 @@ leave the placeholder rather than guessing.
 ## Still pending from the user (don't invent — placeholder until answered)
 
 Name shown on site, exact role title/tagline (default: "QA Automation Engineer",
-needs confirming), domain name/registrar, social links (GitHub/LinkedIn), résumé PDF,
-accent color / visual reference sites. Analytics is opt-in and off by default.
+needs confirming), one-sentence value statement, About bio and skills, domain
+name/registrar, résumé PDF, accent color / visual reference sites. Analytics is opt-in
+and off by default.
+
+Already supplied (real values in `src/lib/site.ts`): email, GitHub, and LinkedIn.
+
+License (decided 2026-12-08): MIT for code; written content, résumé, and images are
+all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so its
+`[Your Name]` is the one other place the name must be filled in.
 
 ## Fixed tech decisions
 
