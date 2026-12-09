@@ -6,9 +6,11 @@ import { HomePage } from './pages';
 // with the expected title and exactly one h1, navigation works, unknown routes show the
 // 404 page, and /resume.pdf is a PDF.
 
-// Launch readiness: content placeholders (portfolio-conventions) must never ship. Checks
-// the whole document, so a placeholder in a meta description or an HTML comment counts.
-const PLACEHOLDER = /TODO\(user\)|\[Your [A-Z][a-z]+\]/;
+// Content placeholders (portfolio-conventions) must never ship in a page. Checks the whole
+// document, so a placeholder in a meta description or an HTML comment counts. Not covered
+// here: /resume.pdf and site.url, which stay placeholders until the owner supplies them
+// (launch checklist, build order step 14).
+const PLACEHOLDER = /TODO\(user\)|\[Your [^\]]+\]/;
 
 test.describe('every page', () => {
 	for (const route of allRoutes) {

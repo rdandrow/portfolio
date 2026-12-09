@@ -1,6 +1,6 @@
 ---
 title: Auditing a Blog Platform's Test Suite
-summary: An audit of a Laravel and Vue blog platform found a 2FA lockout bug, a lint gate that could never fail, and a test that protected a bug, then fixed them test-first.
+summary: An audit of a Laravel and Vue blog platform found a 2FA lockout bug, a lint gate that could never fail, and a test that protected a bug, then began fixing them test-first.
 date: 2025-11-11
 role: Creator
 tags: [laravel, pest, mutation-testing, security-testing]
