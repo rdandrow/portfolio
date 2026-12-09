@@ -109,14 +109,16 @@ test('the home page describes its owner as a schema.org Person', async ({ homePa
 	await homePage.open();
 
 	await expect(homePage.seo.jsonLd).toHaveCount(1);
-	expect(await homePage.seo.jsonLdData()).toEqual({
-		'@context': 'https://schema.org',
-		'@type': 'Person',
-		name: site.name,
-		jobTitle: site.role,
-		url: canonicalFor('/'),
-		sameAs: socialLinks.map((link) => link.href),
-	});
+	await expect
+		.poll(() => homePage.seo.jsonLdData())
+		.toEqual({
+			'@context': 'https://schema.org',
+			'@type': 'Person',
+			name: site.name,
+			jobTitle: site.role,
+			url: canonicalFor('/'),
+			sameAs: socialLinks.map((link) => link.href),
+		});
 });
 
 for (const route of pageRoutes.filter((r) => r !== '/')) {
