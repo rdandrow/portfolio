@@ -31,6 +31,10 @@ and off by default.
 
 Already supplied (real values in `src/lib/site.ts`): email, GitHub, and LinkedIn.
 
+License (decided 2026-12-08): MIT for code; written content, résumé, and images are
+all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so its
+`[Your Name]` is the one other place the name must be filled in.
+
 ## Fixed tech decisions
 
 - Astro + TypeScript strict, Tailwind CSS v4 via `@tailwindcss/vite` (not the legacy
