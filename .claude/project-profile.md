@@ -160,8 +160,9 @@ doesn't render, it's a build-time or markup issue.
 - **Docs to keep in step:** when jobs, checks, artifacts, or budgets change, update
   this section, the README's CI section, **and `docs/TESTING.md`**. The public "How
   this site is tested" case study is drawn from it.
-- **CI-only config:** `playwright.config.ts` sets `forbidOnly`, `retries: 2`, and the
-  `github` reporter, with traces `on-first-retry`. `lighthouserc.cjs` adds
+- **CI quirks:** `playwright.config.ts` sets `forbidOnly`, `retries: 2`,
+  `failOnFlakyTests` (a pass on retry fails the run), `workers: 1`, and the `github`
+  reporter, with traces `on-first-retry`. `lighthouserc.cjs` adds
   `--no-sandbox` only when `GITHUB_ACTIONS` is set. `vitest.config.ts` sets
   `reportOnFailure: true`. A full run takes about 5 min; Lighthouse is the long pole at
   about 4.5 min.
@@ -199,13 +200,7 @@ doesn't render, it's a build-time or markup issue.
     section 3 on `chore/upgrade-typescript-<v>`. Then comment
     `@dependabot unignore typescript` on #15, otherwise the ignore silently suppresses
     every later 7.x update, security fixes included.
+  - Last re-checked 2026-12-08: still blocked (`typescript-eslint` 8.75.0 caps at
+    `<6.1.0`; `@astrojs/check` 0.9.12 at `^6`; TypeScript latest is 7.0.2).
 - **Tooling traps:** a `@playwright/test` bump needs `npx playwright install chromium`
   (Lighthouse uses Playwright's Chromium too).
-
-## Kit candidates
-
-<!--
-Format: - YYYY-MM-DD (<kit skill, or "new">): <lesson>. Evidence: <commit/PR/what happened>
--->
-
-none yet

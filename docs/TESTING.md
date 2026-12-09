@@ -137,7 +137,9 @@ to fail:
   and the Lighthouse accessibility and SEO categories (missing alt text counts against
   both). It was then reverted and the jobs went green.
 - **Flakiness.** Changed specs are run with `--repeat-each=10` before merge. CI retries
-  surface as "flaky" in the report and are treated as bugs, not noise.
+  a failed test up to twice to capture a trace, but `failOnFlakyTests` fails the run if
+  a test passes only on a retry: a flaky test is a bug, not noise. CI runs e2e on one
+  worker, as Playwright's CI guide recommends.
 - **Review.** Every branch gets an automated code review, and branches that touch
   `tests/e2e/` get a dedicated test review. It checks coverage kept through refactors,
   mutations, flakiness, and traps that only spring when real content arrives.

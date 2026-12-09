@@ -14,6 +14,12 @@ export default defineConfig({
 	// the normal (blocking) suite. `npm run test:links:external` opts in.
 	grepInvert: process.env.LINKS_EXTERNAL ? undefined : /@external/,
 	retries: process.env.CI ? 2 : 0,
+	// Retries still collect a trace, but a test that passes only on a retry fails the run:
+	// a flaky test is a bug, and a green check it slipped through would hide it.
+	failOnFlakyTests: !!process.env.CI,
+	// One worker on hosted runners, per Playwright's CI guide (stability and
+	// reproducibility over speed); locally, the default (half the cores).
+	workers: process.env.CI ? 1 : undefined,
 	// `open: 'never'` so a local failure doesn't launch a browser and block the terminal.
 	// In CI, the github reporter also annotates failures on the PR's changed-files view; the
 	// HTML report is uploaded as the `playwright-report` artifact (.github/workflows/ci.yml).

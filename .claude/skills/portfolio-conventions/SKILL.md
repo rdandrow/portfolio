@@ -25,8 +25,11 @@ leave the placeholder rather than guessing.
 ## Still pending from the user (don't invent — placeholder until answered)
 
 Name shown on site, exact role title/tagline (default: "QA Automation Engineer",
-needs confirming), domain name/registrar, social links (GitHub/LinkedIn), résumé PDF,
-accent color / visual reference sites. Analytics is opt-in and off by default.
+needs confirming), one-sentence value statement, About bio and skills, domain
+name/registrar, résumé PDF, accent color / visual reference sites. Analytics is opt-in
+and off by default.
+
+Already supplied (real values in `src/lib/site.ts`): email, GitHub, and LinkedIn.
 
 ## Fixed tech decisions
 
