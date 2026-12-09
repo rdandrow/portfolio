@@ -1,5 +1,5 @@
 import { site, socialLinks } from '../../src/lib/site';
-import { canonicalFor, caseStudies, pageRoutes, pageTitles } from './data/routes';
+import { allRoutes, canonicalFor, caseStudies, pageRoutes, pageTitles } from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -121,7 +121,7 @@ test('the home page describes its owner as a schema.org Person', async ({ homePa
 		});
 });
 
-for (const route of pageRoutes.filter((r) => r !== '/')) {
+for (const route of allRoutes.filter((r) => r !== '/')) {
 	test(`${route} has no JSON-LD (Person markup is home-only)`, async ({ sitePage }) => {
 		await sitePage.goto(route);
 		await expect(sitePage.seo.jsonLd).toHaveCount(0);

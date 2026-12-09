@@ -41,10 +41,11 @@ export class SeoHead {
 		return new URL(content).pathname;
 	}
 
-	/** The page's single JSON-LD block, parsed. Throws if it is missing or not JSON. */
+	/**
+	 * The page's single JSON-LD block, parsed. Relies on the locator's auto-wait and
+	 * strictness: a missing block times out, and a second one is a strict-mode error.
+	 */
 	async jsonLdData(): Promise<unknown> {
-		const text = await this.jsonLd.textContent();
-		if (text === null) throw new Error('JSON-LD script is missing');
-		return JSON.parse(text);
+		return JSON.parse((await this.jsonLd.textContent()) ?? '');
 	}
 }

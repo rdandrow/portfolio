@@ -102,6 +102,9 @@ export function buildPersonJsonLd(input: PersonInput): Record<string, unknown> {
 	if (input.name.trim() === '') {
 		throw new Error('buildPersonJsonLd: name must not be empty');
 	}
+	if (input.jobTitle.trim() === '') {
+		throw new Error('buildPersonJsonLd: jobTitle must not be empty');
+	}
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Person',
@@ -113,10 +116,10 @@ export function buildPersonJsonLd(input: PersonInput): Record<string, unknown> {
 }
 
 /**
- * JSON for an inline `<script type="application/ld+json">`. `<` is escaped as `<`
- * (still valid JSON) so no value can close the script element early.
+ * JSON for an inline `<script type="application/ld+json">`. Every `<` becomes the JSON
+ * escape `\u003c` (still valid JSON) so no value can close the script element early.
  */
-export function serializeJsonLd(data: unknown): string {
+export function serializeJsonLd(data: Record<string, unknown>): string {
 	return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 

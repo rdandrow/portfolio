@@ -132,6 +132,10 @@ describe('buildPersonJsonLd', () => {
 	it('rejects an empty name', () => {
 		expect(() => buildPersonJsonLd({ ...person, name: ' ' })).toThrow(/name/);
 	});
+
+	it('rejects an empty job title', () => {
+		expect(() => buildPersonJsonLd({ ...person, jobTitle: '' })).toThrow(/jobTitle/);
+	});
 });
 
 describe('serializeJsonLd', () => {
