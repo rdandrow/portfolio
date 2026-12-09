@@ -4,19 +4,21 @@ import { SitePage } from './SitePage';
 
 export type HeroLinkLabel = 'GitHub' | 'LinkedIn' | 'Résumé (PDF)' | 'Email';
 
-/** `/`: hero with contact links, plus featured case studies. */
+/** `/`: hero with contact links, what I do, and a pointer to how this site is tested. */
 export class HomePage extends SitePage {
 	static readonly path = '/';
-	readonly featuredSection: Locator;
-	readonly featuredProjects: Locator;
-	/** Title links of the featured cards, in page order (each card's heading is a link). */
-	readonly featuredProjectLinks: Locator;
+	readonly focusAreas: Locator;
+	/** Case study cards anywhere on the page (the projects index has these; home shouldn't). */
+	readonly projectCards: Locator;
+	readonly testingCaseStudyLink: Locator;
+	readonly allProjectsLink: Locator;
 
 	constructor(page: Page) {
 		super(page);
-		this.featuredSection = page.getByRole('region', { name: 'Featured projects' });
-		this.featuredProjects = this.featuredSection.getByRole('article');
-		this.featuredProjectLinks = this.featuredProjects.getByRole('heading').getByRole('link');
+		this.focusAreas = page.getByRole('region', { name: 'What I do' }).getByRole('heading', { level: 3 });
+		this.projectCards = this.main.getByRole('article');
+		this.testingCaseStudyLink = this.main.getByRole('link', { name: 'How this site is tested', exact: true });
+		this.allProjectsLink = this.main.getByRole('link', { name: 'All projects', exact: true });
 	}
 
 	async open(): Promise<Response | null> {
@@ -25,10 +27,5 @@ export class HomePage extends SitePage {
 
 	heroLink(label: HeroLinkLabel): Locator {
 		return this.main.getByRole('link', { name: label, exact: true });
-	}
-
-	/** The title link of the featured card for `title`. */
-	featuredProjectLink(title: string): Locator {
-		return this.featuredProjects.getByRole('heading').getByRole('link', { name: title, exact: true });
 	}
 }

@@ -19,6 +19,12 @@ export function filterByStatus<T extends ProjectEntry>(entries: T[], status: Pro
 	return entries.filter((entry) => entry.data.status === status);
 }
 
-export function filterFeatured<T extends ProjectEntry>(entries: T[]): T[] {
-	return entries.filter((entry) => entry.data.featured);
+/**
+ * The order the projects index lists case studies in: those with an `order` first, lowest
+ * first, then the rest newest first. A tie in `order` falls back to newest first.
+ */
+export function sortForListing<T extends ProjectEntry>(entries: T[]): T[] {
+	const rank = (entry: T) => entry.data.order ?? Number.MAX_SAFE_INTEGER;
+	// sortByDate returns a copy, and sort is stable, so equal ranks stay newest first.
+	return sortByDate(entries).sort((a, b) => rank(a) - rank(b));
 }

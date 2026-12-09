@@ -5,7 +5,7 @@ date: 2026-11-23
 role: Senior QA Engineer
 tags: [playwright, accessibility, ci]
 status: in-progress
-featured: true
+order: 1
 # TODO(user): drafted from docs/TESTING.md using only facts from this repo; edit the voice to sound like you.
 # TODO(user): add `links: { repo: https://github.com/rdandrow/portfolio }` once the repo is public (launch).
 ---

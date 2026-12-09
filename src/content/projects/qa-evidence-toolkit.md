@@ -5,7 +5,6 @@ date: 2026-11-18
 role: Creator
 tags: [playwright, typescript, canvas-testing, ci]
 status: in-progress
-featured: true
 links:
   repo: https://github.com/rdandrow/qa-evidence-toolkit
 cover:

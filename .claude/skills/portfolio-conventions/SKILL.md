@@ -41,8 +41,8 @@ name: change both together.
 Written from facts in the projects' own public repos (READMEs, plans, git history),
 never from memory or guesses. Each needs the user's read for voice before launch.
 
-- Live: "How this site is tested", agent-skills-kit, qa-evidence-toolkit, and rd-blog
-  (not featured).
+- Live, in /projects order: "How this site is tested" (`order: 1`), then Agent Skills Kit,
+  QA Evidence Toolkit, and RD Blog (newest first).
 - **Revisit soon (user, 2026-12-09):** `rdandrow/keelson`, once its Phase 1 has real
   results (it was still at the planning stage). Ask the user before writing it up.
 
@@ -63,16 +63,20 @@ public-sector housing finance, and non-profit.
 
 ## Pages (section 5.1)
 
-`/` home (hero: name, role, one-line value statement; 2–3 featured projects; links to
-GitHub, LinkedIn, résumé, email) · `/projects` index · `/projects/<slug>` case study ·
+`/` home (hero: name, role, one-line value statement, links to GitHub, LinkedIn,
+résumé, email; then "What I do" and a pointer to how this site is tested. The owner
+dropped the handoff's 2–3 featured project cards on 2026-12-09: they repeated
+`/projects`) · `/projects` index · `/projects/<slug>` case study ·
 `/about` (bio, skills grouped by category — no percentage bars — résumé at
 `/resume.pdf`) · `/contact` (email + social links) · 404 (link home).
 
 ## Case study content collection schema (section 5.2)
 
 Frontmatter: `title`, `summary`, `date`, `role`, `tags` (list), `status` (`shipped` |
-`in-progress` | `concept`), `links` (optional repo/demo URLs), `featured` (boolean),
-optional cover image. Invalid frontmatter must fail the build.
+`in-progress` | `concept`), `links` (optional repo/demo URLs), `order`
+(optional positive integer: pins a study's place on `/projects`, lowest first; the rest
+follow newest first; "How this site is tested" is 1), optional cover image. `featured`
+was removed on 2026-12-09 with the home page's project cards. Invalid frontmatter must fail the build.
 
 Body sections (section 12): context, risk/problem, approach, tools, findings/results,
 what you'd do next. Lead with outcomes; keep each study readable in a couple of

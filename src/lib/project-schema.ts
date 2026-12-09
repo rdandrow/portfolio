@@ -25,7 +25,9 @@ export function createProjectSchema<Image extends z.ZodType>(image: () => Image)
 				demo: httpUrl.optional(),
 			})
 			.optional(),
-		featured: z.boolean(),
+		// Pins a study's place in listings: lowest first, ahead of every study without one
+		// (which follow newest first). See sortForListing in src/lib/projects.ts.
+		order: z.number().int().positive().optional(),
 		// Alt text is required whenever there's a cover (section 5.3).
 		cover: z
 			.object({

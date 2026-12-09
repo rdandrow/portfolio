@@ -16,14 +16,14 @@ export interface CaseStudyData {
 	route: string;
 	title: string;
 	date: Date;
-	featured: boolean;
+	order?: number;
 	coverAlt?: string;
 }
 
 interface Frontmatter {
 	title?: unknown;
 	date?: unknown;
-	featured?: unknown;
+	order?: unknown;
 	cover?: { alt?: unknown };
 }
 
@@ -47,21 +47,24 @@ export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 			title: String(data.title ?? slug),
 			// Same coercion as the content schema (`z.coerce.date()`).
 			date: new Date(data.date as string | number | Date),
-			featured: data.featured === true,
+			order: typeof data.order === 'number' ? data.order : undefined,
 			coverAlt: typeof data.cover?.alt === 'string' ? data.cover.alt.trim() : undefined,
 		};
 	});
 
 export const caseStudyRoutes = caseStudies.map((study) => study.route);
 
-/** The home page shows at most this many featured case studies (src/pages/index.astro). */
-export const maxFeaturedOnHome = 3;
+/**
+ * The projects index order: studies with an `order` first (lowest first), then the rest,
+ * newest first; a tie in `order` is also newest first.
+ */
+export const expectedListingOrder = caseStudies.toSorted(
+	(a, b) =>
+		(a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) || b.date.getTime() - a.date.getTime(),
+);
 
-/** Case studies the home page should list as featured, newest first. */
-export const expectedFeatured = caseStudies
-	.filter((study) => study.featured)
-	.toSorted((a, b) => b.date.getTime() - a.date.getTime())
-	.slice(0, maxFeaturedOnHome);
+/** The case study the home page highlights: how this site is tested. */
+export const testingCaseStudyRoute = '/projects/how-this-site-is-tested';
 
 /** Expected `<title>` for every indexable page. */
 export const pageTitles: Record<string, string> = {

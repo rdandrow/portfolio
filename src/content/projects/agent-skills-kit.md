@@ -5,7 +5,6 @@ date: 2026-11-28
 role: Creator
 tags: [ai-agents, claude-code, test-automation, ci]
 status: in-progress
-featured: true
 links:
   repo: https://github.com/rdandrow/agent-skills-kit
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.

@@ -2,9 +2,9 @@
 import { getCollection } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { sortByDate } from '../../lib/projects';
+import { sortForListing } from '../../lib/projects';
 
-const projects = sortByDate(await getCollection('projects'));
+const projects = sortForListing(await getCollection('projects'));
 ---
 
 <BaseLayout

@@ -1,4 +1,11 @@
-import { allRoutes, caseStudies, expectedFeatured, pageRoutes, pageTitles } from './data/routes';
+import {
+	allRoutes,
+	caseStudies,
+	expectedListingOrder,
+	pageRoutes,
+	pageTitles,
+	testingCaseStudyRoute,
+} from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -56,25 +63,27 @@ test.describe('home page', () => {
 		await expect(homePage.heroLink('Email')).toHaveAttribute('href', /^mailto:/);
 	});
 
-	test('lists the newest featured case studies, up to three, newest first', async ({ homePage }) => {
+	test('says what I do in three focus areas, without repeating the project cards', async ({ homePage }) => {
 		await homePage.open();
 
-		// An empty list (nothing featured) asserts the section renders no cards.
-		await expect(homePage.featuredProjectLinks).toHaveText(expectedFeatured.map((study) => study.title));
-		for (const study of expectedFeatured) {
-			await expect(homePage.featuredProjectLink(study.title)).toHaveAttribute('href', study.route);
-		}
+		await expect(homePage.focusAreas).toHaveCount(3);
+		await expect(homePage.projectCards).toHaveCount(0);
+	});
+
+	test('points to how this site is tested and to all projects', async ({ homePage }) => {
+		await homePage.open();
+
+		await expect(homePage.testingCaseStudyLink).toHaveAttribute('href', testingCaseStudyRoute);
+		await expect(homePage.allProjectsLink).toHaveAttribute('href', '/projects');
 	});
 });
 
 test.describe('projects index', () => {
-	test('lists every case study', async ({ projectsPage }) => {
+	test('lists every case study in listing order (pinned first, then newest first)', async ({ projectsPage }) => {
 		await projectsPage.open();
 
 		await expect(projectsPage.projectCards).toHaveCount(caseStudies.length);
-		for (const study of caseStudies) {
-			await expect(projectsPage.projectLink(study.title)).toBeVisible();
-		}
+		await expect(projectsPage.projectTitleLinks).toHaveText(expectedListingOrder.map((study) => study.title));
 	});
 
 	test('opens a case study from its card', async ({ projectsPage, caseStudyPage, page }) => {

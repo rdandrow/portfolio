@@ -18,7 +18,6 @@ const validEntry = {
 	role: 'QA Automation Engineer',
 	tags: ['playwright', 'accessibility', 'ci'],
 	status: 'in-progress',
-	featured: true,
 };
 
 describe('project schema', () => {
@@ -70,8 +69,14 @@ describe('project schema', () => {
 		expect(result.success).toBe(false);
 	});
 
-	it('rejects a non-boolean featured flag', () => {
-		const result = projectSchema.safeParse({ ...validEntry, featured: 'yes' });
+	it('accepts an optional listing order (a positive whole number)', () => {
+		const result = projectSchema.safeParse({ ...validEntry, order: 1 });
+		expect(result.success).toBe(true);
+		expect(result.data?.order).toBe(1);
+	});
+
+	it.each([0, -1, 1.5, '1'])('rejects a listing order of %j', (order) => {
+		const result = projectSchema.safeParse({ ...validEntry, order });
 		expect(result.success).toBe(false);
 	});
 

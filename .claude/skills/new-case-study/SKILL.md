@@ -25,11 +25,11 @@ build.
 ---
 title: Short Descriptive Title
 summary: One sentence that leads with the outcome. Used as the meta description, so it must be unique.
-date: 2026-01-31            # YYYY-MM-DD; drives sort order (newest first)
+date: 2026-01-31            # YYYY-MM-DD; sorts studies without an `order`, newest first
 role: Creator               # the user's role on this project (ask; don't assume)
 tags: [playwright, api-testing]  # lowercase, hyphenated
 status: in-progress         # shipped | in-progress | concept
-featured: false             # true shows it on the home page (newest 3 featured)
+# order: 2                  # optional; pins its place on /projects (lowest first; the rest newest first)
 links:                      # optional; http(s) only
   repo: https://github.com/...
   demo: https://...
@@ -81,10 +81,10 @@ npm run build      # schema validation
 npm run test:e2e   # titles and descriptions unique, sitemap includes the new route
 ```
 
-A new or edited study changes its card on `/projects` (and on `/` if featured), so
+A new or edited study changes its card on `/projects`, so
 the visual snapshots fail in CI until the baselines are regenerated: run the Visual
 baselines workflow on the branch and commit its images (`docs/TESTING.md`, "Visual
 regression"). The baselines can't be made locally.
 
-Check `/projects/<slug>` at phone width in light and dark. If `featured: true`, also
-check the home page; only the three newest featured studies show.
+Check `/projects/<slug>` at phone width in light and dark, and its card's place on
+`/projects`.
