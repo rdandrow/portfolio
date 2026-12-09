@@ -6,8 +6,9 @@ export const site = {
 	url: 'https://example.com',
 	name: 'Ryan Dandrow',
 	role: 'Senior QA Engineer',
-	// TODO(user): one-sentence value statement for the home hero and default description.
-	valueStatement: 'TODO(user): a one-sentence value statement goes here.',
+	// The home hero's one-liner and the site's default meta description.
+	valueStatement:
+		'10+ years in QA, building fast, trustworthy test automation and the AI-assisted workflows that keep it that way.',
 	// Shown as a visible mailto: link (section 4 accepts the spam risk). Could switch to a
 	// forwarding address on the custom domain in build order step 13.
 	email: 'ryandandrow@gmail.com',

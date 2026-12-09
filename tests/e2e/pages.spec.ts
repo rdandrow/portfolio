@@ -6,7 +6,19 @@ import { HomePage } from './pages';
 // with the expected title and exactly one h1, navigation works, unknown routes show the
 // 404 page, and /resume.pdf is a PDF.
 
+// Launch readiness: content placeholders (portfolio-conventions) must never ship. Checks
+// the whole document, so a placeholder in a meta description or an HTML comment counts.
+const PLACEHOLDER = /TODO\(user\)|\[Your [A-Z][a-z]+\]/;
+
 test.describe('every page', () => {
+	for (const route of allRoutes) {
+		test(`${route} ships no unfilled content placeholder`, async ({ sitePage }) => {
+			await sitePage.goto(route);
+
+			expect(await sitePage.documentSource()).not.toMatch(PLACEHOLDER);
+		});
+	}
+
 	for (const route of pageRoutes) {
 		test(`${route} responds 200 with its title and exactly one h1`, async ({ sitePage, page }) => {
 			const response = await sitePage.goto(route);

@@ -56,6 +56,11 @@ export class SitePage {
 		);
 	}
 
+	/** The page's full HTML as served and rendered: head, visible text, and comments. */
+	async documentSource(): Promise<string> {
+		return this.page.content();
+	}
+
 	/** How far the page scrolls horizontally past the viewport, in CSS pixels (0 = no overflow). */
 	async horizontalOverflow(): Promise<number> {
 		return this.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -2,28 +2,89 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../lib/site';
 
+// Skills from the résumé (supplied 2026-12-09) and the public repos in the case studies,
+// grouped by category: no ratings or bars.
 const skillGroups = [
 	{
 		category: 'Test automation',
-		skills: ['TODO(user): e.g. Playwright', 'TODO(user): e.g. Selenium', 'TODO(user): e.g. API testing'],
+		skills: ['Playwright', 'Cypress', 'Maestro', 'WebdriverIO', 'k6', 'Vitest'],
 	},
 	{
-		category: 'Languages and tools',
-		skills: ['TODO(user): e.g. TypeScript', 'TODO(user): e.g. Python', 'TODO(user): e.g. Git'],
+		category: 'AI-assisted engineering',
+		skills: ['Claude Code', 'Codex', 'GitHub Copilot', 'Agent harnesses', 'Playwright MCP', 'Maestro MCP'],
+	},
+	{
+		category: 'Languages',
+		skills: ['TypeScript and JavaScript (Node)', 'Ruby (Rails)', 'PHP (Laravel)', 'Python', 'SQL'],
+	},
+	{
+		category: 'API and data',
+		skills: ['REST', 'GraphQL', 'Postman', 'Bruno', 'PostgreSQL', 'Proxyman'],
+	},
+	{
+		category: 'CI/CD and cloud',
+		skills: [
+			'GitHub Actions',
+			'Jenkins',
+			'CircleCI',
+			'Argo CD',
+			'Docker',
+			'AWS Device Farm',
+			'AWS Fault Injection Service',
+		],
+	},
+	{
+		category: 'Test management and devices',
+		skills: ['BrowserStack', 'Sauce Labs', 'TestRail', 'Xray', 'Ghost Inspector', 'Mailosaur'],
+	},
+	{
+		category: 'Blockchain and wallets',
+		skills: [
+			'Ethereum (EVM, Solidity)',
+			'Forge, Cast, Anvil, Hardhat',
+			'Bitcoin',
+			'MetaMask',
+			'Hardware wallets',
+			'Multi-sig and MPC',
+		],
 	},
 	{
 		category: 'Process',
-		skills: ['TODO(user): e.g. risk-based testing', 'TODO(user): e.g. CI/CD', 'TODO(user): e.g. exploratory testing'],
+		skills: [
+			'Risk-based testing',
+			'Exploratory test charters',
+			'Shift-left testing',
+			'WCAG accessibility testing',
+			'Release management',
+			'Hiring and mentoring',
+		],
 	},
 ];
 ---
 
-<BaseLayout title="About" description="TODO(user): a short bio for search results and link previews.">
+<BaseLayout
+	title="About"
+	description={`${site.name} is a ${site.role.toLowerCase()} with 10+ years in test automation, risk-based testing, and AI-assisted engineering.`}
+>
 	<h1 class="text-3xl font-semibold">About</h1>
-	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">
-		<!-- TODO(user): replace with a short bio -->
-		TODO(user): a short bio goes here.
-	</p>
+	<div class="mt-4 flex flex-col gap-4 text-lg text-slate-700 dark:text-slate-300">
+		<p>
+			I've spent more than ten years building QA functions from the ground up: automation strategy, risk-based testing,
+			release processes, and the teams that run them. I've done that work in regulated fintech and blockchain custody,
+			travel tech, healthcare, music publishing, public-sector housing finance, and the non-profit world.
+		</p>
+		<p>
+			Lately I focus on AI-assisted engineering: agent skills and workflows that keep coding agents test-first, and test
+			suites that prove they would catch a regression. This site is one example; its{' '}
+			<a
+				href="/projects/how-this-site-is-tested"
+				class="rounded-sm text-accent underline hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+			>
+				test suite and CI
+			</a>{' '}
+			are the real portfolio piece.
+		</p>
+	</div>
 
 	<section class="mt-8">
 		<h2 class="text-xl font-semibold">Skills</h2>
