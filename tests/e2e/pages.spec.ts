@@ -96,6 +96,16 @@ test.describe('projects index', () => {
 		await expect(caseStudyPage.heading).toHaveText(study.title);
 	});
 
+	test('opens a case study from anywhere on its card, not just the title', async ({ projectsPage, page }) => {
+		for (const study of caseStudies) {
+			await projectsPage.open();
+
+			await projectsPage.clickProjectCard(study.title);
+
+			await expect(page).toHaveURL(study.route);
+		}
+	});
+
 	test('case study links back to the index', async ({ caseStudyPage, page }) => {
 		await caseStudyPage.open(caseStudies[0].route);
 

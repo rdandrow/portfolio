@@ -27,4 +27,20 @@ export class ProjectsPage extends SitePage {
 	async openProject(title: string): Promise<void> {
 		await this.projectLink(title).click();
 	}
+
+	/** The card for `title` (an `article`), found by its title link. */
+	projectCard(title: string): Locator {
+		// `has` matches relative to each card, so the inner locator starts from the page.
+		return this.projectCards.filter({
+			has: this.page.getByRole('heading').getByRole('link', { name: title, exact: true }),
+		});
+	}
+
+	/**
+	 * Clicks the middle of the card (its summary and tags), not the title: the whole card
+	 * is the click target. A real click, so it lands on whatever covers that point.
+	 */
+	async clickProjectCard(title: string): Promise<void> {
+		await this.projectCard(title).click();
+	}
 }
