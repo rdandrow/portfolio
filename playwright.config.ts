@@ -22,6 +22,14 @@ export default defineConfig({
 	// first attempt, so the retry compares against itself and passes. Baselines come only
 	// from the Visual baselines workflow (`--update-snapshots=all` overrides this).
 	updateSnapshots: process.env.CI ? 'none' : 'missing',
+	// The first retry records a trace, but a test that passes only on a retry fails the run:
+	// a flaky test is a bug, and a green check it slipped through would hide it. Not for the
+	// scheduled external link check (CI is set there too): third-party sites are flaky by
+	// nature, and that run absorbs their noise with retries.
+	failOnFlakyTests: !!process.env.CI && !process.env.LINKS_EXTERNAL,
+	// One worker on hosted runners, per Playwright's CI guide (stability and
+	// reproducibility over speed); locally, the default (half the cores).
+	workers: process.env.CI ? 1 : undefined,
 	// `open: 'never'` so a local failure doesn't launch a browser and block the terminal.
 	// In CI, the github reporter also annotates failures on the PR's changed-files view; the
 	// HTML report is uploaded as the `playwright-report` artifact (.github/workflows/ci.yml).

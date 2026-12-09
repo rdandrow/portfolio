@@ -187,3 +187,11 @@ domain once connected.
 Astro 7 (TypeScript strict) · Tailwind CSS v4 · Markdown content collection · Vitest ·
 Playwright with `@axe-core/playwright` · Lighthouse CI · ESLint and Prettier · GitHub
 Actions · Cloudflare Pages
+
+## License
+
+The code is [MIT](LICENSE). The written content (case studies, page copy, and
+`docs/TESTING.md`), the résumé, and images are © the author, all rights reserved.
+
+TODO(user): replace `[Your Name]` in `LICENSE` when the site name is set in
+`src/lib/site.ts`.
