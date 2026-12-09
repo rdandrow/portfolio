@@ -34,12 +34,12 @@ git clone https://github.com/rdandrow/portfolio.git
 cd portfolio
 nvm use                              # the Node version pinned in .nvmrc
 npm ci                               # exact dependency versions from the lockfile
-npx playwright install chromium      # browser for e2e tests and Lighthouse (one time)
+npx playwright install chromium firefox webkit  # e2e browsers; Lighthouse uses Chromium (one time)
 npm run dev                          # http://localhost:4321
 ```
 
-On Linux, use `npx playwright install --with-deps chromium` to also install the
-browser's system libraries.
+On Linux, add `--with-deps` to that install to also get the browsers' system
+libraries.
 
 Check that everything works (about 1 minute):
 
@@ -92,7 +92,7 @@ Run from the project root.
 
 | Symptom                                           | Fix                                                                                                             |
 | :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------- |
-| `Executable doesn't exist` / `Chromium not found` | `npx playwright install chromium`                                                                               |
+| `Executable doesn't exist` / `Chromium not found` | `npx playwright install chromium firefox webkit`                                                                |
 | `lighthouserc: port 4323 is already in use`       | A previous run is still serving. `lsof -ti:4323 -sTCP:LISTEN \| xargs kill`                                     |
 | `http://localhost:4322 is already used`           | Same, with `4322`                                                                                               |
 | `npm run dev` returns immediately                 | Astro may have started it in the background. `npx astro dev status` / `npx astro dev stop`                      |
@@ -105,11 +105,11 @@ Run from the project root.
 `.github/workflows/ci.yml` runs on every pull request, every push to `main`, and on
 demand (Actions tab → CI → Run workflow). Three jobs run in parallel:
 
-| Job (status check)             | Runs                                                                           | Artifact            |
-| :----------------------------- | :----------------------------------------------------------------------------- | :------------------ |
-| Lint, types, and unit tests    | `format:check`, `lint`, `check`, `test:coverage` (coverage in the run summary) | `coverage`          |
-| E2E (Playwright, Chromium)     | `test:e2e` against the production build                                        | `playwright-report` |
-| Lighthouse CI (mobile budgets) | `lhci` (per-page score table in the run summary)                               | `lighthouse-report` |
+| Job (status check)                        | Runs                                                                           | Artifact            |
+| :---------------------------------------- | :----------------------------------------------------------------------------- | :------------------ |
+| Lint, types, and unit tests               | `format:check`, `lint`, `check`, `test:coverage` (coverage in the run summary) | `coverage`          |
+| E2E (Playwright, Chromium/Firefox/WebKit) | `test:e2e` against the production build                                        | `playwright-report` |
+| Lighthouse CI (mobile budgets)            | `lhci` (per-page score table in the run summary)                               | `lighthouse-report` |
 
 A full run takes about 5 minutes; Lighthouse is the slowest job. Artifacts are kept for
 14 days. From the terminal: `gh pr checks`, `gh run view <id> --log-failed`, and

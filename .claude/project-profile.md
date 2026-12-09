@@ -64,8 +64,10 @@ doesn't render, it's a build-time or markup issue.
   `lsof -ti:4322 -sTCP:LISTEN | xargs -r kill`, but only if you started that server.
   One file: `npx playwright test tests/e2e/<spec>`; by title: `-g "<title>"`.
   Groups: `npm run test:a11y` (@a11y), `test:links` (internal crawl),
-  `test:links:external` (non-blocking, scheduled). Chromium only for now (a user
-  decision: Tab focus differs across engines).
+  `test:links:external` (non-blocking, scheduled, Chromium only). Projects: `chromium`,
+  `firefox`, `webkit` (added 2026-12-08). `SitePage.pressTab()` sends Option+Tab for
+  WebKit on macOS, which otherwise skips links; Linux WebKit uses plain Tab. One
+  browser: `--project=<name>`.
 - **Types / lint / format:** `npm run check` (`astro check`); `npm run lint` (ESLint,
   which enforces the e2e conventions below); `npm run format` / `format:check`
   (Prettier).
@@ -149,7 +151,7 @@ doesn't render, it's a build-time or markup issue.
   `external-links.yml` runs weekly (Mon 13:17 UTC) and manually, and is never blocking.
   `.github/dependabot.yml` is monthly: grouped actions, plus npm minor/patch.
 - **Required checks:** job names `Lint, types, and unit tests`,
-  `E2E (Playwright, Chromium)`, `Lighthouse CI (mobile budgets)`. Renaming a job drops
+  `E2E (Playwright, Chromium/Firefox/WebKit)`, `Lighthouse CI (mobile budgets)`. Renaming a job drops
   it from the ruleset. The ruleset is planned for launch (build order step 14), because
   GitHub Free can't protect private repos. Never require `External link check`.
 - **Artifacts:** `coverage`, `playwright-report`, `lighthouse-report`. Run summaries
@@ -199,7 +201,7 @@ doesn't render, it's a build-time or markup issue.
     section 3 on `chore/upgrade-typescript-<v>`. Then comment
     `@dependabot unignore typescript` on #15, otherwise the ignore silently suppresses
     every later 7.x update, security fixes included.
-- **Tooling traps:** a `@playwright/test` bump needs `npx playwright install chromium`
+- **Tooling traps:** a `@playwright/test` bump needs `npx playwright install chromium firefox webkit`
   (Lighthouse uses Playwright's Chromium too).
 
 ## Kit candidates
