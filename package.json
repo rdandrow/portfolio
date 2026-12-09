@@ -18,6 +18,8 @@
     "lint": "eslint .",
     "test:a11y": "playwright test --grep @a11y",
     "test:links": "playwright test --grep @links",
+    "test:visual": "playwright test --project=visual",
+    "test:visual:update": "playwright test --project=visual --update-snapshots=all",
     "test:links:external": "LINKS_EXTERNAL=1 playwright test --grep @external --project=chromium",
     "test:coverage": "vitest run --coverage",
     "lhci": "npm run build && lhci autorun",

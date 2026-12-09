@@ -76,6 +76,7 @@ from every CI run.
 | `tests/e2e/keyboard.spec.ts`  | Skip link is the first Tab stop and moves focus to `main`; Tab reaches every control once, in order, then leaves; every Tab stop visibly changes with ≥ 3:1 contrast, light and dark       | `@a11y @keyboard`     |
 | `tests/e2e/structure.spec.ts` | Landmarks, labeled nav, `lang`; heading levels; image alt and dimensions; reduced motion; optimized cover images                                                                           | `@a11y`               |
 | `tests/e2e/links.spec.ts`     | Internal crawl (links, fragments, assets, orphans): blocking. External links: scheduled only                                                                                               | `@links`, `@external` |
+| `tests/e2e/visual.spec.ts`    | Full-page screenshots of the static pages and 404, light and dark, desktop and phone width, against committed Linux baselines (CI only; see below)                                         | `@visual`             |
 | `tests/unit/*.test.ts`        | The Vitest suites listed above                                                                                                                                                             | —                     |
 | `lighthouserc.cjs`            | Lighthouse budgets on every page in the built sitemap, plus `/404`                                                                                                                         | —                     |
 
@@ -219,9 +220,21 @@ numbers refer to this repository.
   Option+Tab there, the way a Safari keyboard user reaches links. Linux WebKit, which
   CI runs, reaches links with plain Tab. The external link check runs in Chromium only,
   since it checks servers, not browsers.
-- **No visual regression tests.** These are optional in the spec. Layout is covered
-  structurally (overflow, landmarks, contrast) rather than by screenshots, which would
-  need careful baseline management.
+- **Visual regression runs only on GitHub's Linux runner.** Screenshot baselines are
+  only comparable on the machine image that made them (macOS and other Linux machines
+  render text differently), so the `visual` project (Chromium) exists only there, and
+  `test:e2e` elsewhere skips it. Baselines live in `tests/e2e/visual.spec.ts-snapshots/`
+  and change only on purpose. In CI a missing baseline fails (`updateSnapshots: 'none'`)
+  rather than being written and passing on retry. After an intended visual change, run
+  the **Visual baselines** workflow on the branch
+  (`gh workflow run visual-baselines.yml --ref <branch>`), delete the snapshot folder,
+  download the run's `visual-baselines` artifact into it, review the images, and commit
+  them. On a failed comparison, the expected, actual, and diff images are in the run's
+  `playwright-report` artifact (`test-results/`). Case study pages aren't snapshotted,
+  but the home page and project index show each study's card, so a case study change
+  needs new baselines too. The footer's build-year line is masked so January doesn't
+  break every baseline. A runner-image font update can also shift text; the same
+  workflow fixes it.
 - **The 404 page is audited by Lighthouse at `/404`, served with a 200.** Lighthouse
   refuses to audit a 404 response. The real 404 response (status, `noindex`, axe,
   keyboard) is covered by Playwright.
@@ -235,8 +248,11 @@ numbers refer to this repository.
 
 ## Changing the suite
 
+- **Visual change:** expect `visual.spec.ts` to fail in CI; regenerate the baselines
+  with the Visual baselines workflow (above) and commit them with the change.
 - **New case study:** add the Markdown file. Every suite and the Lighthouse run pick it
-  up from the content directory and the sitemap.
+  up from the content directory and the sitemap. Its card changes the `/projects` (and,
+  if featured, `/`) screenshots, so regenerate the visual baselines too.
 - **New page:** write its Playwright test first (200, title, one `h1`), add a page
   object, then build the page.
 - **New logic:** a pure function in `src/lib/`, written test-first in Vitest.

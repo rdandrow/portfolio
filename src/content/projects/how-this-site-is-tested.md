@@ -65,6 +65,8 @@ sites. I ranked the risks by visibility and damage, and spent the effort there:
   macOS skips links on Tab by default, so there the tests press Option+Tab, as a Safari
   keyboard user would
 - **axe-core:** WCAG 2.2 AA scans in light and dark mode
+- **Visual regression:** full-page screenshots of the main pages in light and dark mode
+  at desktop and phone width, compared against baselines that change only on purpose
 - **Lighthouse CI:** mobile budgets of at least 90 for performance and 95 for the other
   categories, asserted on the median of 3 runs
 - **ESLint:** bans hard waits and raw locators in specs
@@ -93,5 +95,3 @@ exception is the deliberately unindexed 404 page's SEO score.
 ## What's next
 
 - Make the CI checks required on `main` once the repository is public.
-- Consider screenshot-based visual regression for the key pages, kept to intentional
-  updates only.

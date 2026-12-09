@@ -5,6 +5,10 @@ import { defineConfig, devices } from '@playwright/test';
 // robots.txt, and meta tags only exist there. A dedicated port keeps a stray dev server
 // on 4321 from being silently reused instead.
 const PORT = 4322;
+const VISUAL_SPEC = /visual\.spec\.ts$/;
+// Screenshot baselines are only comparable on the machine image that made them: GitHub's
+// Linux runner. Not any Linux machine (a laptop or devcontainer has other fonts).
+const VISUAL = process.platform === 'linux' && !!process.env.GITHUB_ACTIONS;
 
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -14,6 +18,10 @@ export default defineConfig({
 	// the normal (blocking) suite. `npm run test:links:external` opts in.
 	grepInvert: process.env.LINKS_EXTERNAL ? undefined : /@external/,
 	retries: process.env.CI ? 2 : 0,
+	// In CI a missing baseline fails every attempt. The default ('missing') writes it on the
+	// first attempt, so the retry compares against itself and passes. Baselines come only
+	// from the Visual baselines workflow (`--update-snapshots=all` overrides this).
+	updateSnapshots: process.env.CI ? 'none' : 'missing',
 	// The first retry records a trace, but a test that passes only on a retry fails the run:
 	// a flaky test is a bug, and a green check it slipped through would hide it. Not for the
 	// scheduled external link check (CI is set there too): third-party sites are flaky by
@@ -32,19 +40,25 @@ export default defineConfig({
 		baseURL: `http://localhost:${PORT}`,
 		trace: 'on-first-retry',
 	},
+	// The visual project (Chromium) exists only where its baselines are valid (VISUAL), and
+	// the browser projects skip its spec. See docs/TESTING.md.
 	projects: [
 		{
 			name: 'chromium',
+			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Chrome'] },
 		},
 		{
 			name: 'firefox',
+			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Firefox'] },
 		},
 		{
 			name: 'webkit',
+			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Safari'] },
 		},
+		...(VISUAL ? [{ name: 'visual', testMatch: VISUAL_SPEC, use: { ...devices['Desktop Chrome'] } }] : []),
 	],
 	webServer: {
 		// --ignore-lock keeps this foreground and one-off: Astro otherwise detects it's

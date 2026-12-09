@@ -65,6 +65,7 @@ Run from the project root.
 | `npm run test:a11y`           | Only the axe (light + dark), keyboard, and structure checks                          |
 | `npm run test:links`          | Only the internal link crawl (links, `#fragments`, assets, orphans)                  |
 | `npm run test:links:external` | External links. Non-blocking; CI runs it weekly                                      |
+| `npm run test:visual`         | Screenshot comparisons. Linux only, so CI runs them; see `docs/TESTING.md`           |
 | `npm run lhci`                | Build, then Lighthouse CI: every page 3× on mobile, budgets on the median (~3.5 min) |
 | `npm run generate:images`     | Regenerate favicons and the default share image from `src/lib/site.ts`               |
 

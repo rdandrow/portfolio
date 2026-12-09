@@ -67,7 +67,13 @@ doesn't render, it's a build-time or markup issue.
   `test:links:external` (non-blocking, scheduled, Chromium only). Projects: `chromium`,
   `firefox`, `webkit` (added 2026-12-08). `SitePage.pressTab()` sends Option+Tab for
   WebKit on macOS, which otherwise skips links; Linux WebKit uses plain Tab. One
-  browser: `--project=<name>`.
+  browser: `--project=<name>`. A fourth project, `visual` (Chromium, `@visual`,
+  `tests/e2e/visual.spec.ts`), exists **only on GitHub's Linux runner** (`GITHUB_ACTIONS` + linux): its
+  baselines are CI's, so local `test:e2e` skips it. CI sets `updateSnapshots: 'none'`, so
+  a missing baseline fails. Never commit macOS baselines; refresh with
+  `gh workflow run visual-baselines.yml --ref <branch>`, then `rm -rf` the snapshot
+  folder and `gh run download <id> -n visual-baselines -D tests/e2e/visual.spec.ts-snapshots`.
+  A case study change alters the `/` and `/projects` cards, so it needs new baselines.
 - **Types / lint / format:** `npm run check` (`astro check`); `npm run lint` (ESLint,
   which enforces the e2e conventions below); `npm run format` / `format:check`
   (Prettier).
@@ -149,12 +155,15 @@ doesn't render, it's a build-time or markup issue.
 - **Workflows:** `.github/workflows/ci.yml` runs on PRs, pushes to `main`, and manual
   dispatch, with three parallel jobs: `quality`, `e2e`, `lighthouse`.
   `external-links.yml` runs weekly (Mon 13:17 UTC) and manually, and is never blocking.
+  `visual-baselines.yml` is manual only: it regenerates the visual baselines on Linux
+  and uploads them as `visual-baselines` (never commits).
   `.github/dependabot.yml` is monthly: grouped actions, plus npm minor/patch.
 - **Required checks:** job names `Lint, types, and unit tests`,
   `E2E (Playwright, Chromium/Firefox/WebKit)`, `Lighthouse CI (mobile budgets)`. Renaming a job drops
   it from the ruleset. The ruleset is planned for launch (build order step 14), because
   GitHub Free can't protect private repos. Never require `External link check`.
-- **Artifacts:** `coverage`, `playwright-report`, `lighthouse-report`. Run summaries
+- **Artifacts:** `coverage`, `playwright-report` (visual expected/actual/diff images in
+  `test-results/`), `lighthouse-report`, `visual-baselines`. Run summaries
   come from `scripts/ci-summary.ts`, a thin CLI. The formatting logic is in
   `scripts/lib/ci-summary.ts`, test-driven in `tests/unit/ci-summary.test.ts`.
   `node scripts/ci-summary.ts lighthouse` reads the **last successful** LHCI run's
