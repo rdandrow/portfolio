@@ -6,6 +6,9 @@ import { defineConfig, devices } from '@playwright/test';
 // on 4321 from being silently reused instead.
 const PORT = 4322;
 const VISUAL_SPEC = /visual\.spec\.ts$/;
+// Screenshot baselines are only comparable on the machine image that made them: GitHub's
+// Linux runner. Not any Linux machine (a laptop or devcontainer has other fonts).
+const VISUAL = process.platform === 'linux' && !!process.env.GITHUB_ACTIONS;
 
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -15,6 +18,10 @@ export default defineConfig({
 	// the normal (blocking) suite. `npm run test:links:external` opts in.
 	grepInvert: process.env.LINKS_EXTERNAL ? undefined : /@external/,
 	retries: process.env.CI ? 2 : 0,
+	// In CI a missing baseline fails every attempt. The default ('missing') writes it on the
+	// first attempt, so the retry compares against itself and passes. Baselines come only
+	// from the Visual baselines workflow (`--update-snapshots=all` overrides this).
+	updateSnapshots: process.env.CI ? 'none' : 'missing',
 	// `open: 'never'` so a local failure doesn't launch a browser and block the terminal.
 	// In CI, the github reporter also annotates failures on the PR's changed-files view; the
 	// HTML report is uploaded as the `playwright-report` artifact (.github/workflows/ci.yml).
@@ -25,9 +32,8 @@ export default defineConfig({
 		baseURL: `http://localhost:${PORT}`,
 		trace: 'on-first-retry',
 	},
-	// Screenshot baselines are only comparable on the OS that made them, and CI (Linux) owns
-	// them; macOS renders text differently. So the visual project runs only on Linux, in
-	// Chromium only, and the browser projects skip its spec. See docs/TESTING.md.
+	// The visual project (Chromium) exists only where its baselines are valid (VISUAL), and
+	// the browser projects skip its spec. See docs/TESTING.md.
 	projects: [
 		{
 			name: 'chromium',
@@ -44,9 +50,7 @@ export default defineConfig({
 			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Safari'] },
 		},
-		...(process.platform === 'linux'
-			? [{ name: 'visual', testMatch: VISUAL_SPEC, use: { ...devices['Desktop Chrome'] } }]
-			: []),
+		...(VISUAL ? [{ name: 'visual', testMatch: VISUAL_SPEC, use: { ...devices['Desktop Chrome'] } }] : []),
 	],
 	webServer: {
 		// --ignore-lock keeps this foreground and one-off: Astro otherwise detects it's

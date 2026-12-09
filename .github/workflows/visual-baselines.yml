@@ -3,6 +3,7 @@
 # Never runs on its own and never commits: it uploads the new PNGs as the
 # `visual-baselines` artifact, to be reviewed and committed on the branch by hand:
 #   gh workflow run visual-baselines.yml --ref <branch>
+#   rm -rf tests/e2e/visual.spec.ts-snapshots   # also drops baselines of removed tests
 #   gh run download <run-id> -n visual-baselines -D tests/e2e/visual.spec.ts-snapshots
 # See docs/TESTING.md ("Visual regression").
 name: Visual baselines

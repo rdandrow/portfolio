@@ -68,10 +68,12 @@ doesn't render, it's a build-time or markup issue.
   `firefox`, `webkit` (added 2026-12-08). `SitePage.pressTab()` sends Option+Tab for
   WebKit on macOS, which otherwise skips links; Linux WebKit uses plain Tab. One
   browser: `--project=<name>`. A fourth project, `visual` (Chromium, `@visual`,
-  `tests/e2e/visual.spec.ts`), exists **only on Linux**: its baselines are CI's, so
-  `test:e2e` on macOS skips it. Never commit macOS baselines; refresh with
-  `gh workflow run visual-baselines.yml --ref <branch>`, then
-  `gh run download <id> -n visual-baselines -D tests/e2e/visual.spec.ts-snapshots`.
+  `tests/e2e/visual.spec.ts`), exists **only on GitHub's Linux runner** (`GITHUB_ACTIONS` + linux): its
+  baselines are CI's, so local `test:e2e` skips it. CI sets `updateSnapshots: 'none'`, so
+  a missing baseline fails. Never commit macOS baselines; refresh with
+  `gh workflow run visual-baselines.yml --ref <branch>`, then `rm -rf` the snapshot
+  folder and `gh run download <id> -n visual-baselines -D tests/e2e/visual.spec.ts-snapshots`.
+  A case study change alters the `/` and `/projects` cards, so it needs new baselines.
 - **Types / lint / format:** `npm run check` (`astro check`); `npm run lint` (ESLint,
   which enforces the e2e conventions below); `npm run format` / `format:check`
   (Prettier).
@@ -160,8 +162,8 @@ doesn't render, it's a build-time or markup issue.
   `E2E (Playwright, Chromium/Firefox/WebKit)`, `Lighthouse CI (mobile budgets)`. Renaming a job drops
   it from the ruleset. The ruleset is planned for launch (build order step 14), because
   GitHub Free can't protect private repos. Never require `External link check`.
-- **Artifacts:** `coverage`, `playwright-report` (also holds any visual baseline a run
-  wrote because it was missing), `lighthouse-report`, `visual-baselines`. Run summaries
+- **Artifacts:** `coverage`, `playwright-report` (visual expected/actual/diff images in
+  `test-results/`), `lighthouse-report`, `visual-baselines`. Run summaries
   come from `scripts/ci-summary.ts`, a thin CLI. The formatting logic is in
   `scripts/lib/ci-summary.ts`, test-driven in `tests/unit/ci-summary.test.ts`.
   `node scripts/ci-summary.ts lighthouse` reads the **last successful** LHCI run's

@@ -81,5 +81,10 @@ npm run build      # schema validation
 npm run test:e2e   # titles and descriptions unique, sitemap includes the new route
 ```
 
+A new or edited study changes its card on `/projects` (and on `/` if featured), so
+the visual snapshots fail in CI until the baselines are regenerated: run the Visual
+baselines workflow on the branch and commit its images (`docs/TESTING.md`, "Visual
+regression"). The baselines can't be made locally.
+
 Check `/projects/<slug>` at phone width in light and dark. If `featured: true`, also
 check the home page; only the three newest featured studies show.
