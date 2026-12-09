@@ -16,8 +16,8 @@ invent.
 - Domain name, registrar, or hosting-account changes — ask the user before creating or
   modifying repos, domains, or hosting accounts.
 
-Use clearly marked placeholders instead: `[Your Name]`, `[Your Tagline]`, and
-`TODO(user):` comments. Site-wide personal details (name, role, value statement, email,
+For facts still pending (list below), use clearly marked placeholders instead:
+`TODO(user):` comments (and `[Your Tagline]`-style brackets in visible copy). Site-wide personal details (name, role, value statement, email,
 social links, site URL) live only in `src/lib/site.ts`. Import from there; never
 hardcode them in pages or components. Anywhere a real decision is still pending (see list below),
 leave the placeholder rather than guessing.
@@ -28,8 +28,8 @@ One-sentence value statement, About bio and skills, domain name/registrar, résu
 a logo or monogram (the favicon is a placeholder check mark). Analytics is opt-in and
 off by default, and waits for Cloudflare Pages.
 
-Already supplied (real values in `src/lib/site.ts`): name (Ryan Dandrow), role
-("Senior QA Engineer", chosen 2026-12-09 "for now"), email, GitHub, and LinkedIn. Accent
+Already supplied (2026-12-09; read the values from `src/lib/site.ts`, never copy them):
+name, role (chosen "for now", so it may change), email, GitHub, and LinkedIn. Accent
 color: keep the current blue (2026-12-09).
 
 License (decided 2026-12-08): MIT for code; written content, résumé, and images are

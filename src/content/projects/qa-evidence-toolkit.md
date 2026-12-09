@@ -1,6 +1,6 @@
 ---
 title: QA Evidence Toolkit
-summary: A desktop toolkit that turns two screenshots into an annotated, side-by-side bug image, backed by 547 unit tests and Playwright checks that compare exported pixels with the screen.
+summary: A desktop toolkit that turns two screenshots into an annotated, side-by-side bug image, backed by 547 unit and component tests and Playwright checks that compare exported pixels with the screen.
 date: 2026-11-18
 role: Creator
 tags: [playwright, typescript, canvas-testing, ci]

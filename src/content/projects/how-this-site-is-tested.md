@@ -14,8 +14,9 @@ featured: true
 required to merge at launch:
 
 - Unit tests and lint.
-- About 110 browser tests in Chromium, Firefox, and WebKit against the production build: accessibility in light and dark
-  mode, keyboard and focus, links, and SEO.
+- About 130 browser tests, each run in Chromium, Firefox, and WebKit against the
+  production build: accessibility in light and dark mode, keyboard and focus, links,
+  and SEO.
 - Lighthouse performance budgets on a simulated phone.
 
 Building them caught 15 real defects before merge, including one that had silently
