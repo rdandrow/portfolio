@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../components/ProjectCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { filterFeatured, sortByDate } from '../lib/projects';
+import { buildPersonJsonLd } from '../lib/seo';
 import { mailtoHref, site, socialLinks } from '../lib/site';
 
 // Section 5.1: two or three featured projects on the home page.
@@ -13,9 +14,17 @@ const heroLinks = [
 	{ href: site.resumePath, label: 'Résumé (PDF)' },
 	{ href: mailtoHref, label: 'Email' },
 ];
+
+// Section 5.4 (optional): JSON-LD Person markup, from the same values as the hero.
+const person = buildPersonJsonLd({
+	site: new URL(site.url),
+	name: site.name,
+	jobTitle: site.role,
+	sameAs: socialLinks.map((link) => link.href),
+});
 ---
 
-<BaseLayout description={site.valueStatement}>
+<BaseLayout description={site.valueStatement} jsonLd={person}>
 	<h1 class="text-3xl font-semibold">{site.name}</h1>
 	<p class="mt-2 text-xl text-slate-700 dark:text-slate-300">{site.role}</p>
 	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{site.valueStatement}</p>

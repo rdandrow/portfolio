@@ -158,7 +158,8 @@ on private repositories.
   from the web version first.
 - **SEO:** every page passes a title and a unique description to `BaseLayout`, which
   builds the canonical URL, Open Graph, and Twitter card tags via `src/lib/seo.ts`. The
-  sitemap and `robots.txt` are generated at build time.
+  home page also carries JSON-LD `Person` markup (name, role, and social profiles from
+  `src/lib/site.ts`). The sitemap and `robots.txt` are generated at build time.
 
 URLs have no trailing slash (`/about`, not `/about/`), matching how Cloudflare Pages
 serves `about.html`.

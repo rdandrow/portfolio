@@ -89,6 +89,37 @@ export function buildMeta(input: MetaInput): PageMeta {
 	};
 }
 
+export interface PersonInput {
+	site: URL;
+	name: string;
+	jobTitle: string;
+	/** Profile URLs that identify the same person (GitHub, LinkedIn). */
+	sameAs: readonly string[];
+}
+
+/** schema.org `Person` for the home page (section 5.4, optional). */
+export function buildPersonJsonLd(input: PersonInput): Record<string, unknown> {
+	if (input.name.trim() === '') {
+		throw new Error('buildPersonJsonLd: name must not be empty');
+	}
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'Person',
+		name: input.name,
+		jobTitle: input.jobTitle,
+		url: canonicalUrl('/', input.site),
+		...(input.sameAs.length > 0 && { sameAs: [...input.sameAs] }),
+	};
+}
+
+/**
+ * JSON for an inline `<script type="application/ld+json">`. `<` is escaped as `<`
+ * (still valid JSON) so no value can close the script element early.
+ */
+export function serializeJsonLd(data: unknown): string {
+	return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
 export function buildRobotsTxt(site: URL): string {
 	const sitemap = new URL('/sitemap-index.xml', site).href;
 	return `User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`;
