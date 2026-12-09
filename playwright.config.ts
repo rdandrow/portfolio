@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 // robots.txt, and meta tags only exist there. A dedicated port keeps a stray dev server
 // on 4321 from being silently reused instead.
 const PORT = 4322;
+const VISUAL_SPEC = /visual\.spec\.ts$/;
 
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -24,19 +25,28 @@ export default defineConfig({
 		baseURL: `http://localhost:${PORT}`,
 		trace: 'on-first-retry',
 	},
+	// Screenshot baselines are only comparable on the OS that made them, and CI (Linux) owns
+	// them; macOS renders text differently. So the visual project runs only on Linux, in
+	// Chromium only, and the browser projects skip its spec. See docs/TESTING.md.
 	projects: [
 		{
 			name: 'chromium',
+			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Chrome'] },
 		},
 		{
 			name: 'firefox',
+			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Firefox'] },
 		},
 		{
 			name: 'webkit',
+			testIgnore: VISUAL_SPEC,
 			use: { ...devices['Desktop Safari'] },
 		},
+		...(process.platform === 'linux'
+			? [{ name: 'visual', testMatch: VISUAL_SPEC, use: { ...devices['Desktop Chrome'] } }]
+			: []),
 	],
 	webServer: {
 		// --ignore-lock keeps this foreground and one-off: Astro otherwise detects it's

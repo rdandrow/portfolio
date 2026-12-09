@@ -92,9 +92,12 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
+          # The snapshot folder holds any baseline this run wrote because it was missing
+          # (a new visual test), so it can be downloaded and committed.
           path: |
             playwright-report/
             test-results/
+            tests/e2e/visual.spec.ts-snapshots/
           retention-days: 14
           if-no-files-found: ignore
 

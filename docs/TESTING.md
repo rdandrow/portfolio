@@ -76,6 +76,7 @@ from every CI run.
 | `tests/e2e/keyboard.spec.ts`  | Skip link is the first Tab stop and moves focus to `main`; Tab reaches every control once, in order, then leaves; every Tab stop visibly changes with ≥ 3:1 contrast, light and dark       | `@a11y @keyboard`     |
 | `tests/e2e/structure.spec.ts` | Landmarks, labeled nav, `lang`; heading levels; image alt and dimensions; reduced motion; optimized cover images                                                                           | `@a11y`               |
 | `tests/e2e/links.spec.ts`     | Internal crawl (links, fragments, assets, orphans): blocking. External links: scheduled only                                                                                               | `@links`, `@external` |
+| `tests/e2e/visual.spec.ts`    | Full-page screenshots of the static pages and 404, light and dark, desktop and phone width, against committed Linux baselines (CI only; see below)                                         | `@visual`             |
 | `tests/unit/*.test.ts`        | The Vitest suites listed above                                                                                                                                                             | —                     |
 | `lighthouserc.cjs`            | Lighthouse budgets on every page in the built sitemap, plus `/404`                                                                                                                         | —                     |
 
@@ -215,9 +216,18 @@ numbers refer to this repository.
   Option+Tab there, the way a Safari keyboard user reaches links. Linux WebKit, which
   CI runs, reaches links with plain Tab. The external link check runs in Chromium only,
   since it checks servers, not browsers.
-- **No visual regression tests.** These are optional in the spec. Layout is covered
-  structurally (overflow, landmarks, contrast) rather than by screenshots, which would
-  need careful baseline management.
+- **Visual regression runs only on Linux (CI).** Screenshot baselines are only
+  comparable on the OS that made them, and macOS renders text differently from the CI
+  runner, so the `visual` project exists only on Linux and uses Chromium. Locally,
+  `test:e2e` skips it. Baselines live in `tests/e2e/visual.spec.ts-snapshots/` and
+  change only on purpose: after an intended visual change, run the **Visual baselines**
+  workflow on the branch (`gh workflow run visual-baselines.yml --ref <branch>`),
+  download its `visual-baselines` artifact over that folder, review the images, and
+  commit them. A run that finds a missing baseline writes it and fails; the image is in
+  that run's `playwright-report` artifact. Case studies aren't snapshotted (their
+  content changes often), and the footer's build-year line is masked so January
+  doesn't break every baseline. A runner-image font update can also shift text, which
+  the same workflow fixes.
 - **The 404 page is audited by Lighthouse at `/404`, served with a 200.** Lighthouse
   refuses to audit a 404 response. The real 404 response (status, `noindex`, axe,
   keyboard) is covered by Playwright.
@@ -231,6 +241,8 @@ numbers refer to this repository.
 
 ## Changing the suite
 
+- **Visual change:** expect `visual.spec.ts` to fail in CI; regenerate the baselines
+  with the Visual baselines workflow (above) and commit them with the change.
 - **New case study:** add the Markdown file. Every suite and the Lighthouse run pick it
   up from the content directory and the sitemap.
 - **New page:** write its Playwright test first (200, title, one `h1`), add a page

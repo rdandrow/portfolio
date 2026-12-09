@@ -1,0 +1,40 @@
+# Regenerates the visual regression baselines (tests/e2e/visual.spec.ts-snapshots/) on
+# the same Linux runner image the CI e2e job uses, after an intended visual change.
+# Never runs on its own and never commits: it uploads the new PNGs as the
+# `visual-baselines` artifact, to be reviewed and committed on the branch by hand:
+#   gh workflow run visual-baselines.yml --ref <branch>
+#   gh run download <run-id> -n visual-baselines -D tests/e2e/visual.spec.ts-snapshots
+# See docs/TESTING.md ("Visual regression").
+name: Visual baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Update visual baselines
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Regenerate baselines
+        run: npm run test:visual:update
+      - name: Upload baselines
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-baselines
+          path: tests/e2e/visual.spec.ts-snapshots/
+          retention-days: 14
+          if-no-files-found: error
