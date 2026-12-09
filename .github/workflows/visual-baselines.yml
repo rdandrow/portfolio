@@ -10,6 +10,9 @@ name: Visual baselines
 
 on:
   workflow_dispatch:
+  # TEMP: bootstrap the first baselines; workflow_dispatch works only once this file is on main.
+  push:
+    branches: [feature/visual-regression]
 
 permissions:
   contents: read
