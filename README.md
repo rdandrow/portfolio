@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/rdandrow/portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rdandrow/portfolio/actions/workflows/ci.yml)
 
-[Your Name]'s personal portfolio and brand site: a fast, accessible, static site built
+Ryan Dandrow's personal portfolio and brand site: a fast, accessible, static site built
 with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
 
 The site is deliberately simple. The test suite and CI are the portfolio piece:
@@ -193,6 +193,3 @@ Actions · Cloudflare Pages
 
 The code is [MIT](LICENSE). The written content (case studies, page copy, and
 `docs/TESTING.md`), the résumé, and images are © the author, all rights reserved.
-
-TODO(user): replace `[Your Name]` in `LICENSE` when the site name is set in
-`src/lib/site.ts`.

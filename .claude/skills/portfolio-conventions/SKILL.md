@@ -24,16 +24,26 @@ leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
 
-Name shown on site, exact role title/tagline (default: "QA Automation Engineer",
-needs confirming), one-sentence value statement, About bio and skills, domain
-name/registrar, résumé PDF, accent color / visual reference sites. Analytics is opt-in
-and off by default.
+One-sentence value statement, About bio and skills, domain name/registrar, résumé PDF,
+a logo or monogram (the favicon is a placeholder check mark). Analytics is opt-in and
+off by default, and waits for Cloudflare Pages.
 
-Already supplied (real values in `src/lib/site.ts`): email, GitHub, and LinkedIn.
+Already supplied (real values in `src/lib/site.ts`): name (Ryan Dandrow), role
+("Senior QA Engineer", chosen 2026-12-09 "for now"), email, GitHub, and LinkedIn. Accent
+color: keep the current blue (2026-12-09).
 
 License (decided 2026-12-08): MIT for code; written content, résumé, and images are
-all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so its
-`[Your Name]` is the one other place the name must be filled in.
+all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so it repeats the
+name: change both together.
+
+## Case studies
+
+Written from facts in the projects' own public repos (READMEs, plans, git history),
+never from memory or guesses. Each needs the user's read for voice before launch.
+
+- Live: "How this site is tested", agent-skills-kit, qa-evidence-toolkit.
+- **Revisit soon (user, 2026-12-09):** `rdandrow/keelson` and `rdandrow/rd-blog`, once
+  they are more polished. Ask the user before writing them up.
 
 ## Fixed tech decisions
 

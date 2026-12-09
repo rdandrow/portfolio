@@ -57,8 +57,7 @@ test.describe('with reduced motion requested', { tag: '@a11y' }, () => {
 });
 
 // Keeps the image checks above from passing vacuously: at least one page must render a
-// cover through Astro's <Image> pipeline. TODO(user): when the placeholder case study is
-// removed, give a real case study a cover (or delete this test deliberately).
+// cover through Astro's <Image> pipeline (today the QA Evidence Toolkit study's screenshot).
 test('at least one case study has a cover, so the image checks exercise a real image', () => {
 	expect(caseStudies.some((study) => study.coverAlt)).toBe(true);
 });
