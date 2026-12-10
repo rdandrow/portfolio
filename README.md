@@ -179,7 +179,8 @@ serves `about.html`.
   - Every push to `main` deploys, and pull requests get preview URLs.
 - **Domain (planned):** a custom domain with automatic HTTPS. One canonical host (apex or `www`),
   with the other redirecting to it. Update `url` in `src/lib/site.ts` to match, then run
-  `npm run generate:images`.
+  `npm run generate:images`, update the live link above, and redirect the `pages.dev`
+  address to the domain (it keeps serving the site otherwise).
 - **Email (planned):** forwarding from the domain to an existing inbox (e.g. Cloudflare Email
   Routing).
 - **Secrets:** none. It's a static site. Never commit tokens. Use the hosting or CI
