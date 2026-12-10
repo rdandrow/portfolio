@@ -1,9 +1,10 @@
 // Single source of truth for personal details shown across the site. Values still marked
 // TODO(user) are placeholders until the user supplies them (handoff section 4): don't invent them.
 export const site = {
-	// TODO(user): the final custom domain, or the *.pages.dev URL until one is chosen.
-	// No trailing slash. Read by astro.config.mjs as Astro's `site`.
-	url: 'https://example.com',
+	// TODO(user): replace with the custom domain once there is one (build order step 13).
+	// No trailing slash. Read by astro.config.mjs as Astro's `site`, and shown on
+	// the sharing image: run `npm run generate:images` after changing it.
+	url: 'https://ryandandrow-portfolio.pages.dev',
 	name: 'Ryan Dandrow',
 	role: 'Senior QA Engineer',
 	// The home hero's one-liner and the site's default meta description.

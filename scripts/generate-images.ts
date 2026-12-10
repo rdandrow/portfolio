@@ -3,7 +3,7 @@
 //
 //   npm run generate:images
 //
-// Rerun after changing the name, role, or accent color, and commit the output in public/.
+// Rerun after changing the name, role, site URL, or accent color, and commit the output in public/.
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 

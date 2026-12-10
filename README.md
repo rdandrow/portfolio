@@ -5,6 +5,8 @@
 A personal portfolio and brand site: a fast, accessible, static site built
 with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
 
+**Live site:** <https://ryandandrow-portfolio.pages.dev>
+
 The site is deliberately simple. The test suite and CI are the portfolio piece:
 
 - Playwright end-to-end tests
@@ -170,21 +172,21 @@ serves `about.html`.
 
 ## Deployment
 
-The plan (build order steps 12–13; handoff section 11):
-
-- **Hosting:** Cloudflare Pages, connected to this GitHub repo.
+- **Hosting:** Cloudflare Pages project `ryandandrow-portfolio`, connected to this GitHub
+  repo and live at <https://ryandandrow-portfolio.pages.dev>.
   - Build command `npm run build`, output directory `dist`, production branch `main`.
-  - Node version to match `.nvmrc`.
+  - Cloudflare reads the Node version from `.nvmrc`.
   - Every push to `main` deploys, and pull requests get preview URLs.
-- **Domain:** a custom domain with automatic HTTPS. One canonical host (apex or `www`),
-  with the other redirecting to it. Update `url` in `src/lib/site.ts` to match.
-- **Email:** forwarding from the domain to an existing inbox (e.g. Cloudflare Email
+- **Domain (planned):** a custom domain with automatic HTTPS. One canonical host (apex or `www`),
+  with the other redirecting to it. Update `url` in `src/lib/site.ts` to match, then run
+  `npm run generate:images`, update the live link above, and redirect the `pages.dev`
+  address to the domain (it keeps serving the site otherwise).
+- **Email (planned):** forwarding from the domain to an existing inbox (e.g. Cloudflare Email
   Routing).
 - **Secrets:** none. It's a static site. Never commit tokens. Use the hosting or CI
   secret stores if one is ever needed.
 
-TODO(user): fill in the Cloudflare Pages project name, `*.pages.dev` URL, and custom
-domain once connected.
+TODO(user): choose the custom domain, then fill it in here.
 
 ## Tech stack
 
