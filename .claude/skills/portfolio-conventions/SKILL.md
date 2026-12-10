@@ -24,7 +24,7 @@ leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
 
-One-sentence value statement, About bio and skills, domain name/registrar, résumé PDF,
+Domain name/registrar, the web résumé PDF (without phone number or home town),
 a logo or monogram (the favicon is a placeholder check mark). Analytics is opt-in and
 off by default, and waits for Cloudflare Pages.
 
@@ -41,9 +41,15 @@ name: change both together.
 Written from facts in the projects' own public repos (READMEs, plans, git history),
 never from memory or guesses. Each needs the user's read for voice before launch.
 
-- Live: "How this site is tested", agent-skills-kit, qa-evidence-toolkit.
-- **Revisit soon (user, 2026-12-09):** `rdandrow/keelson` and `rdandrow/rd-blog`, once
-  they are more polished. Ask the user before writing them up.
+- Live: "How this site is tested", agent-skills-kit, qa-evidence-toolkit, and rd-blog
+  (not featured).
+- **Revisit soon (user, 2026-12-09):** `rdandrow/keelson`, once its Phase 1 has real
+  results (it was still at the planning stage). Ask the user before writing it up.
+
+Bio and skills come from the user's résumé (supplied 2026-12-09, never committed: it
+holds a phone number and home town). The bio names industries, not employers (user's
+choice): fintech, blockchain custody, travel tech, healthcare, music publishing,
+public-sector housing finance, and non-profit.
 
 ## Fixed tech decisions
 
