@@ -6,6 +6,9 @@ role: Senior QA Engineer
 tags: [playwright, accessibility, ci]
 status: in-progress
 order: 1
+cover:
+  src: ./how-this-site-is-tested-cover.png
+  alt: Playwright report for this site, listing passing accessibility checks of each page in Chromium
 # TODO(user): drafted from docs/TESTING.md using only facts from this repo; edit the voice to sound like you.
 # TODO(user): add `links: { repo: https://github.com/rdandrow/portfolio }` once the repo is public (launch).
 ---
@@ -14,7 +17,7 @@ order: 1
 required to merge at launch:
 
 - Unit tests and lint.
-- About 150 browser tests, each run in Chromium, Firefox, and WebKit against the
+- More than 160 browser tests, each run in Chromium, Firefox, and WebKit against the
   production build: accessibility in light and dark mode, keyboard and focus, links,
   and SEO.
 - Lighthouse performance budgets on a simulated phone.

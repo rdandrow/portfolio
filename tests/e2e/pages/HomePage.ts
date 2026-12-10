@@ -1,5 +1,6 @@
 import type { Locator, Page, Response } from '@playwright/test';
 
+import { site } from '../../../src/lib/site';
 import { SitePage } from './SitePage';
 
 export type HeroLinkLabel = 'GitHub' | 'LinkedIn' | 'Résumé (PDF)' | 'Email';
@@ -12,6 +13,10 @@ export class HomePage extends SitePage {
 	readonly projectCards: Locator;
 	readonly testingCaseStudyLink: Locator;
 	readonly allProjectsLink: Locator;
+	readonly headshot: Locator;
+	/** The hero panel listing some of this site's checks. */
+	readonly checksPanel: Locator;
+	readonly checks: Locator;
 
 	constructor(page: Page) {
 		super(page);
@@ -19,6 +24,9 @@ export class HomePage extends SitePage {
 		this.projectCards = this.main.getByRole('article');
 		this.testingCaseStudyLink = this.main.getByRole('link', { name: 'How this site is tested', exact: true });
 		this.allProjectsLink = this.main.getByRole('link', { name: 'All projects', exact: true });
+		this.headshot = this.main.getByRole('img', { name: site.name, exact: true });
+		this.checksPanel = page.getByRole('region', { name: "This site's checks" });
+		this.checks = this.checksPanel.getByRole('listitem');
 	}
 
 	async open(): Promise<Response | null> {

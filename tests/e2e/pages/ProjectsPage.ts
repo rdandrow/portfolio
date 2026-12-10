@@ -36,6 +36,11 @@ export class ProjectsPage extends SitePage {
 		});
 	}
 
+	/** The screenshot on the card for `title`, found by its alt text. */
+	cardCover(title: string, alt: string): Locator {
+		return this.projectCard(title).getByRole('img', { name: alt, exact: true });
+	}
+
 	/**
 	 * Clicks the middle of the card (its summary and tags), not the title: the whole card
 	 * is the click target. A real click, so it lands on whatever covers that point.

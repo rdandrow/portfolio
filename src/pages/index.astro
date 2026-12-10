@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
+import headshot from '../assets/headshot.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { buildPersonJsonLd } from '../lib/seo';
-import { mailtoHref, site, socialLinks } from '../lib/site';
+import { site, socialLinks } from '../lib/site';
+import { browserNames, featuredChecks, testSuite } from '../lib/test-suite';
 
 // The owner replaced section 5.1's featured project cards (2026-12-09): they repeated the
 // projects index. Home says what I do, then points at the site's own testing and /projects.
@@ -21,14 +24,24 @@ const focusAreas = [
 	},
 ];
 
-const linkClass =
-	'rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-
 const heroLinks = [
 	...socialLinks,
 	{ href: site.resumePath, label: 'Résumé (PDF)' },
-	{ href: mailtoHref, label: 'Email' },
+	// The contact page shows the address and a copy button; a mailto: link does nothing for
+	// a visitor with no mail app set up.
+	{ href: '/contact', label: 'Email' },
 ];
+
+// TODO(user): the headshot is a placeholder until the owner picks a final photo. It's a
+// square crop with the original's metadata (which can include a location) removed.
+
+// The phrase in the value statement that gets the highlighter stripe. If the statement
+// changes and no longer contains it, the statement simply renders without one.
+const highlighted = 'fast, trustworthy test automation';
+const [beforeHighlight, afterHighlight] = site.valueStatement.split(highlighted);
+
+const passedCount = testSuite.testsPerBrowser * browserNames.length;
+const browserList = new Intl.ListFormat('en', { type: 'conjunction' }).format(browserNames);
 
 // Section 5.4 (optional): JSON-LD Person markup, from the same values as the hero.
 const person = buildPersonJsonLd({
@@ -39,53 +52,139 @@ const person = buildPersonJsonLd({
 });
 ---
 
-<BaseLayout description={site.valueStatement} jsonLd={person}>
-	<h1 class="text-3xl font-semibold">{site.name}</h1>
-	<p class="mt-2 text-xl text-slate-700 dark:text-slate-300">{site.role}</p>
-	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{site.valueStatement}</p>
-	<ul class="mt-6 flex flex-wrap gap-4">
-		{heroLinks.map((link) => (
-			<li>
-				<a href={link.href} class={linkClass}>
-					{link.label}
-				</a>
-			</li>
-		))}
-	</ul>
+<BaseLayout description={site.valueStatement} jsonLd={person} fullBleed>
+	<section class="container-page grid items-center gap-x-16 gap-y-12 py-10 md:grid-cols-[1.1fr_1fr] md:pt-14 md:pb-18">
+		<div class="min-w-0">
+			<Image
+				src={headshot}
+				alt={site.name}
+				width={152}
+				height={152}
+				densities={[1, 2, 3]}
+				loading="eager"
+				class="rounded-full border-3 border-accent"
+			/>
+			<h1 class="mt-6 text-[clamp(2.9rem,6.4vw,4.7rem)] leading-none tracking-[-0.07em]">{site.name}</h1>
+			<p class="mt-5 font-display tracking-tight text-accent">{site.role}</p>
+			<p class="mt-4 max-w-[36ch] text-xl leading-normal">
+				{afterHighlight === undefined ? (
+					site.valueStatement
+				) : (
+					<Fragment>
+						{beforeHighlight}
+						<span class="highlight">{highlighted}</span>
+						{afterHighlight}
+					</Fragment>
+				)}
+			</p>
+			<ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+				{heroLinks.map((link) => (
+					<li>
+						<a href={link.href} class="link">
+							{link.label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
 
-	<section class="mt-12" aria-labelledby="focus-heading">
-		<h2 id="focus-heading" class="text-2xl font-semibold">
-			What I do
-		</h2>
-		<ul class="mt-6 grid gap-4 sm:grid-cols-3">
-			{focusAreas.map((area) => (
-				<li class="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-					<h3 class="font-semibold text-slate-900 dark:text-slate-100">{area.title}</h3>
-					<p class="mt-2 text-sm text-slate-700 dark:text-slate-300">{area.body}</p>
-				</li>
-			))}
-		</ul>
+		<section class="min-w-0 rounded-md border border-line bg-surface p-6" aria-labelledby="checks-heading">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3.5 font-display text-[0.92rem] font-bold tracking-tight">
+				<h2 id="checks-heading">This site's checks</h2>
+				<p class="text-accent">{passedCount} passed</p>
+			</div>
+			<ul class="checks py-1">
+				{featuredChecks.map((check, index) => (
+					<li class="flex gap-3 py-2 leading-snug" style={`--i: ${index}`}>
+						{check.label}
+					</li>
+				))}
+			</ul>
+			<p class="border-t border-line pt-3 text-[0.92rem] text-muted">
+				{testSuite.testsPerBrowser} tests in each of {browserList}
+			</p>
+		</section>
 	</section>
 
-	<section class="mt-12" aria-labelledby="testing-heading">
-		<h2 id="testing-heading" class="text-2xl font-semibold">
+	<section class="band bg-band py-14 text-on-band" aria-labelledby="focus-heading">
+		<div class="container-page">
+			<h2 id="focus-heading" class="text-2xl">
+				What I do
+			</h2>
+			<ul class="mt-6">
+				{focusAreas.map((area) => (
+					<li class="ruled-row">
+						<h3>{area.title}</h3>
+						<p>{area.body}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	<section
+		class="container-page grid gap-x-12 gap-y-5 py-14 md:grid-cols-[1fr_1.5fr]"
+		aria-labelledby="testing-heading"
+	>
+		<h2 id="testing-heading" class="text-2xl">
 			This site is a portfolio piece too
 		</h2>
-		<p class="mt-4 text-slate-700 dark:text-slate-300">
-			Every pull request runs Playwright in Chromium, Firefox, and WebKit; axe accessibility checks in light and dark
-			mode; keyboard and link checks; visual regression; and Lighthouse budgets on a simulated phone.
-		</p>
-		<ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-			<li>
-				<a href="/projects/how-this-site-is-tested" class={linkClass}>
-					How this site is tested
-				</a>
-			</li>
-			<li>
-				<a href="/projects" class={linkClass}>
-					All projects
-				</a>
-			</li>
-		</ul>
+		<div>
+			<p>
+				Every pull request runs Playwright in Chromium, Firefox, and WebKit; axe accessibility checks in light and dark
+				mode; keyboard and link checks; visual regression; and Lighthouse budgets on a simulated phone.
+			</p>
+			<ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+				<li>
+					<a href="/projects/how-this-site-is-tested" class="link">
+						How this site is tested
+					</a>
+				</li>
+				<li>
+					<a href="/projects" class="link">
+						All projects
+					</a>
+				</li>
+			</ul>
+		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.highlight {
+		background: linear-gradient(transparent 58%, var(--color-highlight) 58%);
+	}
+
+	.band .ruled-row {
+		border-color: var(--color-band-line);
+	}
+
+	.band h3 {
+		color: var(--color-band-heading);
+	}
+
+	/* Ticks turn green one after another on load; they're complete without the animation. */
+	.checks li::before {
+		display: grid;
+		flex: none;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--color-accent);
+		width: 1.15rem;
+		height: 1.15rem;
+		color: var(--color-on-accent);
+		font-size: 0.75rem;
+		font-weight: 700;
+		/* The empty alternative text keeps screen readers from announcing the tick. */
+		content: '✓' / '';
+		animation: tick 0.35s calc(var(--i) * 0.16s + 0.2s) backwards;
+	}
+
+	@keyframes tick {
+		from {
+			transform: scale(0.7);
+			background: var(--color-line);
+			color: transparent;
+		}
+	}
+</style>

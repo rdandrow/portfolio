@@ -7,6 +7,9 @@ tags: [ai-agents, claude-code, test-automation, ci]
 status: in-progress
 links:
   repo: https://github.com/rdandrow/agent-skills-kit
+cover:
+  src: ./agent-skills-kit-cover.png
+  alt: Terminal output of the kit’s script tests, one line per script, each with a check mark and its number of passing cases
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
 ---
 

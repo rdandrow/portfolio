@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, toIsoDate } from '../../src/lib/format';
+import { formatDate, initials, toIsoDate } from '../../src/lib/format';
 
 // Section 6: small utilities (date formatting) are written test-first.
 // Frontmatter dates like `2026-11-23` parse as UTC midnight, so formatting in the
@@ -19,5 +19,15 @@ describe('formatDate', () => {
 describe('toIsoDate', () => {
 	it('returns a YYYY-MM-DD string for a <time datetime> attribute', () => {
 		expect(toIsoDate(new Date('2026-11-23'))).toBe('2026-11-23');
+	});
+});
+
+describe('initials', () => {
+	it('takes the first letter of each word, capitalized', () => {
+		expect(initials('ada lovelace')).toBe('AL');
+	});
+
+	it('ignores extra spaces', () => {
+		expect(initials('  Ada   Lovelace ')).toBe('AL');
 	});
 });

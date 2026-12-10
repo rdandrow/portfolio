@@ -1,5 +1,6 @@
 ---
 import { site } from '../lib/site';
+import { initials } from '../lib/format';
 import { isCurrentPage } from '../lib/url';
 
 const navItems = [
@@ -12,16 +13,16 @@ const navItems = [
 const currentPath = Astro.url.pathname;
 ---
 
-<header class="border-b border-slate-200 dark:border-slate-800">
-	<div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-		<a
-			href="/"
-			class="rounded-sm font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-100"
-		>
+<header class="border-b border-line">
+	<div class="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
+		<a href="/" class="flex items-center gap-3 rounded-sm font-semibold">
+			<span class="font-display text-sm font-bold text-accent" aria-hidden="true">
+				[{initials(site.name)}]
+			</span>
 			{site.name}
 		</a>
 		<nav aria-label="Primary">
-			<ul class="flex flex-wrap gap-4 text-sm">
+			<ul class="flex flex-wrap gap-x-6 gap-y-2">
 				{navItems.map((item) => {
 					const isCurrent = isCurrentPage(currentPath, item.href);
 					return (
@@ -29,7 +30,7 @@ const currentPath = Astro.url.pathname;
 							<a
 								href={item.href}
 								aria-current={isCurrent ? 'page' : undefined}
-								class="rounded-sm text-slate-700 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-slate-300 dark:hover:text-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent"
+								class="rounded-sm hover:text-accent hover:underline aria-[current=page]:font-semibold aria-[current=page]:text-accent"
 							>
 								{item.label}
 							</a>

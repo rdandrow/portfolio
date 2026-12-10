@@ -44,24 +44,21 @@ const projectLinks = [
 
 <BaseLayout title={title} description={summary} type="article" image={ogImage}>
 	<article>
-		<p class="text-sm text-slate-600 dark:text-slate-400">
+		<p class="text-sm text-muted">
 			{role} &middot; {status} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
 		</p>
-		<h1 class="mt-2 text-3xl font-semibold">{title}</h1>
-		<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">{summary}</p>
-		<ul class="mt-4 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-400" aria-label="Tags">
+		<h1 class="page-title mt-3">{title}</h1>
+		<p class="mt-4 text-lg max-w-prose">{summary}</p>
+		<ul class="mt-4 flex flex-wrap gap-2 text-sm text-muted" aria-label="Tags">
 			{tags.map((tag) => (
-				<li class="rounded-full border border-slate-300 px-2 py-0.5 dark:border-slate-700">{tag}</li>
+				<li class="tag">{tag}</li>
 			))}
 		</ul>
 		{projectLinks.length > 0 && (
 			<ul class="mt-4 flex flex-wrap gap-4">
 				{projectLinks.map((link) => (
 					<li>
-						<a
-							href={link.href}
-							class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-						>
+						<a href={link.href} class="link">
 							{link.label}
 						</a>
 					</li>
@@ -77,21 +74,68 @@ const projectLinks = [
 				sizes="(min-width: 38rem) 36rem, calc(100vw - 2rem)"
 				loading="eager"
 				fetchpriority="high"
-				class="mt-8 h-auto max-w-full rounded-lg border border-slate-200 dark:border-slate-800"
+				class="mt-8 h-auto max-w-full rounded-md border border-line"
 			/>
 		)}
 
-		<div class="mt-8 [&_h2:first-child]:mt-0 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3 [&_p]:text-slate-700 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mt-1 [&_a]:rounded-sm [&_a]:text-accent [&_a]:underline [&_a:hover]:no-underline [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-accent [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-slate-200 [&_pre]:p-4 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:[tab-size:2] dark:[&_p]:text-slate-300 dark:[&_li]:text-slate-300 dark:[&_pre]:border-slate-800">
+		<div class="case-study mt-10 max-w-prose">
 			<Content />
 		</div>
 	</article>
 
 	<p class="mt-8">
-		<a
-			href="/projects"
-			class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-		>
+		<a href="/projects" class="link">
 			&larr; Back to projects
 		</a>
 	</p>
 </BaseLayout>
+
+<style is:global>
+	/* The Markdown body of a case study, which can't carry classes of its own. */
+	.case-study {
+		h2 {
+			margin-top: 2.75rem;
+			font-size: 1.375rem;
+		}
+
+		h2:first-child {
+			margin-top: 0;
+		}
+
+		p,
+		ul {
+			margin-top: 0.75rem;
+		}
+
+		ul {
+			list-style: disc;
+			padding-left: 1.5rem;
+		}
+
+		li {
+			margin-top: 0.35rem;
+		}
+
+		li::marker {
+			color: var(--color-accent);
+		}
+
+		a {
+			border-radius: 0.125rem;
+			color: var(--color-accent);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+
+		pre {
+			margin-top: 1rem;
+			overflow-x: auto;
+			border: 1px solid var(--color-line);
+			border-radius: 0.375rem;
+			padding: 1rem;
+			font-size: 0.875rem;
+			line-height: 1.625;
+			tab-size: 2;
+		}
+	}
+</style>

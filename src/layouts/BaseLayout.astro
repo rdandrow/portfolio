@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { buildMeta, serializeJsonLd, type MetaImage } from '../lib/seo';
@@ -14,9 +15,11 @@ interface Props {
 	noindex?: boolean;
 	/** Structured data rendered as one `application/ld+json` script (e.g. Person on home). */
 	jsonLd?: Record<string, unknown>;
+	/** Lets a page draw full-width sections; each one then wraps its content in `container-page`. */
+	fullBleed?: boolean;
 }
 
-const { title, description, image, type, noindex, jsonLd } = Astro.props;
+const { title, description, image, type, noindex, jsonLd, fullBleed = false } = Astro.props;
 
 if (!Astro.site) throw new Error('BaseLayout: `site` must be set in astro.config.mjs');
 
@@ -44,6 +47,9 @@ const currentYear = new Date().getFullYear();
 		{meta.canonical && <link rel="canonical" href={meta.canonical} />}
 		{meta.noindex && <meta name="robots" content="noindex" />}
 
+		<Font cssVariable="--font-martian-mono" preload />
+		<Font cssVariable="--font-hanken-grotesk" preload />
+
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -64,12 +70,16 @@ const currentYear = new Date().getFullYear();
 
 		<meta name="generator" content={Astro.generator} />
 	</head>
-	<body class="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+	<body class="flex min-h-screen flex-col bg-page font-sans text-ink">
 		<a href="#main-content" class="skip-link">
 			Skip to content
 		</a>
 		<Header />
-		<main id="main-content" tabindex="-1" class="mx-auto w-full max-w-prose flex-1 px-4 py-12 focus:outline-none">
+		<main
+			id="main-content"
+			tabindex="-1"
+			class:list={['flex-1 focus:outline-none', !fullBleed && 'container-page py-12 sm:py-16']}
+		>
 			<slot />
 		</main>
 		<Footer year={currentYear} />

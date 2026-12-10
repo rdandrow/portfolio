@@ -7,6 +7,9 @@ tags: [laravel, vue, postgresql, pest]
 status: in-progress
 links:
   repo: https://github.com/rdandrow/rd-blog
+cover:
+  src: ./rd-blog-cover.jpg
+  alt: RD Blog home page with demo content, showing the heading Curiously Testing above two featured posts with photos
 # TODO(user): drafted from the repo's README, docs, roadmap, and CI runs only; edit the voice to sound like you.
 ---
 

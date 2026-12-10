@@ -56,6 +56,17 @@ export class SitePage {
 		);
 	}
 
+	/**
+	 * Font families that have finished loading from a font file, e.g. `["Martian Mono"]`.
+	 * Waits for fonts in use, so it's empty only when the page really uses none.
+	 */
+	async loadedFontFamilies(): Promise<string[]> {
+		return this.page.evaluate(async () => {
+			await document.fonts.ready;
+			return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family);
+		});
+	}
+
 	/** The page's full HTML as served and rendered: head, visible text, and comments. */
 	async documentSource(): Promise<string> {
 		return this.page.content();
