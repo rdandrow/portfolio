@@ -17,8 +17,8 @@ import { HomePage } from './pages';
 
 // Content placeholders (portfolio-conventions) must never ship in a page. Checks the whole
 // document, so a placeholder in a meta description or an HTML comment counts. Not covered
-// here: /resume.pdf and site.url, which stay placeholders until the owner supplies them
-// (launch checklist, build order step 14).
+// here: /resume.pdf, which stays a placeholder until the owner supplies it (launch
+// checklist, build order step 14).
 const PLACEHOLDER = /TODO\(user\)|\[Your [^\]]+\]/;
 
 test.describe('every page', () => {
