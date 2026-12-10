@@ -103,6 +103,10 @@ scroll, light/dark following system setting, semantic HTML, skip-to-content link
 visible focus styles, WCAG AA contrast, descriptive alt text, respects
 `prefers-reduced-motion`.
 
+Case study pages (owner's choice, 2026-12-10): the title, headings, and text share one centered
+42rem column, with full-width dividers between sections; the cover and wide code go wider. Lines
+run to 80-90 characters on desktop, past the handoff's 65: the owner kept 16px text.
+
 Color: every token in `src/styles/global.css` has a light value and a dark-mode override,
 because one shade can't reach 4.5:1 on both backgrounds. Check both for any new color. Text on
 an accent background uses `--color-on-accent`. Lighthouse runs in the system's color
