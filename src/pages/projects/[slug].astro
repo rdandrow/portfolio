@@ -77,7 +77,7 @@ const projectLinks = [
 				sizes="(min-width: 68rem) 65.5rem, calc(100vw - 2.5rem)"
 				loading="eager"
 				fetchpriority="high"
-				class="mt-8 h-auto max-w-full rounded-md border border-line"
+				class="mx-auto mt-8 h-auto max-w-full rounded-md border border-line"
 			/>
 		)}
 
@@ -125,6 +125,16 @@ const projectLinks = [
 			content: '';
 		}
 
+		/* A study that opens with a heading needs no divider above it. */
+		h2:first-child {
+			margin-top: 0;
+			padding-top: 0;
+		}
+
+		h2:first-child::before {
+			content: none;
+		}
+
 		p,
 		ul {
 			margin-top: 0.75rem;
@@ -150,13 +160,8 @@ const projectLinks = [
 			text-underline-offset: 3px;
 		}
 
-		/* As wide as the text, growing up to the page width only when its lines need it. */
-		> pre {
-			grid-column: 1 / -1;
-			justify-self: center;
-			margin-block: 1.5rem 0.75rem;
-			min-width: var(--text-column);
-			max-width: 100%;
+		pre {
+			margin-top: 1rem;
 			overflow-x: auto;
 			border: 1px solid var(--color-line);
 			border-radius: 0.375rem;
@@ -164,6 +169,15 @@ const projectLinks = [
 			font-size: 0.875rem;
 			line-height: 1.625;
 			tab-size: 2;
+		}
+
+		/* As wide as the text, growing up to the page width only when its lines need it. */
+		> pre {
+			grid-column: 1 / -1;
+			justify-self: center;
+			margin-block: 1.5rem 0.75rem;
+			min-width: var(--text-column);
+			max-width: 100%;
 		}
 	}
 </style>

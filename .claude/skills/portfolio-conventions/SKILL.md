@@ -49,7 +49,8 @@ never from memory or guesses. Each needs the user's read for voice before launch
   results (it was still at the planning stage). Ask the user before writing it up.
 
 Bio and skills come from the user's résumé (supplied 2026-12-09, never committed: it
-holds a phone number and home town). The bio names industries, not employers (user's
+holds a phone number and home town), plus skills the user added directly on 2026-12-10
+(listed in the comment in `src/pages/about.astro`). The bio names industries, not employers (user's
 choice): fintech, blockchain custody, travel tech, healthcare, music publishing,
 public-sector housing finance, and non-profit.
 
