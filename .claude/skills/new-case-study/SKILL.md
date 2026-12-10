@@ -40,6 +40,11 @@ links:                      # optional; http(s) only
 
 What the project or app is.
 
+## What it does
+
+The features, grouped by who uses them, or what each part does. Skip it only when the
+study isn't about an app (the "How this site is tested" study).
+
 ## Risk or problem
 
 What could go wrong, and why it matters.
@@ -48,6 +53,13 @@ What could go wrong, and why it matters.
 
 Test strategy, techniques, and key artifacts (test plan, test cases, a bug report, a
 framework diagram, a risk analysis).
+
+## Featured test
+
+One real test (or eval, or check) that shows a technique, copied verbatim from the
+repo: elide with a `// ...` comment line, never rewrite. Link the full file at the
+commit SHA you copied from (a permalink, so later edits don't break the excerpt).
+Name the techniques in a sentence after it.
 
 ## Tools
 

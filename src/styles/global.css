@@ -65,3 +65,19 @@
 		scroll-behavior: auto !important;
 	}
 }
+
+/*
+ * Syntax-highlighted code blocks (astro.config.mjs shikiConfig). Shiki writes each
+ * token's light and dark color as CSS variables; this picks one set per mode, with the
+ * same `dark` variant as everything else.
+ */
+.astro-code,
+.astro-code span {
+	color: var(--shiki-light);
+	background-color: var(--shiki-light-bg);
+
+	@variant dark {
+		color: var(--shiki-dark);
+		background-color: var(--shiki-dark-bg);
+	}
+}

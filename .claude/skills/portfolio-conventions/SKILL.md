@@ -78,8 +78,10 @@ Frontmatter: `title`, `summary`, `date`, `role`, `tags` (list), `status` (`shipp
 follow newest first; "How this site is tested" is 1), optional cover image. `featured`
 was removed on 2026-12-09 with the home page's project cards. Invalid frontmatter must fail the build.
 
-Body sections (section 12): context, risk/problem, approach, tools, findings/results,
-what you'd do next. Lead with outcomes; keep each study readable in a couple of
+Body sections (section 12, plus two the owner added on 2026-12-09): context, what it
+does (the features; skipped only for a study that isn't about an app), risk/problem,
+approach, featured test (a verbatim excerpt linked at a commit SHA), tools,
+findings/results, what you'd do next. Lead with outcomes; keep each study readable in a couple of
 minutes. Only personal/open-source/public/sanitized work — mark true status honestly
 (don't publish a case study for a concept as if it shipped).
 

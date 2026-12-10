@@ -58,6 +58,37 @@ sites. I ranked the risks by visibility and damage, and spent the effort there:
   red. I also pushed a deliberately broken commit to CI and watched all three jobs fail,
   each for the right reason.
 
+## Featured test
+
+The accessibility check is one loop: every route, in light and dark mode, scanned with
+axe, from `tests/e2e/a11y.spec.ts`:
+
+```ts
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`axe in ${colorScheme} mode`, { tag: '@a11y' }, () => {
+		test.use({ colorScheme });
+
+		for (const route of allRoutes) {
+			test(`${route} has no serious or critical violations`, async ({ sitePage, accessibility }, testInfo) => {
+				await sitePage.goto(route);
+
+				const report = await accessibility.scan();
+
+				for (const line of report.advisory) {
+					testInfo.annotations.push({ type: 'axe (minor/moderate)', description: line });
+				}
+				expect(report.blocking).toEqual([]);
+			});
+		}
+	});
+}
+```
+
+The techniques: the routes come from the site's own content, so a new page or case
+study is scanned without anyone remembering to add it. Serious and critical violations
+fail the test; minor ones are attached to the report rather than ignored or allowed to
+block.
+
 ## Tools
 
 - **Vitest:** unit tests and v8 coverage

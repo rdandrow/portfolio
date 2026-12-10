@@ -22,16 +22,35 @@ must pass before anything merges.
 
 QA work moves between three jobs: proving a discrepancy, writing it up so a developer
 can act on it, and working out why automated tests fail intermittently. Most tools
-cover one of them. The QA Evidence Toolkit connects them through one shared evidence
-model, a `Finding`:
-
-- **Compare (Splitshot):** paste or drop two screenshots, normalize them to the same
-  size, annotate the differences, and export a side-by-side PNG. In progress.
-- **Report:** turn the evidence into a redacted, Jira-ready bug report. Planned.
-- **Triage:** find flaky tests and cluster CI failures. Planned.
+cover one of them. The QA Evidence Toolkit connects them with three modules, Compare,
+Report, and Triage, that share one evidence model, a `Finding`.
 
 It's a TypeScript monorepo (npm workspaces) with a Vite, React, and Konva desktop app
 and a shared `core` package.
+
+## What it does
+
+Compare (Splitshot), the first module, works today:
+
+- **Intake:** paste, drag and drop, or choose two screenshots. A file that isn't an
+  image, can't be decoded, or has no width or height is rejected, with the reason
+  shown.
+- **Normalize:** line the images up by matching height or width, fitting with
+  letterboxing, or stretching.
+- **Annotate:** rectangles, ellipses, arrows, freehand lines, text, and numbered
+  markers. Shapes can be selected, moved, resized, and deleted, and they stay on their
+  image when the layout changes.
+- **Label:** each image has an editable label ("Expected" and "Actual" to start),
+  drawn on the canvas so it's part of the export.
+- **Undo and redo:** up to 100 steps, with keyboard shortcuts and a panel that lists
+  them.
+- **Export:** save the comparison as a PNG or copy it to the clipboard, at full
+  resolution and without selection handles.
+- **Hand off the evidence:** it builds a validated `Finding` record from the
+  comparison, for the Report module to read.
+
+Planned: **Report**, which turns evidence into a redacted, Jira-ready bug report, and
+**Triage**, which finds flaky tests and clusters CI failures from test results.
 
 ## Risk or problem
 
@@ -58,6 +77,55 @@ A tool that produces bug evidence has to be trustworthy itself:
   screenshot of the canvas, pixel for pixel.
 - **Every new test gets a mutation check:** break the behavior it claims to cover and
   confirm it fails.
+
+## Featured test
+
+This Playwright test draws on the canvas, exports with the keyboard shortcut while a
+text edit is still open, and compares the exported PNG with a screenshot of the canvas,
+pixel for pixel. An excerpt
+([full file](https://github.com/rdandrow/qa-evidence-toolkit/blob/b76d5888f5b9bd8e021c4da0fe7fdb24969d7552/apps/desktop/e2e/export.spec.ts#L29-L61)):
+
+```ts
+test('the export matches the screen, with labels and annotations, and no handles', async ({ compare }) => {
+  await compare.loadPair(pair)
+  expect((await compare.state()).scale).toBe(1)
+  await compare.renameSlot('Actual', 'Build 1.3')
+  await compare.selectTool('Rectangle')
+  await compare.drag({ x: 1000, y: 150 }, { x: 1300, y: 330 })
+  await compare.selectTool('Marker')
+  await compare.clickCanvas({ x: 1340, y: 140 })
+  await compare.selectTool('Text')
+  await compare.clickCanvas({ x: 1000, y: 380 })
+  await compare.typeText('Moved and recolored')
+
+  // From the open text editor, the marker still selected: the edit is committed first,
+  // and the handles stay out of the image.
+  const { png } = await compare.exportWithShortcut()
+
+  await expect.poll(async () => (await compare.state()).textDraft).toBeNull()
+  const { annotations, layout } = await compare.state()
+  expect(annotations.map((a) => a.kind)).toEqual(['rect', 'marker', 'text'])
+  expect(pngSize(png)).toEqual(layout!.canvas)
+  // Deselect, so the screen shows what the export should: no handles.
+  await compare.press('Escape')
+  await expect.poll(async () => (await compare.state()).selectedId).toBeNull()
+  const screen = await compare.pixels(await compare.canvasScreenshot())
+  const exported = await compare.pixels(png)
+  // The same drawing code at the same scale: no tolerance needed. If a browser or GPU
+  // ever differs by a shade, measure it and allow that, and say why here.
+  expect(pixelDifference(exported, screen)).toEqual({ different: 0, largest: 0 })
+  // The gap between the images is white in the image too (owner's choice), not the
+  // page's grey: the middle of the gap, halfway down.
+  const gap = (Math.floor(layout!.canvas.height / 2) * exported.width + layout!.a.width + 2) * 4
+  expect([...exported.data.subarray(gap, gap + 4)]).toEqual([255, 255, 255, 255])
+})
+```
+
+The techniques: a page object drives the canvas by coordinates, because canvas shapes
+aren't in the accessibility tree. The spec reads the app's state through a small
+test-only reader, which only the end-to-end build includes, and waits on that state
+with `expect.poll` instead of sleeping. And it allows zero pixel difference, with a
+comment that says what to do if a browser ever differs.
 
 ## Tools
 
