@@ -89,12 +89,14 @@ What was found and what changed. Lead with outcomes.
 ## Verify
 
 ```sh
+npm run generate:test-count  # a new study or cover adds e2e tests; a unit test checks the count
+npm run test:unit
 npm run build      # schema validation
 npm run test:e2e   # titles and descriptions unique, sitemap includes the new route
 ```
 
-A new or edited study changes its card on `/projects`, so
-the visual snapshots fail in CI until the baselines are regenerated: run the Visual
+A new or edited study changes its card on `/projects`, and a new one also changes the
+test count on the home page, so the visual snapshots fail in CI until the baselines are regenerated: run the Visual
 baselines workflow on the branch and commit its images (`docs/TESTING.md`, "Visual
 regression"). The baselines can't be made locally.
 

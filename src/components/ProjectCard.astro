@@ -9,13 +9,12 @@ interface Props {
 
 const { project, headingLevel: Heading = 'h2' } = Astro.props;
 const { title, summary, status, tags, cover } = project.data;
+
+// The whole card is the click target: the title link's ::after covers the card, so one
+// link per card stays the only thing a screen reader or Tab stop sees. The visible
+// "Read the case study" cue is decoration (aria-hidden), not a second link.
 ---
 
-<!--
-	The whole card is the click target: the title link's ::after covers the card, so one
-	link per card stays the only thing a screen reader or Tab stop sees. The visible
-	"Read the case study" cue is decoration (aria-hidden), not a second link.
--->
 <article
 	class:list={[
 		'group relative grid overflow-hidden rounded-md border border-line bg-surface transition-colors hover:border-accent has-[a:focus-visible]:border-accent motion-reduce:transition-none',

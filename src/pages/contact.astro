@@ -10,7 +10,7 @@ import { mailtoHref, site, socialLinks } from '../lib/site';
 		<a id="email-address" href={mailtoHref} class="link text-xl">
 			{site.email}
 		</a>
-		<!-- Hidden until the script below runs, since it does nothing without it. -->
+		{/* Hidden until the script below runs, since it does nothing without it. */}
 		<button
 			id="copy-email"
 			type="button"
@@ -30,24 +30,28 @@ import { mailtoHref, site, socialLinks } from '../lib/site';
 			</li>
 		))}
 	</ul>
+
+	<script>
+		const address = document.querySelector<HTMLElement>('#email-address')!;
+		const button = document.querySelector<HTMLButtonElement>('#copy-email')!;
+		const status = document.querySelector<HTMLElement>('#copy-status')!;
+		let clearTimer: ReturnType<typeof setTimeout>;
+
+		button.hidden = false;
+		button.addEventListener('click', async () => {
+			clearTimeout(clearTimer);
+			status.textContent = '';
+			try {
+				await navigator.clipboard.writeText(address.textContent.trim());
+				status.textContent = 'Copied';
+				// Cleared so a later copy changes the text, and is announced, again.
+				clearTimer = setTimeout(() => (status.textContent = ''), 4000);
+			} catch {
+				// Refused, or no clipboard API (a page not served over HTTPS): select the address
+				// for the visitor to copy. No shortcut in the message, since phones have none.
+				getSelection()?.selectAllChildren(address);
+				status.textContent = "Couldn't copy it for you, but the address is selected, ready to copy.";
+			}
+		});
+	</script>
 </BaseLayout>
-
-<script>
-	const address = document.querySelector<HTMLElement>('#email-address')!;
-	const button = document.querySelector<HTMLButtonElement>('#copy-email')!;
-	const status = document.querySelector<HTMLElement>('#copy-status')!;
-
-	button.hidden = false;
-	button.addEventListener('click', async () => {
-		try {
-			await navigator.clipboard.writeText(address.textContent.trim());
-			status.textContent = 'Copied';
-		} catch {
-			// Refused, or no clipboard API (a page not served over HTTPS): select the address
-			// so one keystroke copies it.
-			getSelection()?.selectAllChildren(address);
-			const isApple = /Mac|iPhone|iPad/.test(navigator.userAgent);
-			status.textContent = `Couldn't copy. The address is selected: press ${isApple ? '⌘' : 'Ctrl'}+C.`;
-		}
-	});
-</script>

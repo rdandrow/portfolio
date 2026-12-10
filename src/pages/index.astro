@@ -40,7 +40,7 @@ const heroLinks = [
 const highlighted = 'fast, trustworthy test automation';
 const [beforeHighlight, afterHighlight] = site.valueStatement.split(highlighted);
 
-const passedCount = testSuite.testsPerBrowser * browserNames.length;
+const testCount = testSuite.testsPerBrowser * browserNames.length;
 const browserList = new Intl.ListFormat('en', { type: 'conjunction' }).format(browserNames);
 
 // Section 5.4 (optional): JSON-LD Person markup, from the same values as the hero.
@@ -91,7 +91,7 @@ const person = buildPersonJsonLd({
 		<section class="min-w-0 rounded-md border border-line bg-surface p-6" aria-labelledby="checks-heading">
 			<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3.5 font-display text-[0.92rem] font-bold tracking-tight">
 				<h2 id="checks-heading">This site's checks</h2>
-				<p class="text-accent">{passedCount} passed</p>
+				<p class="text-accent">{testCount} tests</p>
 			</div>
 			<ul class="checks py-1">
 				{featuredChecks.map((check, index) => (
@@ -175,7 +175,11 @@ const person = buildPersonJsonLd({
 		color: var(--color-on-accent);
 		font-size: 0.75rem;
 		font-weight: 700;
-		/* The empty alternative text keeps screen readers from announcing the tick. */
+		/*
+		 * The empty alternative text keeps screen readers from announcing the tick. Browsers
+		 * without that syntax (Safari before 17.4, Firefox before 128) use the first line.
+		 */
+		content: '✓';
 		content: '✓' / '';
 		animation: tick 0.35s calc(var(--i) * 0.16s + 0.2s) backwards;
 	}

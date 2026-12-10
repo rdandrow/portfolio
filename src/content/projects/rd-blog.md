@@ -68,8 +68,10 @@ does, not what it should do.
 
 ## Featured test
 
-One Pest test sweeps every GET route the app registers, once per kind of visitor, and
-fails on any server error or any database write that isn't on a short allowlist. A
+One Pest test sweeps the GET routes the app registers, once per kind of visitor, and
+fails on any server error or any database write that isn't on a short allowlist. It
+skips two by name: the signed email-verification link, which writes by design, and the
+route that serves stored files. A
 test per route can miss a new route; this one listens to every query instead. It
 exists because the two-factor setup page once rotated a confirmed user's secret on a
 GET. An excerpt
@@ -87,7 +89,7 @@ dataset('visitors', [
 ]);
 
 it('makes no unexpected database writes on any GET route', function (?User $visitor) {
-    // ... the allowed writes, a fixture for every route parameter, and $isWrite ...
+    // ... the allowed writes, a fixture for every route parameter, $skipped, and $isWrite ...
 
     DB::listen(function (QueryExecuted $query) use (&$writes, &$current, $isWrite, $isAllowed) {
         if ($isWrite($query->sql) && ! $isAllowed($query->sql, $current['name'])) {
@@ -95,7 +97,7 @@ it('makes no unexpected database writes on any GET route', function (?User $visi
         }
     });
 
-    // ... request every GET route as this visitor, recording any 5xx ...
+    // ... request every GET route not in $skipped as this visitor, recording any 5xx ...
 
     expect($routes)->not->toBeEmpty()
         ->and($errors)->toBe([])
@@ -125,8 +127,8 @@ frontend tests. The audit's findings, and what's fixed so far:
   every time, even after setup, so the user's authenticator stopped working, and a
   cross-site image could trigger it. Fixed: the page only reads, and setup happens
   through a POST.
-- **A new safety net:** one test requests every GET route as six kinds of user, from a
-  guest to a master admin, and fails on any server error or any unexpected database
+- **A new safety net:** one test requests all but two GET routes as six kinds of user,
+  from a guest to a master admin, and fails on any server error or any unexpected database
   write, naming the route and the SQL.
 - **A test that protected a bug.** The post policy let every signed-in user create
   posts, and its test asserted exactly that, scoring 100% under mutation testing.

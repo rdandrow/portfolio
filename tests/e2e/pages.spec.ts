@@ -90,7 +90,7 @@ test.describe('home page', () => {
 		await homePage.open();
 
 		await expect(homePage.checks).toHaveText(featuredChecks.map((check) => check.label));
-		await expect(homePage.checksPanel).toContainText(`${testSuite.testsPerBrowser * browserNames.length} passed`);
+		await expect(homePage.checksPanel).toContainText(`${testSuite.testsPerBrowser * browserNames.length} tests`);
 	});
 
 	test('says what I do in three focus areas, without repeating the project cards', async ({ homePage }) => {
@@ -177,6 +177,7 @@ test.describe('contact page', () => {
 	});
 
 	test('copies the email address and says so', async ({ contactPage }) => {
+		await contactPage.page.clock.install();
 		await contactPage.stubClipboard({ works: true });
 		await contactPage.open();
 
@@ -184,6 +185,10 @@ test.describe('contact page', () => {
 
 		await expect(contactPage.copyStatus).toHaveText('Copied');
 		expect(await contactPage.copiedText()).toEqual([site.email]);
+
+		// The message clears, so copying again announces it again.
+		await contactPage.page.clock.runFor(5_000);
+		await expect(contactPage.copyStatus).toBeEmpty();
 	});
 
 	test('selects the address for copying by hand when the browser refuses', async ({ contactPage }) => {
@@ -192,7 +197,9 @@ test.describe('contact page', () => {
 
 		await contactPage.copyButton.click();
 
-		await expect(contactPage.copyStatus).toHaveText(/press (Ctrl|⌘)\+C/i);
+		await expect(contactPage.copyStatus).toHaveText(/is selected/);
+		// A phone has no keyboard, so no key combination in the message.
+		await expect(contactPage.copyStatus).not.toHaveText(/Ctrl|⌘/);
 		expect((await contactPage.selectedText()).trim()).toBe(site.email);
 	});
 });

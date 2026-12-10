@@ -61,3 +61,11 @@ format (no ID) are still read; they get IDs when a harvest's report is applied.
   same session as KC-1. This repo's CLAUDE.md mentioned pushing only as "Before
   pushing a branch, run /code-review", which reads as a step on the way to pushing,
   not a gate.
+- KC-3 [open] 2026-12-09 (kit-testing:playwright-e2e): Test that a responsive image is
+  sharp by loading `currentSrc` on its own and comparing its `naturalWidth` with the
+  displayed width times `devicePixelRatio`. Comparing with the `width` attribute (the
+  source image) or the `<img>`'s own `naturalWidth` (adjusted by `sizes`) misses a stale
+  `sizes`. Run it in a project with a device scale factor of 2 too (Playwright's Desktop
+  Safari has one). Evidence: a redesign widened a page but left `sizes` at 36rem, so
+  every cover was stretched from 800 to 1048 px while the existing width test passed;
+  the new check then found two source images too small for a 2x screen.
