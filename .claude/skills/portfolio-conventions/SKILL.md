@@ -25,12 +25,14 @@ leave the placeholder rather than guessing.
 ## Still pending from the user (don't invent — placeholder until answered)
 
 Domain name/registrar, the web résumé PDF (without phone number or home town),
-a logo or monogram (the favicon is a placeholder check mark). Analytics is opt-in and
+a final headshot (`src/assets/headshot.jpg` is the owner's placeholder: strip metadata from
+any replacement, and crop out logos). Analytics is opt-in and
 off by default, and waits for Cloudflare Pages.
 
 Already supplied (2026-12-09; read the values from `src/lib/site.ts`, never copy them):
-name, role (chosen "for now", so it may change), email, GitHub, and LinkedIn. Accent
-color: keep the current blue (2026-12-09).
+name, role (chosen "for now", so it may change), email, GitHub, and LinkedIn. Design
+(2026-12-09, replacing the original blue): sage, deep green, and marigold, with Martian Mono
+headings, Hanken Grotesk text, and an "[RD]" monogram.
 
 License (decided 2026-12-08): MIT for code; written content, résumé, and images are
 all rights reserved (`LICENSE`). `LICENSE` can't import from `site.ts`, so it repeats the
@@ -41,8 +43,8 @@ name: change both together.
 Written from facts in the projects' own public repos (READMEs, plans, git history),
 never from memory or guesses. Each needs the user's read for voice before launch.
 
-- Live: "How this site is tested", agent-skills-kit, qa-evidence-toolkit, and rd-blog
-  (not featured).
+- Live, in /projects order: "How this site is tested" (`order: 1`), then Agent Skills Kit,
+  QA Evidence Toolkit, and RD Blog (newest first).
 - **Revisit soon (user, 2026-12-09):** `rdandrow/keelson`, once its Phase 1 has real
   results (it was still at the planning stage). Ask the user before writing it up.
 
@@ -63,19 +65,25 @@ public-sector housing finance, and non-profit.
 
 ## Pages (section 5.1)
 
-`/` home (hero: name, role, one-line value statement; 2–3 featured projects; links to
-GitHub, LinkedIn, résumé, email) · `/projects` index · `/projects/<slug>` case study ·
+`/` home (hero: name, role, one-line value statement, links to GitHub, LinkedIn,
+résumé, and the contact page, a headshot, and a panel of this site's own checks; then "What I do" and a pointer to how this site is tested. The owner
+dropped the handoff's 2–3 featured project cards on 2026-12-09: they repeated
+`/projects`) · `/projects` index · `/projects/<slug>` case study ·
 `/about` (bio, skills grouped by category — no percentage bars — résumé at
 `/resume.pdf`) · `/contact` (email + social links) · 404 (link home).
 
 ## Case study content collection schema (section 5.2)
 
 Frontmatter: `title`, `summary`, `date`, `role`, `tags` (list), `status` (`shipped` |
-`in-progress` | `concept`), `links` (optional repo/demo URLs), `featured` (boolean),
-optional cover image. Invalid frontmatter must fail the build.
+`in-progress` | `concept`), `links` (optional repo/demo URLs), `order`
+(optional positive integer: pins a study's place on `/projects`, lowest first; the rest
+follow newest first; "How this site is tested" is 1), optional cover image. `featured`
+was removed on 2026-12-09 with the home page's project cards. Invalid frontmatter must fail the build.
 
-Body sections (section 12): context, risk/problem, approach, tools, findings/results,
-what you'd do next. Lead with outcomes; keep each study readable in a couple of
+Body sections (section 12, plus two the owner added on 2026-12-09): context, what it
+does (the features; skipped only for a study that isn't about an app), risk/problem,
+approach, featured test (a verbatim excerpt linked at a commit SHA), tools,
+findings/results, what you'd do next. Lead with outcomes; keep each study readable in a couple of
 minutes. Only personal/open-source/public/sanitized work — mark true status honestly
 (don't publish a case study for a concept as if it shipped).
 
@@ -89,15 +97,14 @@ for case studies and `noindex` for error pages.
 
 ## Design & accessibility (section 5.3) — check on every new page/component
 
-Text-first, ~65-char line length, one accent color, system font stack or one
-self-hosted font (no external font/script requests), responsive with no horizontal
+Text-first, ~65-char line length, one accent color plus the marigold highlight, two
+self-hosted fonts (the owner's choice over the handoff's one; no external font/script requests), responsive with no horizontal
 scroll, light/dark following system setting, semantic HTML, skip-to-content link,
 visible focus styles, WCAG AA contrast, descriptive alt text, respects
 `prefers-reduced-motion`.
 
-Color: `--color-accent` has a light shade and a dark-mode override in
-`src/styles/global.css`, because link text in one blue can't reach 4.5:1 on both white
-and slate-900. Any new accent color (the user's pick) needs both shades checked. Text on
+Color: every token in `src/styles/global.css` has a light value and a dark-mode override,
+because one shade can't reach 4.5:1 on both backgrounds. Check both for any new color. Text on
 an accent background uses `--color-on-accent`. Lighthouse runs in the system's color
 scheme by default; check both with
 `--chrome-flags="--blink-settings=preferredColorScheme=1"` (light) / `=0` (dark).

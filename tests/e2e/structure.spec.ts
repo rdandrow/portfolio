@@ -76,5 +76,7 @@ for (const study of caseStudies.filter((s) => s.coverAlt)) {
 		await expect
 			.poll(async () => (await cover.boundingBox())?.width ?? Number.POSITIVE_INFINITY)
 			.toBeLessThanOrEqual(intrinsicWidth);
+		// Nor past the file the browser picked, which a wrong `sizes` makes too small.
+		expect(await caseStudyPage.imageUpscaling(cover)).toBeLessThanOrEqual(0);
 	});
 }

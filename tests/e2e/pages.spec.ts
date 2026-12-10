@@ -1,4 +1,13 @@
-import { allRoutes, caseStudies, expectedFeatured, pageRoutes, pageTitles } from './data/routes';
+import { site } from '../../src/lib/site';
+import { browserNames, featuredChecks, testSuite } from '../../src/lib/test-suite';
+import {
+	allRoutes,
+	caseStudies,
+	expectedListingOrder,
+	pageRoutes,
+	pageTitles,
+	testingCaseStudyRoute,
+} from './data/routes';
 import { expect, test } from './fixtures';
 import { HomePage } from './pages';
 
@@ -45,6 +54,20 @@ test.describe('at a 320px-wide mobile viewport', () => {
 	}
 });
 
+// Section 5.3: no external font or script requests.
+test('loads both of its fonts, and everything else, from this site alone', async ({ sitePage, page, baseURL }) => {
+	const requested: string[] = [];
+	page.on('request', (request) => requested.push(request.url()));
+
+	await sitePage.goto(HomePage.path);
+
+	// Astro registers each family under a hashed name, e.g. "Martian Mono-1a2b3c".
+	const families = (await sitePage.loadedFontFamilies()).join(' ');
+	expect(families).toContain('Martian Mono');
+	expect(families).toContain('Hanken Grotesk');
+	expect(requested.filter((url) => !url.startsWith(baseURL!) && !url.startsWith('data:'))).toEqual([]);
+});
+
 test.describe('home page', () => {
 	test('hero links to GitHub, LinkedIn, the résumé, and email', async ({ homePage }) => {
 		await homePage.open();
@@ -53,29 +76,53 @@ test.describe('home page', () => {
 			await expect(homePage.heroLink(label)).toBeVisible();
 		}
 		await expect(homePage.heroLink('Résumé (PDF)')).toHaveAttribute('href', '/resume.pdf');
-		await expect(homePage.heroLink('Email')).toHaveAttribute('href', /^mailto:/);
+		// Not a mailto: link, which does nothing for a visitor with no mail app set up.
+		await expect(homePage.heroLink('Email')).toHaveAttribute('href', '/contact');
 	});
 
-	test('lists the newest featured case studies, up to three, newest first', async ({ homePage }) => {
+	test('shows a headshot', async ({ homePage }) => {
 		await homePage.open();
 
-		// An empty list (nothing featured) asserts the section renders no cards.
-		await expect(homePage.featuredProjectLinks).toHaveText(expectedFeatured.map((study) => study.title));
-		for (const study of expectedFeatured) {
-			await expect(homePage.featuredProjectLink(study.title)).toHaveAttribute('href', study.route);
-		}
+		await expect(homePage.headshot).toBeVisible();
+	});
+
+	test("lists some of this site's checks with the size of the suite", async ({ homePage }) => {
+		await homePage.open();
+
+		await expect(homePage.checks).toHaveText(featuredChecks.map((check) => check.label));
+		await expect(homePage.checksPanel).toContainText(`${testSuite.testsPerBrowser * browserNames.length} tests`);
+	});
+
+	test('says what I do in three focus areas, without repeating the project cards', async ({ homePage }) => {
+		await homePage.open();
+
+		await expect(homePage.focusAreas).toHaveCount(3);
+		await expect(homePage.projectCards).toHaveCount(0);
+	});
+
+	test('points to how this site is tested and to all projects', async ({ homePage }) => {
+		await homePage.open();
+
+		await expect(homePage.testingCaseStudyLink).toHaveAttribute('href', testingCaseStudyRoute);
+		await expect(homePage.allProjectsLink).toHaveAttribute('href', '/projects');
 	});
 });
 
 test.describe('projects index', () => {
-	test('lists every case study', async ({ projectsPage }) => {
+	test('lists every case study in listing order (pinned first, then newest first)', async ({ projectsPage }) => {
 		await projectsPage.open();
 
 		await expect(projectsPage.projectCards).toHaveCount(caseStudies.length);
-		for (const study of caseStudies) {
-			await expect(projectsPage.projectLink(study.title)).toBeVisible();
-		}
+		await expect(projectsPage.projectTitleLinks).toHaveText(expectedListingOrder.map((study) => study.title));
 	});
+
+	for (const study of caseStudies.filter((s) => s.coverAlt)) {
+		test(`shows the ${study.title} screenshot on its card`, async ({ projectsPage }) => {
+			await projectsPage.open();
+
+			await expect(projectsPage.cardCover(study.title, study.coverAlt!)).toBeVisible();
+		});
+	}
 
 	test('opens a case study from its card', async ({ projectsPage, caseStudyPage, page }) => {
 		const [study] = caseStudies;
@@ -85,6 +132,16 @@ test.describe('projects index', () => {
 
 		await expect(page).toHaveURL(study.route);
 		await expect(caseStudyPage.heading).toHaveText(study.title);
+	});
+
+	test('opens a case study from anywhere on its card, not just the title', async ({ projectsPage, page }) => {
+		for (const study of caseStudies) {
+			await projectsPage.open();
+
+			await projectsPage.clickProjectCard(study.title);
+
+			await expect(page).toHaveURL(study.route);
+		}
 	});
 
 	test('case study links back to the index', async ({ caseStudyPage, page }) => {
@@ -117,6 +174,33 @@ test.describe('contact page', () => {
 
 		await expect(contactPage.emailLink).toBeVisible();
 		await expect(contactPage.emailLink).toHaveAttribute('href', /^mailto:/);
+	});
+
+	test('copies the email address and says so', async ({ contactPage }) => {
+		await contactPage.page.clock.install();
+		await contactPage.stubClipboard({ works: true });
+		await contactPage.open();
+
+		await contactPage.copyButton.click();
+
+		await expect(contactPage.copyStatus).toHaveText('Copied');
+		expect(await contactPage.copiedText()).toEqual([site.email]);
+
+		// The message clears, so copying again announces it again.
+		await contactPage.page.clock.runFor(5_000);
+		await expect(contactPage.copyStatus).toBeEmpty();
+	});
+
+	test('selects the address for copying by hand when the browser refuses', async ({ contactPage }) => {
+		await contactPage.stubClipboard({ works: false });
+		await contactPage.open();
+
+		await contactPage.copyButton.click();
+
+		await expect(contactPage.copyStatus).toHaveText(/is selected/);
+		// A phone has no keyboard, so no key combination in the message.
+		await expect(contactPage.copyStatus).not.toHaveText(/Ctrl|⌘/);
+		expect((await contactPage.selectedText()).trim()).toBe(site.email);
 	});
 });
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { filterByStatus, filterByTag, filterFeatured, sortByDate } from '../../src/lib/projects';
+import { filterByStatus, filterByTag, sortByDate, sortForListing } from '../../src/lib/projects';
 import type { ProjectEntry } from '../../src/lib/projects';
 
 // Build order step 5 (section 8): write failing Vitest tests first for the project
-// helpers (sorting by date, filtering by tag, status, and the featured flag) before
+// helpers (sorting by date, filtering by tag and status) before
 // implementing them.
 
 function makeEntry(overrides: Partial<ProjectEntry['data']> & { id?: string }): ProjectEntry {
@@ -18,7 +18,6 @@ function makeEntry(overrides: Partial<ProjectEntry['data']> & { id?: string }): 
 			role: 'QA Automation Engineer',
 			tags: [],
 			status: 'concept',
-			featured: false,
 			...data,
 		},
 	};
@@ -56,11 +55,24 @@ describe('filterByStatus', () => {
 	});
 });
 
-describe('filterFeatured', () => {
-	it('keeps only entries with the featured flag set', () => {
-		const featured = makeEntry({ id: 'featured', featured: true });
-		const notFeatured = makeEntry({ id: 'not-featured', featured: false });
+describe('sortForListing', () => {
+	it('puts ordered entries first, lowest order first, then the rest newest first', () => {
+		const pinnedSecond = makeEntry({ id: 'pinned-second', order: 2, date: new Date('2026-06-01') });
+		const pinnedFirst = makeEntry({ id: 'pinned-first', order: 1, date: new Date('2024-01-01') });
+		const newest = makeEntry({ id: 'newest', date: new Date('2026-12-01') });
+		const oldest = makeEntry({ id: 'oldest', date: new Date('2023-01-01') });
+		const entries = [oldest, pinnedSecond, newest, pinnedFirst];
 
-		expect(filterFeatured([featured, notFeatured])).toEqual([featured]);
+		const sorted = sortForListing(entries);
+
+		expect(sorted.map((entry) => entry.id)).toEqual(['pinned-first', 'pinned-second', 'newest', 'oldest']);
+		expect(entries.map((entry) => entry.id)).toEqual(['oldest', 'pinned-second', 'newest', 'pinned-first']);
+	});
+
+	it('breaks a tie in order by date, newest first', () => {
+		const older = makeEntry({ id: 'older', order: 1, date: new Date('2024-01-01') });
+		const newer = makeEntry({ id: 'newer', order: 1, date: new Date('2026-01-01') });
+
+		expect(sortForListing([older, newer]).map((entry) => entry.id)).toEqual(['newer', 'older']);
 	});
 });

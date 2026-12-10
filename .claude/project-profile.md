@@ -73,12 +73,15 @@ doesn't render, it's a build-time or markup issue.
   a missing baseline fails. Never commit macOS baselines; refresh with
   `gh workflow run visual-baselines.yml --ref <branch>`, then `rm -rf` the snapshot
   folder and `gh run download <id> -n visual-baselines -D tests/e2e/visual.spec.ts-snapshots`.
-  A case study change alters the `/` and `/projects` cards, so it needs new baselines.
+  A case study change alters the `/projects` cards, and any change in the number of e2e
+  tests alters the count on `/`, so both need new baselines.
 - **Types / lint / format:** `npm run check` (`astro check`); `npm run lint` (ESLint,
   which enforces the e2e conventions below); `npm run format` / `format:check`
   (Prettier).
 - **Generated code:** `npm run generate:images` regenerates favicons and the OG image
-  after editing `src/lib/site.ts`. They're committed, not gitignored.
+  after editing `src/lib/site.ts`. `npm run generate:test-count` rewrites
+  `src/data/test-suite.json` after e2e tests or case studies are added or removed (a unit
+  test fails until you do). Both outputs are committed, not gitignored.
 - **Mutation testing:** manual only (see `kit-testing:review-tests`). Each e2e run
   rebuilds the site, so batch mutations.
 - **Test locations:** `tests/unit/` (Vitest; pure logic lives in `src/lib/` and

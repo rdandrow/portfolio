@@ -1,18 +1,34 @@
 @import 'tailwindcss';
 
+/*
+ * Palette (owner's pick, 2026-12-09): sage paper, deep green, and a marigold highlight.
+ * Pages use these tokens, never raw Tailwind grays, so light and dark stay in step.
+ * Every text/background pair here keeps WCAG AA contrast (axe checks it on every route).
+ * Keep the colors in scripts/generate-images.ts in sync.
+ */
 @theme {
-	/*
-	 * TODO(user): replace with your chosen accent color. It's used for link text, so each
-	 * shade must keep WCAG AA contrast (≥ 4.5:1) against its background: the light shade
-	 * on white, the dark shade on slate-900. One shade can't do both, hence the override
-	 * below. Same hue (260), lightness tuned per mode:
-	 *   light: oklch(0.52 0.19 260) ≈ #1961d4 — 5.7:1 on white
-	 *   dark:  oklch(0.72 0.14 260) ≈ #6fa4fc — 7.1:1 on slate-900
-	 * Keep ACCENT in scripts/generate-images.ts in sync.
-	 */
-	--color-accent: oklch(0.52 0.19 260);
-	/* Text drawn on top of an accent background (the skip link). */
-	--color-on-accent: var(--color-white);
+	--color-page: #e9f0ea;
+	--color-surface: #fbfdfb;
+	--color-ink: #11291f;
+	--color-muted: #3d5649;
+	--color-line: #b3c7b9;
+	/* Links, headings inside lists, and ticks. */
+	--color-accent: #0b6b45;
+	/* Text drawn on top of an accent background (the skip link, ticks). */
+	--color-on-accent: #fbfdfb;
+	/* Marker-pen stripe behind a phrase: the text on it stays ink. */
+	--color-highlight: #ffc94a;
+	/* The full-width dark band. */
+	--color-band: #0f4632;
+	--color-on-band: #e9f4ed;
+	--color-band-heading: #ffd56e;
+	--color-band-line: #4d8069;
+}
+
+/* Fonts are files in node_modules, served from this site by Astro (astro.config.mjs). */
+@theme inline {
+	--font-display: var(--font-martian-mono);
+	--font-sans: var(--font-hanken-grotesk);
 }
 
 :root {
@@ -21,14 +37,94 @@
 }
 
 /*
- * Uses Tailwind's `dark` variant (not a raw media query) so the accent always switches
+ * Uses Tailwind's `dark` variant (not a raw media query) so the tokens always switch
  * together with every `dark:` utility, even if dark mode later becomes a manual toggle
  * via `@custom-variant dark`.
  */
 :root {
 	@variant dark {
-		--color-accent: oklch(0.72 0.14 260);
-		--color-on-accent: var(--color-slate-950);
+		--color-page: #0d1f19;
+		--color-surface: #14302a;
+		--color-ink: #e2eee6;
+		--color-muted: #a9c2b4;
+		--color-line: #2d4b3f;
+		--color-accent: #6fdca6;
+		--color-on-accent: #0d1f19;
+		--color-highlight: #8a6100;
+		--color-band: #091712;
+		--color-band-line: #2d4b3f;
+	}
+}
+
+@layer base {
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		line-height: 1.3;
+		text-wrap: balance;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+}
+
+@layer components {
+	/* The header, footer, and every page share this width, so their left edges line up. */
+	.container-page {
+		margin-inline: auto;
+		width: 100%;
+		max-width: 68rem;
+		padding-inline: 1.25rem;
+	}
+
+	.page-title {
+		font-size: clamp(1.75rem, 6vw, 2.5rem);
+		letter-spacing: -0.06em;
+		line-height: 1.15;
+	}
+
+	.link {
+		border-radius: 0.125rem;
+		color: var(--color-accent);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.link:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	.tag {
+		border: 1px solid var(--color-line);
+		border-radius: 0.25rem;
+		padding: 0.125rem 0.5rem;
+		font-size: 0.875rem;
+	}
+
+	/* A list of ruled rows: heading on the left, detail on the right. */
+	.ruled-row {
+		display: grid;
+		gap: 0.5rem 3rem;
+		border-top: 1px dashed var(--color-line);
+		padding-block: 1.4rem;
+	}
+
+	.ruled-row h3 {
+		color: var(--color-accent);
+		font-size: 1.0625rem;
+		line-height: 1.4;
+	}
+
+	@media (width >= 48rem) {
+		.ruled-row {
+			grid-template-columns: 1fr 1.5fr;
+		}
 	}
 }
 
@@ -63,5 +159,21 @@
 		transition-duration: 0.01ms !important;
 		transition-delay: 0s !important;
 		scroll-behavior: auto !important;
+	}
+}
+
+/*
+ * Syntax-highlighted code blocks (astro.config.mjs shikiConfig). Shiki writes each
+ * token's light and dark color as CSS variables; this picks one set per mode, with the
+ * same `dark` variant as everything else.
+ */
+.astro-code,
+.astro-code span {
+	color: var(--shiki-light);
+	background-color: var(--shiki-light-bg);
+
+	@variant dark {
+		color: var(--shiki-dark);
+		background-color: var(--shiki-dark-bg);
 	}
 }

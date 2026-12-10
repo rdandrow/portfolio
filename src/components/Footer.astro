@@ -10,18 +10,15 @@ const { year } = Astro.props;
 const footerLinks = [...socialLinks, { href: mailtoHref, label: 'Email' }];
 ---
 
-<footer class="border-t border-slate-200 dark:border-slate-800">
-	<div class="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between dark:text-slate-400">
+<footer class="border-t border-line">
+	<div class="container-page flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
 		<p>
 			&copy; {year} {site.name}. All rights reserved.
 		</p>
 		<ul class="flex gap-4">
 			{footerLinks.map((link) => (
 				<li>
-					<a
-						href={link.href}
-						class="rounded-sm hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-					>
+					<a href={link.href} class="rounded-sm hover:text-accent hover:underline">
 						{link.label}
 					</a>
 				</li>

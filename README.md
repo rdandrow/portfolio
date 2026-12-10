@@ -68,6 +68,7 @@ Run from the project root.
 | `npm run test:visual`         | Screenshot comparisons. Linux only, so CI runs them; see `docs/TESTING.md`           |
 | `npm run lhci`                | Build, then Lighthouse CI: every page 3× on mobile, budgets on the median (~3.5 min) |
 | `npm run generate:images`     | Regenerate favicons and the default share image from `src/lib/site.ts`               |
+| `npm run generate:test-count` | Update the home page's test count after adding or removing e2e tests                 |
 
 ## Testing
 
@@ -134,10 +135,12 @@ on private repositories.
 │   ├── layouts/       # BaseLayout (meta tags, header, footer, skip link)
 │   ├── components/    # header, footer, project card
 │   ├── content/       # Markdown case studies (Astro content collection)
+│   ├── assets/        # images Astro optimizes (headshot)
+│   ├── data/          # generated facts (test count)
 │   ├── lib/           # pure, unit-tested helpers; site.ts holds personal details
-│   └── styles/        # global styles (Tailwind entrypoint, accent colors)
+│   └── styles/        # global styles (Tailwind entrypoint, color and font tokens)
 ├── public/            # resume.pdf, favicon set, default OG image
-├── scripts/           # generate-images.ts, ci-summary.ts (CI job summaries)
+├── scripts/           # generate-images.ts, generate-test-count.ts, ci-summary.ts (CI job summaries)
 ├── tests/
 │   ├── unit/          # Vitest
 │   └── e2e/           # Playwright: specs, page objects (pages/), fixtures.ts, data/, support/

@@ -56,6 +56,17 @@ export class SitePage {
 		);
 	}
 
+	/**
+	 * Font families that have finished loading from a font file, e.g. `["Martian Mono"]`.
+	 * Waits for fonts in use, so it's empty only when the page really uses none.
+	 */
+	async loadedFontFamilies(): Promise<string[]> {
+		return this.page.evaluate(async () => {
+			await document.fonts.ready;
+			return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family);
+		});
+	}
+
 	/** The page's full HTML as served and rendered: head, visible text, and comments. */
 	async documentSource(): Promise<string> {
 		return this.page.content();
@@ -237,6 +248,21 @@ export class SitePage {
 		return this.main
 			.getByRole('heading')
 			.evaluateAll((headings) => headings.map((h) => Number(h.getAttribute('aria-level') ?? h.tagName[1])));
+	}
+
+	/**
+	 * How far an image is stretched past the file the browser chose from its `srcset`, in
+	 * device pixels (0 or less = sharp). `naturalWidth` can't tell: with a `srcset` it's
+	 * adjusted by `sizes`, so the chosen file is loaded again by itself and measured.
+	 */
+	async imageUpscaling(image: Locator): Promise<number> {
+		return image.evaluate(async (el: HTMLImageElement) => {
+			await el.decode();
+			const file = new Image();
+			file.src = el.currentSrc;
+			await file.decode();
+			return el.getBoundingClientRect().width * devicePixelRatio - file.naturalWidth;
+		});
 	}
 
 	/**

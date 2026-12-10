@@ -46,6 +46,15 @@
       "Bash(lsof -nP -iTCP*)",
       "Bash(npx astro dev logs)",
       "Bash(npx astro preview logs)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr close *)",
+      "Bash(gh workflow run *)"
     ]
   },
   "enabledPlugins": {

@@ -3,15 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Page not found" description="This page does not exist." noindex>
-	<h1 class="text-3xl font-semibold">Page not found</h1>
-	<p class="mt-4 text-lg text-slate-700 dark:text-slate-300">
-		The page you're looking for doesn't exist or may have moved.
-	</p>
+	<h1 class="page-title">Page not found</h1>
+	<p class="mt-4 text-lg max-w-prose">The page you're looking for doesn't exist or may have moved.</p>
 	<p class="mt-8">
-		<a
-			href="/"
-			class="rounded-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-		>
+		<a href="/" class="link">
 			&larr; Back to home
 		</a>
 	</p>

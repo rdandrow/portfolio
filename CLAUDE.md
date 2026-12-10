@@ -43,11 +43,14 @@ npm run test:a11y      # just @a11y (axe light+dark, keyboard, structure); test:
 npm run test:coverage  # Vitest + v8 coverage report in coverage/ (guide, not a gate)
 npm run lhci           # build + Lighthouse CI on :4323, 3 mobile runs/page, median budgets (~3.5 min)
 npm run build          # required before calling any step done
+npm run generate:test-count  # after adding/removing e2e tests or case studies (home page count; a unit test checks it)
 npm run generate:images  # regenerate favicons + OG image after editing src/lib/site.ts
 ```
 
 All of `format:check`, `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
-Before pushing a branch, run the `/code-review` skill on it (`high main...HEAD`) and
+**Push, open or edit a PR, or run a GitHub workflow only with the user's OK, every time**
+(`.claude/settings.json` makes Claude Code ask). Commit locally as you go; that needs no
+OK. Before asking to push a branch, run the `/code-review` skill on it (`high main...HEAD`) and
 resolve its findings, then `kit-testing:review-tests` if `tests/e2e/` changed. See
 `kit-dev:work-step`.
 
@@ -59,6 +62,10 @@ resolve its findings, then `kit-testing:review-tests` if `tests/e2e/` changed. S
   to `BaseLayout`.
 - `src/lib/project-schema.ts`: case study schema (zod from `astro/zod`, so it can be
   unit-tested outside Astro).
+- `src/lib/test-suite.ts`: the test count and named checks in the home hero, held to the real
+  suite by `tests/unit/test-suite.test.ts`.
+- `src/styles/global.css`: color and font tokens, plus `.link`, `.tag`, `.container-page`, and
+  `.ruled-row`. Use these, never raw Tailwind grays.
 - `src/lib/projects.ts`, `src/lib/format.ts`, `src/lib/url.ts`: pure helpers, all unit-tested.
 - `.github/workflows/`: `ci.yml` (the gate: quality, e2e, lighthouse jobs) and
   `external-links.yml` (weekly, non-blocking). `scripts/ci-summary.ts` writes run summaries.

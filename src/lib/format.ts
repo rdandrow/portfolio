@@ -14,3 +14,12 @@ export function formatDate(date: Date): string {
 export function toIsoDate(date: Date): string {
 	return date.toISOString().slice(0, 10);
 }
+
+/** The monogram in the header, e.g. "Ada Lovelace" → "AL". */
+export function initials(name: string): string {
+	return name
+		.trim()
+		.split(/\s+/)
+		.map((word) => word[0].toUpperCase())
+		.join('');
+}

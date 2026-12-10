@@ -2,19 +2,19 @@
 import { getCollection } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { sortByDate } from '../../lib/projects';
+import { sortForListing } from '../../lib/projects';
 
-const projects = sortByDate(await getCollection('projects'));
+const projects = sortForListing(await getCollection('projects'));
 ---
 
 <BaseLayout
 	title="Projects"
 	description="Case studies showing QA thinking: risk, approach, artifacts, findings, and outcomes."
 >
-	<h1 class="text-3xl font-semibold">Projects</h1>
-	<ul class="mt-8 flex flex-col gap-8">
+	<h1 class="page-title">Projects</h1>
+	<ul class="mt-8 flex flex-col gap-6">
 		{projects.map((project) => (
-			<li class="border-b border-slate-200 pb-8 last:border-b-0 dark:border-slate-800">
+			<li>
 				<ProjectCard project={project} />
 			</li>
 		))}

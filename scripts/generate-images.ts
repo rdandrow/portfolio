@@ -4,37 +4,49 @@
 //   npm run generate:images
 //
 // Rerun after changing the name, role, or accent color, and commit the output in public/.
+import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 
 import { chromium } from '@playwright/test';
 
+import { initials } from '../src/lib/format.ts';
 import { site } from '../src/lib/site.ts';
 
-// Keep in sync with the light-mode --color-accent in src/styles/global.css
-// (oklch(0.52 0.19 260)); white on it is 5.7:1.
-// Hex here because favicon SVG renderers don't all support oklch.
-const ACCENT = '#1961d4';
+// Keep in sync with the light-mode tokens in src/styles/global.css.
+const ACCENT = '#0b6b45';
+const ON_ACCENT = '#fbfdfb';
+const BAND = '#0f4632';
+const ON_BAND = '#e9f4ed';
+const BAND_HEADING = '#ffd56e';
 
-// TODO(user): placeholder mark (a check in a rounded square) until a real logo or
-// monogram is chosen.
+// The "RD" monogram, drawn as strokes: a favicon can't load the site's font. The letters
+// are fixed, so redraw them if the initials in src/lib/site.ts ever change.
 const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-	<rect width="32" height="32" rx="7" fill="${ACCENT}"/>
-	<path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+	<rect width="32" height="32" rx="5" fill="${ACCENT}"/>
+	<g fill="none" stroke="${ON_ACCENT}" stroke-width="3.2" stroke-linejoin="round">
+		<path d="M6.6 24V9.6h3.7a4 4 0 0 1 0 8H6.6M10.4 17.6L14.6 24"/>
+		<path d="M19.1 9.6v12.8h1.6a5 5 0 0 0 5-5v-2.8a5 5 0 0 0-5-5z"/>
+	</g>
 </svg>
 `;
+
+const fontFile = (path: string) =>
+	readFileSync(new URL(`../node_modules/@fontsource-variable/${path}`, import.meta.url)).toString('base64');
 
 const escapeHtml = (text: string) =>
 	text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const ogHtml = `<!doctype html>
-<html><body style="margin:0">
-<div style="box-sizing:border-box;width:1200px;height:630px;padding:80px;display:flex;flex-direction:column;justify-content:space-between;background:#0f172a;color:#f1f5f9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
-	<div style="width:96px;height:12px;border-radius:6px;background:${ACCENT}"></div>
+<html><head><style>
+@font-face { font-family: Display; font-weight: 100 800; src: url(data:font/woff2;base64,${fontFile('martian-mono/files/martian-mono-latin-wght-normal.woff2')}) }
+</style></head><body style="margin:0">
+<div style="box-sizing:border-box;width:1200px;height:630px;padding:80px;display:flex;flex-direction:column;justify-content:space-between;background:${BAND};color:${ON_BAND};font-family:Display,monospace">
+	<div style="font-size:40px;font-weight:700;color:${BAND_HEADING}">[${escapeHtml(initials(site.name))}]</div>
 	<div>
-		<div style="font-size:88px;font-weight:700;line-height:1.1">${escapeHtml(site.name)}</div>
-		<div style="margin-top:24px;font-size:44px;color:#cbd5e1">${escapeHtml(site.role)}</div>
+		<div style="font-size:104px;font-weight:700;line-height:1;letter-spacing:-0.07em">${escapeHtml(site.name)}</div>
+		<div style="margin-top:32px;font-size:40px;letter-spacing:-0.03em;color:${BAND_HEADING}">${escapeHtml(site.role)}</div>
 	</div>
-	<div style="font-size:32px;color:#94a3b8">${escapeHtml(new URL(site.url).host)}</div>
+	<div style="font-size:26px;letter-spacing:-0.03em">${escapeHtml(new URL(site.url).host)}</div>
 </div>
 </body></html>`;
 
@@ -75,6 +87,7 @@ try {
 
 	await page.setViewportSize({ width: 1200, height: 630 });
 	await page.setContent(ogHtml);
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 	await writeFile('public/og-default.png', await page.screenshot());
 
 	console.log('Wrote public/favicon.svg, favicon.ico, apple-touch-icon.png, og-default.png');

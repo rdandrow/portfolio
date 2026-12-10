@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "check": "astro check",
     "generate:images": "node scripts/generate-images.ts",
+    "generate:test-count": "node scripts/generate-test-count.ts",
     "lint": "eslint .",
     "test:a11y": "playwright test --grep @a11y",
     "test:links": "playwright test --grep @links",
@@ -28,6 +29,8 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "tailwindcss": "^4.3.5"
