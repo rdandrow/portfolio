@@ -50,7 +50,8 @@ npm run generate:images  # regenerate favicons + OG image after editing src/lib/
 All of `format:check`, `lint`, `check`, `test:unit`, and `test:e2e` must pass before every commit.
 **Push, open or edit a PR, or run a GitHub workflow only with the user's OK, every time**
 (`.claude/settings.json` makes Claude Code ask). Commit locally as you go; that needs no
-OK. Before asking to push a branch, run the `/code-review` skill on it (`high main...HEAD`) and
+OK. **One standing exception:** when CI fails on an open PR you're watching, fix it without asking,
+including the pushes and Visual baselines runs the fix needs. Never weaken a check to pass it. Before asking to push a branch, run the `/code-review` skill on it (`high main...HEAD`) and
 resolve its findings, then `kit-testing:review-tests` if `tests/e2e/` changed. See
 `kit-dev:work-step`.
 

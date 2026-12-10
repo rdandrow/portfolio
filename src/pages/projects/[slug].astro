@@ -43,28 +43,31 @@ const projectLinks = [
 ---
 
 <BaseLayout title={title} description={summary} type="article" image={ogImage}>
+	{/* max-w-2xl is the text column: the body below, its headings, and the back link share it. */}
 	<article>
-		<p class="text-sm text-muted">
-			{role} &middot; {status} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
-		</p>
-		<h1 class="page-title mt-3">{title}</h1>
-		<p class="mt-4 text-lg max-w-prose">{summary}</p>
-		<ul class="mt-4 flex flex-wrap gap-2 text-sm text-muted" aria-label="Tags">
-			{tags.map((tag) => (
-				<li class="tag">{tag}</li>
-			))}
-		</ul>
-		{projectLinks.length > 0 && (
-			<ul class="mt-4 flex flex-wrap gap-4">
-				{projectLinks.map((link) => (
-					<li>
-						<a href={link.href} class="link">
-							{link.label}
-						</a>
-					</li>
+		<div class="mx-auto max-w-2xl">
+			<p class="text-sm text-muted">
+				{role} &middot; {status} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+			</p>
+			<h1 class="page-title mt-3">{title}</h1>
+			<p class="mt-4 text-lg max-w-prose">{summary}</p>
+			<ul class="mt-4 flex flex-wrap gap-2 text-sm text-muted" aria-label="Tags">
+				{tags.map((tag) => (
+					<li class="tag">{tag}</li>
 				))}
 			</ul>
-		)}
+			{projectLinks.length > 0 && (
+				<ul class="mt-4 flex flex-wrap gap-4">
+					{projectLinks.map((link) => (
+						<li>
+							<a href={link.href} class="link">
+								{link.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
 
 		{cover && (
 			<Image
@@ -74,16 +77,16 @@ const projectLinks = [
 				sizes="(min-width: 68rem) 65.5rem, calc(100vw - 2.5rem)"
 				loading="eager"
 				fetchpriority="high"
-				class="mt-8 h-auto max-w-full rounded-md border border-line"
+				class="mx-auto mt-8 h-auto max-w-full rounded-md border border-line"
 			/>
 		)}
 
-		<div class="case-study mt-10 max-w-prose">
+		<div class="case-study mt-10">
 			<Content />
 		</div>
 	</article>
 
-	<p class="mt-8">
+	<p class="mx-auto mt-8 max-w-2xl">
 		<a href="/projects" class="link">
 			&larr; Back to projects
 		</a>
@@ -93,13 +96,43 @@ const projectLinks = [
 <style is:global>
 	/* The Markdown body of a case study, which can't carry classes of its own. */
 	.case-study {
+		/* A centered text column, with room on both sides for wide code and the dividers. */
+		--text-column: min(var(--container-2xl), 100%);
+
+		display: grid;
+		position: relative;
+		grid-template-columns: 1fr var(--text-column) 1fr;
+
+		> * {
+			grid-column: 2;
+			min-width: 0;
+		}
+
 		h2 {
-			margin-top: 2.75rem;
+			margin-top: 2.25rem;
+			padding-top: 2.25rem;
+			color: var(--color-accent);
 			font-size: 1.375rem;
 		}
 
+		/* The divider above each section spans the page, not just the text column. */
+		h2::before {
+			position: absolute;
+			right: 0;
+			left: 0;
+			margin-top: -2.25rem;
+			border-top: 1px dashed var(--color-line);
+			content: '';
+		}
+
+		/* A study that opens with a heading needs no divider above it. */
 		h2:first-child {
 			margin-top: 0;
+			padding-top: 0;
+		}
+
+		h2:first-child::before {
+			content: none;
 		}
 
 		p,
@@ -136,6 +169,15 @@ const projectLinks = [
 			font-size: 0.875rem;
 			line-height: 1.625;
 			tab-size: 2;
+		}
+
+		/* As wide as the text, growing up to the page width only when its lines need it. */
+		> pre {
+			grid-column: 1 / -1;
+			justify-self: center;
+			margin-block: 1.5rem 0.75rem;
+			min-width: var(--text-column);
+			max-width: 100%;
 		}
 	}
 </style>

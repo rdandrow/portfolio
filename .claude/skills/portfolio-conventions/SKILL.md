@@ -49,7 +49,8 @@ never from memory or guesses. Each needs the user's read for voice before launch
   results (it was still at the planning stage). Ask the user before writing it up.
 
 Bio and skills come from the user's résumé (supplied 2026-12-09, never committed: it
-holds a phone number and home town). The bio names industries, not employers (user's
+holds a phone number and home town), plus skills the user added directly on 2026-12-10
+(listed in the comment in `src/pages/about.astro`). The bio names industries, not employers (user's
 choice): fintech, blockchain custody, travel tech, healthcare, music publishing,
 public-sector housing finance, and non-profit.
 
@@ -102,6 +103,10 @@ self-hosted fonts (the owner's choice over the handoff's one; no external font/s
 scroll, light/dark following system setting, semantic HTML, skip-to-content link,
 visible focus styles, WCAG AA contrast, descriptive alt text, respects
 `prefers-reduced-motion`.
+
+Case study pages (owner's choice, 2026-12-10): the title, headings, and text share one centered
+42rem column, with full-width dividers between sections; the cover and wide code go wider. Lines
+run to 80-90 characters on desktop, past the handoff's 65: the owner kept 16px text.
 
 Color: every token in `src/styles/global.css` has a light value and a dark-mode override,
 because one shade can't reach 4.5:1 on both backgrounds. Check both for any new color. Text on
