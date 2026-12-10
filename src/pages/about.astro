@@ -2,8 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../lib/site';
 
-// Skills from the résumé (supplied 2026-12-09) and the public repos in the case studies,
-// grouped by category: no ratings or bars.
+// Skills from the résumé (supplied 2026-12-09), the owner directly (2026-12-10: Insomnia,
+// monitoring, Bedrock, Gemini, open-weight models, wallet brands, YubiKey), and the public repos
+// in the case studies, grouped by category: no ratings or bars.
 const skillGroups = [
 	{
 		category: 'Test automation',
@@ -11,7 +12,16 @@ const skillGroups = [
 	},
 	{
 		category: 'AI-assisted engineering',
-		skills: ['Claude Code', 'Codex', 'GitHub Copilot', 'Agent harnesses', 'Playwright MCP', 'Maestro MCP'],
+		skills: [
+			'Claude Code',
+			'Codex',
+			'GitHub Copilot',
+			'Google Gemini',
+			'Agent harnesses',
+			'Playwright MCP',
+			'Maestro MCP',
+			'Open-weight models (DeepSeek, Kimi)',
+		],
 	},
 	{
 		category: 'Languages',
@@ -19,7 +29,7 @@ const skillGroups = [
 	},
 	{
 		category: 'API and data',
-		skills: ['REST', 'GraphQL', 'Postman', 'Bruno', 'PostgreSQL', 'Proxyman'],
+		skills: ['REST', 'GraphQL', 'Postman', 'Bruno', 'Insomnia', 'PostgreSQL', 'Proxyman'],
 	},
 	{
 		category: 'CI/CD and cloud',
@@ -31,7 +41,12 @@ const skillGroups = [
 			'Docker',
 			'AWS Device Farm',
 			'AWS Fault Injection Service',
+			'Amazon Bedrock',
 		],
+	},
+	{
+		category: 'Monitoring and analytics',
+		skills: ['Datadog', 'Sentry', 'Google Analytics', 'Production alerts'],
 	},
 	{
 		category: 'Test management and devices',
@@ -44,7 +59,8 @@ const skillGroups = [
 			'Forge, Cast, Anvil, Hardhat',
 			'Bitcoin',
 			'MetaMask',
-			'Hardware wallets',
+			'Hardware wallets (Ledger, Trezor, Coldcard)',
+			'YubiKey',
 			'Multi-sig and MPC',
 		],
 	},
@@ -70,12 +86,17 @@ const skillGroups = [
 	<div class="mt-4 flex flex-col gap-4 text-lg max-w-prose">
 		<p>
 			I've spent more than ten years building QA functions from the ground up: automation strategy, risk-based testing,
-			release processes, and the teams that run them. I've done that work in regulated fintech and blockchain custody,
-			travel tech, healthcare, music publishing, public-sector housing finance, and the non-profit world.
+			release processes, and the teams that run them. That work continues after release, with monitoring and alerts
+			built on production data. I've done this in regulated fintech and blockchain custody, travel tech, healthcare,
+			music publishing, public-sector housing finance, and the non-profit world.
 		</p>
 		<p>
-			Lately I focus on AI-assisted engineering: agent skills and workflows that keep coding agents test-first, and test
-			suites that prove they would catch a regression. This site is one example; its{' '}
+			Most recently, I've been focusing on AI-assisted engineering. I built the{' '}
+			<a href="/projects/agent-skills-kit" class="link">
+				Agent Skills Kit
+			</a>
+			, a public repository of shared workflows that coding agents follow across my projects, with its own tests and
+			evals. This site uses the kit, and the site's own{' '}
 			<a href="/projects/how-this-site-is-tested" class="link">
 				test suite and CI
 			</a>{' '}
