@@ -93,10 +93,10 @@ test.describe('home page', () => {
 		await expect(homePage.checksPanel).toContainText(`${testSuite.testsPerBrowser * browserNames.length} tests`);
 	});
 
-	test('says what I do in three focus areas, without repeating the project cards', async ({ homePage }) => {
+	test('says what I do in four focus areas, without repeating the project cards', async ({ homePage }) => {
 		await homePage.open();
 
-		await expect(homePage.focusAreas).toHaveCount(3);
+		await expect(homePage.focusAreas).toHaveCount(4);
 		await expect(homePage.projectCards).toHaveCount(0);
 	});
 
