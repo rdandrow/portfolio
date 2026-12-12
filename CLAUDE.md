@@ -30,6 +30,7 @@ Local skills (this repo only):
 
 - `portfolio-conventions`: fixed decisions, placeholders, and what never to invent.
 - `new-case-study`: adding or editing a file in `src/content/projects/`.
+- `publish-resume`: building the public résumé and replacing `public/resume.pdf`.
 
 ## Commands
 
