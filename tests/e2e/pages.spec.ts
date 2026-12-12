@@ -4,6 +4,7 @@ import {
 	allRoutes,
 	caseStudies,
 	expectedListingOrder,
+	howBuiltHref,
 	pageRoutes,
 	pageTitles,
 	testingCaseStudyRoute,
@@ -17,8 +18,8 @@ import { HomePage } from './pages';
 
 // Content placeholders (portfolio-conventions) must never ship in a page. Checks the whole
 // document, so a placeholder in a meta description or an HTML comment counts. Not covered
-// here: /resume.pdf, which stays a placeholder until the owner supplies it (launch
-// checklist, build order step 14).
+// here: /resume.pdf. It is the owner's real résumé (since 2026-12-12), built and checked by
+// the publish-resume skill, and its text is not something these tests can read.
 const PLACEHOLDER = /TODO\(user\)|\[Your [^\]]+\]/;
 
 test.describe('every page', () => {
@@ -124,6 +125,29 @@ test.describe('projects index', () => {
 		});
 	}
 
+	for (const study of caseStudies) {
+		test(`shows the status of ${study.title} in plain words, then its tags`, async ({ projectsPage }) => {
+			await projectsPage.open();
+
+			await expect(projectsPage.cardStatusAndTags(study.title)).toHaveText([study.statusLabel, ...study.tags]);
+		});
+
+		test(`shows the first two key figures of ${study.title} on its card, if it has any`, async ({ projectsPage }) => {
+			await projectsPage.open();
+
+			await expect(projectsPage.cardFigures(study.title)).toHaveText(
+				study.stats.slice(0, 2).map((stat) => `${stat.value} ${stat.label}`),
+			);
+		});
+	}
+
+	test('says once how every project is built, and links to the Agent Skills Kit study', async ({ projectsPage }) => {
+		await projectsPage.open();
+
+		await expect(projectsPage.howBuilt).toBeVisible();
+		await expect(projectsPage.howBuiltKitLink).toHaveAttribute('href', '/projects/agent-skills-kit');
+	});
+
 	test('opens a case study from its card', async ({ projectsPage, caseStudyPage, page }) => {
 		const [study] = caseStudies;
 		await projectsPage.open();
@@ -143,8 +167,64 @@ test.describe('projects index', () => {
 			await expect(page).toHaveURL(study.route);
 		}
 	});
+});
 
-	test('case study links back to the index', async ({ caseStudyPage, page }) => {
+test.describe('case studies', () => {
+	// Guards the loops below: with no study carrying them, they would check nothing.
+	test('at least one case study has key figures and an updated date', () => {
+		expect(caseStudies.some((study) => study.stats.length > 0)).toBe(true);
+		expect(caseStudies.some((study) => study.updatedText)).toBe(true);
+	});
+
+	for (const study of caseStudies) {
+		test(`${study.route} shows its status in plain words`, async ({ caseStudyPage }) => {
+			await caseStudyPage.open(study.route);
+
+			await expect(caseStudyPage.details).toContainText(study.statusLabel);
+		});
+
+		test(`${study.route} lists its key figures, if it has any`, async ({ caseStudyPage }) => {
+			await caseStudyPage.open(study.route);
+
+			await expect(caseStudyPage.figureValues).toHaveText(study.stats.map((stat) => stat.value));
+			await expect(caseStudyPage.figureLabels).toHaveText(study.stats.map((stat) => stat.label));
+			await expect(caseStudyPage.figures).toHaveCount(study.stats.length > 0 ? 1 : 0);
+		});
+	}
+
+	for (const study of caseStudies.filter((s) => s.updatedText)) {
+		test(`${study.route} shows when it was last updated`, async ({ caseStudyPage }) => {
+			await caseStudyPage.open(study.route);
+
+			await expect(caseStudyPage.details).toContainText(study.updatedText!);
+		});
+	}
+
+	for (const study of caseStudies.filter((s) => s.figuresAsOfText && s.stats.length > 0)) {
+		test(`${study.route} dates its key figures`, async ({ caseStudyPage }) => {
+			await caseStudyPage.open(study.route);
+
+			await expect(caseStudyPage.figures).toContainText(study.figuresAsOfText!);
+		});
+	}
+
+	for (const study of caseStudies.filter((s) => !s.updatedText)) {
+		test(`${study.route} shows no updated date`, async ({ caseStudyPage }) => {
+			await caseStudyPage.open(study.route);
+
+			await expect(caseStudyPage.details).not.toContainText('Updated');
+		});
+	}
+
+	for (const study of caseStudies) {
+		test(`${study.route} links to how the projects are built`, async ({ caseStudyPage }) => {
+			await caseStudyPage.open(study.route);
+
+			await expect(caseStudyPage.howBuiltLink).toHaveAttribute('href', howBuiltHref);
+		});
+	}
+
+	test('links back to the index', async ({ caseStudyPage, page }) => {
 		await caseStudyPage.open(caseStudies[0].route);
 
 		await caseStudyPage.backToProjectsLink.click();

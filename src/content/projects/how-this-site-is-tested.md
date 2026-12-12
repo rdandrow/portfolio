@@ -2,6 +2,16 @@
 title: How This Site Is Tested
 summary: The risk-based test strategy behind this site — Playwright, axe, link checks, and Lighthouse CI, all running on every pull request.
 date: 2026-11-23
+updated: 2026-12-12
+stats:
+  - value: '190+'
+    label: browser tests per engine
+  - value: '3'
+    label: browser engines
+  - value: '130+'
+    label: unit tests
+  - value: '15'
+    label: defects caught before merge
 role: Senior QA Engineer
 tags: [playwright, accessibility, ci]
 status: in-progress
@@ -17,13 +27,12 @@ cover:
 required to merge at launch:
 
 - Unit tests and lint.
-- More than 160 browser tests, each run in Chromium, Firefox, and WebKit against the
-  production build: accessibility in light and dark mode, keyboard and focus, links,
-  and SEO.
+- Browser tests, each run in Chromium, Firefox, and WebKit against the production
+  build: accessibility in light and dark mode, keyboard and focus, links, and SEO.
 - Lighthouse performance budgets on a simulated phone.
 
-Building them caught 15 real defects before merge, including one that had silently
-broken the production build since an earlier step while development looked fine.
+Building them caught real defects before merge, including one that had silently broken
+the production build since an earlier step while development looked fine.
 
 ## Context
 
@@ -31,6 +40,20 @@ This is a small static portfolio site: a handful of pages, Markdown case studies
 almost no JavaScript. That's deliberate. The site stays simple so the quality effort can
 go where it shows QA skill: a test suite and CI pipeline that anyone can read, run, and
 watch go red.
+
+## What runs on every pull request
+
+- **Vitest:** unit tests for the pure logic, with v8 coverage.
+- **Playwright:** end-to-end tests in three engines, organized with page objects and
+  fixtures. Each engine is driven by its own keyboard convention: WebKit on macOS skips
+  links on Tab by default, so there the tests press Option+Tab, as a Safari keyboard
+  user would.
+- **axe-core:** WCAG 2.2 AA scans of every route in light and dark mode.
+- **Visual regression:** full-page screenshots of the main pages in light and dark mode
+  at desktop and phone width, compared against baselines that change only on purpose.
+- **Lighthouse CI:** mobile budgets of at least 90 for performance and 95 for the other
+  categories, asserted on the median of 3 runs.
+- **ESLint:** bans hard waits and raw locators in specs.
 
 ## Risk or problem
 
@@ -60,6 +83,26 @@ sites. I ranked the risks by visibility and damage, and spent the effort there:
   to check (removed alt text, lowered a contrast, added `noindex`) and confirmed it went
   red. I also pushed a deliberately broken commit to CI and watched all three jobs fail,
   each for the right reason.
+
+Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-kit)'s workflows: see
+[how these projects are built](/projects#how-these-projects-are-built).
+
+## What the testing caught
+
+The full list, with fixes, is in the repository's testing notes. The most instructive:
+
+- **A navigation bug that only existed in the production build.** The "current page"
+  highlight worked in development, but a build setting changed the page paths, so in
+  the built site it silently never matched. A new navigation test caught it, and the
+  browser tests have run against the production build ever since.
+- **Budgets that let regressions through.** Breaking the page on purpose showed that
+  one contrast failure still scored exactly 95 on accessibility, which passes a budget
+  of 95. That audit is now a hard failure of its own, not left to the score.
+- **Tests that couldn't fail.** The image alt-text checks passed because no page had an
+  image yet. A guard test now fails if there's nothing to check.
+
+Every page currently scores 100 on all four Lighthouse categories in CI. The one
+exception is the deliberately unindexed 404 page's SEO score.
 
 ## Featured test
 
@@ -91,41 +134,6 @@ The techniques: the routes come from the site's own content, so a new page or ca
 study is scanned without anyone remembering to add it. Serious and critical violations
 fail the test; minor ones are attached to the report rather than ignored or allowed to
 block.
-
-## Tools
-
-- **Vitest:** unit tests and v8 coverage
-- **Playwright:** end-to-end tests in Chromium, Firefox, and WebKit, organized with page
-  objects and fixtures. Each engine is driven by its own keyboard convention: WebKit on
-  macOS skips links on Tab by default, so there the tests press Option+Tab, as a Safari
-  keyboard user would
-- **axe-core:** WCAG 2.2 AA scans in light and dark mode
-- **Visual regression:** full-page screenshots of the main pages in light and dark mode
-  at desktop and phone width, compared against baselines that change only on purpose
-- **Lighthouse CI:** mobile budgets of at least 90 for performance and 95 for the other
-  categories, asserted on the median of 3 runs
-- **ESLint:** bans hard waits and raw locators in specs
-- **GitHub Actions:** runs it all on every pull request, with reports as artifacts
-
-## Findings and results
-
-The process caught 15 defects before merge, logged with fixes in `docs/TESTING.md`. The
-most instructive:
-
-- **A navigation bug that only existed in the production build.** The "current page"
-  highlight worked in development, but a build setting changed the page paths, so in the built site it
-  silently never matched. A new navigation test caught it.
-- **A brand color that failed contrast.** The original blue measured 4.39:1 on white,
-  below the 4.5:1 minimum, and no single shade passes on both light and dark
-  backgrounds. The fix was a separate shade for each color scheme.
-- **Budgets that let regressions through.** Mutation testing showed that one contrast
-  failure still scored exactly 95 on accessibility, which passes a 95 budget. I made
-  that audit a hard failure rather than trusting the score.
-- **Tests that couldn't fail.** The image alt-text checks passed because no page had an
-  image yet. A guard test now fails if there's nothing to check.
-
-Every page currently scores 100 on all four Lighthouse categories in CI. The one
-exception is the deliberately unindexed 404 page's SEO score.
 
 ## What's next
 

@@ -78,3 +78,18 @@ format (no ID) are still read; they get IDs when a harvest's report is applied.
   check the live copy after deploy. Local skill: .claude/skills/publish-resume/.
   Evidence: this repo tracks one public PDF made from a private document, with a CI step
   that fails on any other PDF; the scan list found the two lines it should on a first run.
+- KC-8 [open] 2026-12-12 (new: kit-dev:refresh-writeup): A procedure for bringing a write-up
+  about another repository back in line with it: take facts only from that repository (merged
+  pull requests and their bodies, the file tree, the latest passing CI run's summary lines,
+  the workflow files), never from the old text; check the run's jobs, since a run can be
+  marked failed for a cancelled job and the totals then come from the last passing pull
+  request; state each count once, in one dated place, so the next refresh is a few lines; and
+  report what could not be confirmed. Local skill: .claude/skills/new-case-study/ ("Refreshing
+  a study"). Evidence: three case studies here were weeks behind their projects, with test
+  counts repeated through the prose; one described a fixed access bug as still open.
+- KC-9 [open] 2026-12-12 (kit-dev:run-locally): When a dev server keeps serving stale data
+  after a change to something it loads at startup (a content schema, generated types), check
+  the production build before spending time on the dev server: if the build is right, serve
+  the build for the review and record the dev-server gap in the profile. Evidence: about ten
+  minutes went on restarts and cache clears for an Astro content schema change that
+  `astro build` had picked up all along.

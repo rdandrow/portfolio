@@ -12,30 +12,43 @@ const httpUrl = z.url({ protocol: /^https?$/ });
  * image metadata (so pages get width/height automatically). Unit tests pass a stand-in.
  */
 export function createProjectSchema<Image extends z.ZodType>(image: () => Image) {
-	return z.object({
-		title: z.string(),
-		summary: z.string(),
-		date: z.coerce.date(),
-		role: z.string(),
-		tags: z.array(z.string()),
-		status: z.enum(projectStatuses),
-		links: z
-			.object({
-				repo: httpUrl.optional(),
-				demo: httpUrl.optional(),
-			})
-			.optional(),
-		// Pins a study's place in listings: lowest first, ahead of every study without one
-		// (which follow newest first). See sortForListing in src/lib/projects.ts.
-		order: z.number().int().positive().optional(),
-		// Alt text is required whenever there's a cover (section 5.3).
-		cover: z
-			.object({
-				src: image(),
-				alt: z.string().trim().min(1, 'cover.alt must describe the image'),
-			})
-			.optional(),
-	});
+	return z
+		.object({
+			title: z.string(),
+			summary: z.string(),
+			date: z.coerce.date(),
+			role: z.string(),
+			tags: z.array(z.string()),
+			status: z.enum(projectStatuses),
+			links: z
+				.object({
+					repo: httpUrl.optional(),
+					demo: httpUrl.optional(),
+				})
+				.optional(),
+			// Pins a study's place in listings: lowest first, ahead of every study without one
+			// (which follow newest first). See sortForListing in src/lib/projects.ts.
+			order: z.number().int().positive().optional(),
+			// When the study's facts were last checked against the project. Shown beside the date.
+			updated: z.coerce.date().optional(),
+			// Key figures, shown once in the page header so the prose doesn't repeat counts that
+			// go stale. The first two also appear on the study's card.
+			stats: z
+				.array(z.object({ value: z.string().trim().min(1), label: z.string().trim().min(1) }))
+				.max(4)
+				.optional(),
+			// Alt text is required whenever there's a cover (section 5.3).
+			cover: z
+				.object({
+					src: image(),
+					alt: z.string().trim().min(1, 'cover.alt must describe the image'),
+				})
+				.optional(),
+		})
+		.refine((study) => study.updated === undefined || study.updated >= study.date, {
+			path: ['updated'],
+			message: 'updated must not be earlier than date',
+		});
 }
 
 type ProjectSchema = ReturnType<typeof createProjectSchema<z.ZodType>>;

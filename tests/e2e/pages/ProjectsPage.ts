@@ -8,11 +8,17 @@ export class ProjectsPage extends SitePage {
 	readonly projectCards: Locator;
 	/** Title links of the cards, in page order (each card's heading is a link). */
 	readonly projectTitleLinks: Locator;
+	/** The section under the cards on how every project here is built. */
+	readonly howBuilt: Locator;
+	/** The link in that section to the Agent Skills Kit case study. */
+	readonly howBuiltKitLink: Locator;
 
 	constructor(page: Page) {
 		super(page);
 		this.projectCards = this.main.getByRole('article');
 		this.projectTitleLinks = this.projectCards.getByRole('heading').getByRole('link');
+		this.howBuilt = this.main.getByRole('region', { name: 'How these projects are built' });
+		this.howBuiltKitLink = this.howBuilt.getByRole('link', { name: 'Agent Skills Kit' });
 	}
 
 	async open(): Promise<Response | null> {
@@ -39,6 +45,16 @@ export class ProjectsPage extends SitePage {
 	/** The screenshot on the card for `title`, found by its alt text. */
 	cardCover(title: string, alt: string): Locator {
 		return this.projectCard(title).getByRole('img', { name: alt, exact: true });
+	}
+
+	/** The status and tags on the card for `title`, in page order. */
+	cardStatusAndTags(title: string): Locator {
+		return this.projectCard(title).getByRole('list', { name: 'Status and tags' }).getByRole('listitem');
+	}
+
+	/** The key figures on the card for `title`, in page order. None when the study has none. */
+	cardFigures(title: string): Locator {
+		return this.projectCard(title).getByRole('list', { name: 'Key figures' }).getByRole('listitem');
 	}
 
 	/**

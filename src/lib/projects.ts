@@ -1,5 +1,11 @@
 import type { ProjectFrontmatter } from './project-schema';
 
+/**
+ * The id of the projects page's section on how every project is built. Case studies link to it
+ * from Markdown, which can't import this: an e2e test checks their links against it.
+ */
+export const howBuiltSectionId = 'how-these-projects-are-built';
+
 // Minimal shape the helpers need, satisfied by both `CollectionEntry<'projects'>` and
 // plain test fixtures.
 export interface ProjectEntry {

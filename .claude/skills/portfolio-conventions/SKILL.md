@@ -24,9 +24,11 @@ leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
 
-Domain name/registrar, the web résumé PDF (without phone number or home town),
-a final headshot (`src/assets/headshot.jpg` is the owner's placeholder: strip metadata from
-any replacement, and crop out logos). Analytics is opt-in and
+Domain name/registrar, and a final headshot (`src/assets/headshot.jpg` is the owner's
+placeholder: strip metadata from any replacement, and crop out logos). The web résumé is no
+longer pending: `public/resume.pdf` has been the owner's real résumé since 2026-12-12, without
+a phone number or home town. It does not follow the private original, so replace it only
+through the `publish-resume` skill. Analytics is opt-in and
 off by default, and waits only for the owner's decision. Until there's a domain, the site URL is
 the Cloudflare Pages `pages.dev` address (live since 2026-12-10).
 
@@ -79,15 +81,21 @@ dropped the handoff's 2–3 featured project cards on 2026-12-09: they repeated
 Frontmatter: `title`, `summary`, `date`, `role`, `tags` (list), `status` (`shipped` |
 `in-progress` | `concept`), `links` (optional repo/demo URLs), `order`
 (optional positive integer: pins a study's place on `/projects`, lowest first; the rest
-follow newest first; "How this site is tested" is 1), optional cover image. `featured`
+follow newest first; "How this site is tested" is 1), optional cover image, `updated`
+(optional date the facts were last checked), and `stats` (optional, up to four key figures
+shown in the page header; the first two also show on the card). `featured`
 was removed on 2026-12-09 with the home page's project cards. Invalid frontmatter must fail the build.
 
-Body sections (section 12, plus two the owner added on 2026-12-09): context, what it
-does (the features; skipped only for a study that isn't about an app), risk/problem,
-approach, featured test (a verbatim excerpt linked at a commit SHA), tools,
-findings/results, what you'd do next. Lead with outcomes; keep each study readable in a couple of
-minutes. Only personal/open-source/public/sanitized work — mark true status honestly
-(don't publish a case study for a concept as if it shipped).
+Body sections (section 12, as the owner revised them on 2026-12-09 and 2026-12-12): an
+outcome paragraph, context (which also names the tools: there is no Tools section), what it
+does (at most five bullets; skipped only for a study that isn't about an app), risk or
+problem, approach (ending with the project's CI checks and a link to the projects page's
+"How these projects are built" section, which holds the owner's AI-assisted workflow once, in
+his words), what the testing caught (three fixed findings), featured test (a verbatim excerpt linked at a commit
+SHA), and what's next. Counts appear once, in `stats`, not in the summary or the prose. Only
+personal/open-source/public/sanitized work — mark true status honestly (don't publish a case
+study for a concept as if it shipped). The `new-case-study` skill has the template and how to
+refresh a study.
 
 ## URLs and SEO (section 5.4)
 

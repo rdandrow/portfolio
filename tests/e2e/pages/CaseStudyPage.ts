@@ -6,11 +6,27 @@ import { SitePage } from './SitePage';
 export class CaseStudyPage extends SitePage {
 	readonly article: Locator;
 	readonly backToProjectsLink: Locator;
+	/** The line above the title: role, status, date, and the date last updated. */
+	readonly details: Locator;
+	/** The key figures under the summary. Absent when the study has none. */
+	readonly figures: Locator;
+	/** Each figure's value ("832"), in page order. */
+	readonly figureValues: Locator;
+	/** Each figure's label ("unit and component tests"), in page order. */
+	readonly figureLabels: Locator;
+	/** The link from a study to the projects page's account of how they're all built. */
+	readonly howBuiltLink: Locator;
 
 	constructor(page: Page) {
 		super(page);
 		this.article = this.main.getByRole('article');
 		this.backToProjectsLink = this.main.getByRole('link', { name: 'Back to projects' });
+		// A line of plain text with no role or name of its own, so it has a test id.
+		this.details = this.article.getByTestId('study-details');
+		this.figures = this.article.getByRole('region', { name: 'Key figures' });
+		this.figureValues = this.figures.getByRole('definition');
+		this.figureLabels = this.figures.getByRole('term');
+		this.howBuiltLink = this.article.getByRole('link', { name: 'how these projects are built' });
 	}
 
 	/** Opens a case study by its route (`CaseStudyData.route` from data/routes.ts). */
