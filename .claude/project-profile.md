@@ -43,6 +43,11 @@ doesn't render, it's a build-time or markup issue.
   and never copy it into a worktree. A server started from the worktree takes the next
   free port, so give it an explicit `--port` outside 4321 to 4323 (dev, e2e, LHCI), and
   check `npx astro dev status` / `npx astro preview status` first.
+- **Content schema changes don't reach the dev server.** After adding a field to
+  `src/lib/project-schema.ts`, `npm run dev` kept serving case studies without it, through
+  restarts, `npx astro sync --force`, and touching `src/content.config.ts` (seen 2026-12-12,
+  cause not found). `npm run build` picks it up, so review such a change with
+  `npm run build && npm run preview`, and rebuild after each edit.
 - **Quirks:** Tailwind classes only apply if the layout in use imports
   `src/styles/global.css`. Keep that import in any new layout.
 

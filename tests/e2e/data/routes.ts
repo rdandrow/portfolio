@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { parse as parseYaml } from 'yaml';
 
+import { formatDate, statusLabel } from '../../../src/lib/format';
+import type { ProjectStatus } from '../../../src/lib/project-schema';
+import { howBuiltSectionId } from '../../../src/lib/projects';
 import { canonicalUrl } from '../../../src/lib/seo';
 import { site } from '../../../src/lib/site';
 
@@ -18,6 +21,15 @@ export interface CaseStudyData {
 	date: Date;
 	order?: number;
 	coverAlt?: string;
+	tags: string[];
+	/** The status as pages show it ("In progress"), from the site's own helper. */
+	statusLabel: string;
+	/** The line above the title, as the page shows it: role, status, date, and any updated date. */
+	detailsText: string;
+	/** `["Figures as of December 12, 2026."]` when the study has figures and an updated date, else empty. */
+	figuresDateTexts: string[];
+	/** Key figures, in frontmatter order. Empty when the study has none. */
+	stats: { value: string; label: string }[];
 }
 
 interface Frontmatter {
@@ -25,6 +37,19 @@ interface Frontmatter {
 	date?: unknown;
 	order?: unknown;
 	cover?: { alt?: unknown };
+	tags?: unknown;
+	status?: unknown;
+	role?: unknown;
+	updated?: unknown;
+	stats?: unknown;
+}
+
+function readStats(stats: unknown): CaseStudyData['stats'] {
+	if (!Array.isArray(stats)) return [];
+	return stats.map((stat: { value?: unknown; label?: unknown }) => ({
+		value: String(stat.value).trim(),
+		label: String(stat.label).trim(),
+	}));
 }
 
 /** Parses a Markdown file's YAML frontmatter with a real YAML parser (quotes, escapes, block scalars, flow maps). */
@@ -41,6 +66,8 @@ export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 	.map((file) => {
 		const data = readFrontmatter(file);
 		const slug = file.replace(/\.md$/, '');
+		const updated = data.updated === undefined ? undefined : new Date(data.updated as string | number | Date);
+		const stats = readStats(data.stats);
 		return {
 			slug,
 			route: `/projects/${slug}`,
@@ -49,6 +76,16 @@ export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 			date: new Date(data.date as string | number | Date),
 			order: typeof data.order === 'number' ? data.order : undefined,
 			coverAlt: typeof data.cover?.alt === 'string' ? data.cover.alt.trim() : undefined,
+			tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+			statusLabel: statusLabel(data.status as ProjectStatus),
+			detailsText: [
+				String(data.role),
+				statusLabel(data.status as ProjectStatus),
+				formatDate(new Date(data.date as string | number | Date)),
+				...(updated ? [`Updated ${formatDate(updated)}`] : []),
+			].join(' · '),
+			figuresDateTexts: updated && stats.length > 0 ? [`Figures as of ${formatDate(updated)}.`] : [],
+			stats,
 		};
 	});
 
@@ -62,6 +99,9 @@ export const expectedListingOrder = caseStudies.toSorted(
 	(a, b) =>
 		(a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) || b.date.getTime() - a.date.getTime(),
 );
+
+/** Where every case study points for how the projects are built: a section of the projects page. */
+export const howBuiltHref = `/projects#${howBuiltSectionId}`;
 
 /** The case study the home page highlights: how this site is tested. */
 export const testingCaseStudyRoute = '/projects/how-this-site-is-tested';

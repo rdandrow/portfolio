@@ -2,6 +2,16 @@
 title: Agent Skills Kit
 summary: Shared, versioned workflows for AI coding agents, with evals that prove the right skill loads and script tests on every change.
 date: 2026-11-28
+updated: 2026-12-12
+stats:
+  - value: '16'
+    label: skills in 5 plugins
+  - value: '37'
+    label: eval cases
+  - value: '1,129'
+    label: script-test cases
+  - value: '3'
+    label: projects using it daily
 role: Creator
 tags: [ai-agents, claude-code, test-automation, ci]
 status: in-progress
@@ -9,13 +19,14 @@ links:
   repo: https://github.com/rdandrow/agent-skills-kit
 cover:
   src: ./agent-skills-kit-cover.png
-  alt: Terminal output of the kit’s script tests, one line per script, each with a check mark and its number of passing cases
+  alt: Terminal output of the kit’s script tests, listing sixteen scripts, each with a check mark and its number of passing cases
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
 ---
 
-**Outcome:** one set of agent workflows drives the day-to-day work in this site's repo
-and in the QA Evidence Toolkit. That's five plugins with 16 skills and three read-only
-sub-agents. A lesson learned in one repo reaches the others through a versioned release.
+**Outcome:** one set of agent workflows drives the day-to-day work in my other
+projects: this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit), and
+[RD Blog](/projects/rd-blog). A lesson learned in one repo reaches the others through a
+versioned release.
 
 ## Context
 
@@ -31,25 +42,25 @@ The kit splits each skill in two:
 - **The facts live in each repo**, in a project profile: commands, ports, the base
   branch, where the plan lives, and tooling quirks.
 
+The checks are Bash scripts with their own tests, plus ShellCheck and actionlint, run
+by GitHub Actions on Linux and macOS, with a release tag for each plugin version.
+
 ## What it does
 
-A repo turns on the plugins it needs in its committed Claude Code settings, and its
-coding agent gets:
+A repo turns on the plugins it needs in its committed settings, and its coding agent
+gets:
 
-- **kit-dev:** set up and check the project profile, run the app and clean up after
-  it, execute a planned work item test-first from branch to pull request, wrap up a
-  session, and add a package to a monorepo.
-- **kit-testing:** review whether tests can actually fail (with a mutation script),
-  write and debug Playwright tests, and test against a real database.
+- **kit-dev:** run the app, and take a planned work item test-first from branch to
+  pull request.
+- **kit-testing:** review whether tests can actually fail, write and debug Playwright
+  tests, and test against a real database.
 - **kit-browser:** check a change in a real browser, in light and dark mode at desktop
   and phone width.
-- **kit-ci:** watch a pull request's checks and act on the result, change GitHub
-  Actions safely, run Lighthouse budgets, handle dependency upgrades, and adopt
-  stricter linters or type checks without blocking the repo.
-- **kit-agents:** hand audits, coverage mapping, and docs research to read-only
-  sub-agents, and verify what they find before using it.
-- **Upkeep:** `check-installs.sh` reports plugins that are missing or behind,
-  `check-profile.sh` finds profile lines a new release added, and a harvest step
+- **kit-ci:** watch a pull request's checks and act on the result, and change CI,
+  budgets, and dependencies safely.
+- **kit-agents:** hand audits and research to read-only sub-agents, and verify what
+  they find.
+- **Upkeep:** scripts report plugins that are missing or behind, and a harvest step
   brings general lessons from each repo back into the kit.
 
 ## Risk or problem
@@ -70,12 +81,36 @@ Agent instructions are code that nothing compiles:
   with `git checkout`, and pushing only with approval.
 - **Instructions are checked against the tool.** Each recommended command and flag is
   verified against the tool's help, docs, or source, or marked "unverified".
-- **Evals for skill selection:** 31 eval cases run with `claude plugin eval` and check
-  which skill an agent actually loads for a prompt, including cases that load two
-  plugins and assert the right one wins.
+- **Evals for skill selection:** cases run with `claude plugin eval` check which skill
+  an agent actually loads for a prompt, including cases that load two plugins and
+  assert the right one wins.
 - **A learning loop:** projects record lessons as they work. A harvest step brings the
   general ones back into the kit without project names, and a cleanup script tells
   each project which of its lessons landed.
+- **CI on every pull request:** ShellCheck, actionlint, a budget for skill descriptions,
+  and the script tests on Linux and macOS. A change to a plugin also runs that plugin's
+  evals before it's pushed.
+
+The kit is built the way it tells other projects to build, with AI coding agents under
+its own workflows: see [how these projects are built](/projects#how-these-projects-are-built).
+
+## What the testing caught
+
+- **Skills listed without their descriptions.** On a model with a 200,000-token
+  window, measuring showed that none of the kit's skills kept its description in the
+  agent's skill list, so nothing told the agent when to use them. One setting brought
+  them all back, and the README now says how to check a repo for it.
+- **A judge that failed correct answers.** Some evals are graded by a model. Measured
+  over 80 runs, the default judge marked 3 correct plans wrong. A stronger one marked
+  none wrong, and rejected all 20 plans written from deliberately reversed rules. The
+  evals now name their judge.
+- **Checks that skipped work without saying so.** A guard for untagged eval cases read
+  only one folder layout, so a nested case would have been skipped silently, and a case
+  with a missing field stopped the listing for every case after it. Both now fail out
+  loud.
+
+The scripts' own tests are checked the same way. In one change, 12 deliberate breaks
+were all caught, two of them only after the tests were improved.
 
 ## Featured test
 
@@ -122,21 +157,8 @@ The techniques: a negative assertion (`max: 0`) alongside the positive one, so a
 that loads both skills fails; and a prompt in a user's own words, not the skill's
 vocabulary.
 
-## Tools
-
-Bash, ShellCheck, actionlint, jq, `claude plugin eval`, and GitHub Actions: kit
-checks, script tests on macOS, and automatic release tags per plugin version.
-
-## Findings and results
-
-- 60 pull requests merged, each one through CI.
-- `check-installs.sh` catches the two silent failures in practice: a plugin enabled but
-  never installed in the repo, and an update command that reports "already at the
-  latest version" for a plugin that isn't installed at all.
-- Workflows such as test-first work steps, mutation checks for new tests, and CI
-  watching behave the same way in each repo that uses the kit.
-
 ## What's next
 
-- A path for promoting brand-new skills into the kit, not just lessons for existing
-  ones (an audit found the harvest handles the second well but not the first).
+- Offer the skill-listing setting when a project is first set up, so a model with a
+  smaller window is covered from the start.
+- Measure how often a request still loads a skill that is listed by name only.

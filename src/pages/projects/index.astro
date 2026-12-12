@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { sortForListing } from '../../lib/projects';
+import { howBuiltSectionId, sortForListing } from '../../lib/projects';
 
 const projects = sortForListing(await getCollection('projects'));
 ---
@@ -19,4 +19,26 @@ const projects = sortForListing(await getCollection('projects'));
 			</li>
 		))}
 	</ul>
+
+	{/* Said once here, and linked from every case study, so the studies don't each repeat it. */}
+	<section id={howBuiltSectionId} aria-labelledby="how-built-heading" class="mt-14 max-w-prose scroll-mt-8">
+		<h2 id="how-built-heading" class="text-2xl">
+			How these projects are built
+		</h2>
+		<p class="mt-4">
+			These projects are built with AI coding agents working under the{' '}
+			<a href="/projects/agent-skills-kit" class="link">
+				Agent Skills Kit
+			</a>
+			's workflows. Each change starts from an implementation plan with goals, constraints, and acceptance criteria,
+			which I review before any code is written. The work is test-first: a failing test, then the code. Before a commit,
+			the change goes through a guided code review, manual testing, and browser or end-to-end checks where they apply,
+			and each new test is broken on purpose to prove it can fail.
+		</p>
+		<p class="mt-4">
+			Before a pull request is opened, a second AI model, different from the one that wrote the code, audits the change
+			independently, which catches problems the first review misses. In the pull request, the project's CI checks must
+			pass, and I merge only after reading the code myself.
+		</p>
+	</section>
 </BaseLayout>

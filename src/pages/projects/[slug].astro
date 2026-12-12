@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { getImage, Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, toIsoDate } from '../../lib/format';
+import { formatDate, statusLabel, toIsoDate } from '../../lib/format';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, summary, role, status, date, tags, links, cover } = project.data;
+const { title, summary, role, status, date, updated, stats, tags, links, cover } = project.data;
 const { Content } = await render(project);
 
 // Use the cover as this page's share image. JPEG for the widest social-preview
@@ -46,8 +46,14 @@ const projectLinks = [
 	{/* max-w-2xl is the text column: the body below, its headings, and the back link share it. */}
 	<article>
 		<div class="mx-auto max-w-2xl">
-			<p class="text-sm text-muted">
-				{role} &middot; {status} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+			<p class="text-sm text-muted" data-testid="study-details">
+				{role} &middot; {statusLabel(status)} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+				{updated && (
+					<Fragment>
+						{' '}
+						&middot; Updated <time datetime={toIsoDate(updated)}>{formatDate(updated)}</time>
+					</Fragment>
+				)}
 			</p>
 			<h1 class="page-title mt-3">{title}</h1>
 			<p class="mt-4 text-lg max-w-prose">{summary}</p>
@@ -56,6 +62,23 @@ const projectLinks = [
 					<li class="tag">{tag}</li>
 				))}
 			</ul>
+			{/* The study's key figures, stated once here so the prose doesn't repeat them. */}
+			{stats && stats.length > 0 && (
+				<section aria-label="Key figures" class="mt-6 rounded-md border border-line bg-surface p-5">
+					<dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+						{stats.map((stat) => (
+							// The label is the term and comes first in the markup; `order` shows the value above it.
+							<div class="flex flex-col">
+								<dt class="order-2 text-sm leading-snug text-muted">{stat.label}</dt>
+								<dd class="font-display text-2xl font-bold tracking-tight text-accent">{stat.value}</dd>
+							</div>
+						))}
+					</dl>
+					{updated && (
+						<p class="mt-4 border-t border-line pt-3 text-sm text-muted">Figures as of {formatDate(updated)}.</p>
+					)}
+				</section>
+			)}
 			{projectLinks.length > 0 && (
 				<ul class="mt-4 flex flex-wrap gap-4">
 					{projectLinks.map((link) => (

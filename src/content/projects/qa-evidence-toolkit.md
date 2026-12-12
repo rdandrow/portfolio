@@ -1,7 +1,17 @@
 ---
 title: QA Evidence Toolkit
-summary: A desktop toolkit that turns two screenshots into an annotated, side-by-side bug image, backed by 547 unit and component tests and Playwright checks that compare exported pixels with the screen.
+summary: A desktop app that turns up to four screenshots into one annotated, side-by-side image for a bug report, with Playwright checks that compare the exported pixels with the screen.
 date: 2026-11-18
+updated: 2026-12-12
+stats:
+  - value: '832'
+    label: unit and component tests
+  - value: '58'
+    label: Playwright end-to-end tests
+  - value: '16'
+    label: desktop-app tests on macOS
+  - value: '99%'
+    label: statement coverage
 role: Creator
 tags: [playwright, typescript, canvas-testing, ci]
 status: in-progress
@@ -9,14 +19,14 @@ links:
   repo: https://github.com/rdandrow/qa-evidence-toolkit
 cover:
   src: ./qa-evidence-toolkit-cover.png
-  alt: Splitshot comparing an Expected and an Actual screenshot side by side, with red rectangles drawn around the two differences in the Actual image
+  alt: The Compare app showing three screenshots side by side, labelled Design, iOS, and Android, with a numbered red rectangle around the difference in each of the last two
 # TODO(user): drafted from the repo's README, plan, and git history only; edit the voice to sound like you.
 ---
 
-**Outcome:** the first module, Compare (Splitshot), is working end to end. Paste two
-screenshots, line them up, mark the differences, and export one PNG for a bug ticket.
-Behind it are 547 unit and component tests, six Playwright specs, and two CI checks that
-must pass before anything merges.
+**Outcome:** the first module, Compare (Splitshot), works end to end as a macOS desktop
+app. Paste up to four screenshots, line them up, mark the differences, and export one
+PNG for a bug ticket. Every change runs through unit tests, Playwright against the
+production build, and a run of the desktop app itself.
 
 ## Context
 
@@ -25,32 +35,28 @@ can act on it, and working out why automated tests fail intermittently. Most too
 cover one of them. The QA Evidence Toolkit connects them with three modules, Compare,
 Report, and Triage, that share one evidence model, a `Finding`.
 
-It's a TypeScript monorepo (npm workspaces) with a Vite, React, and Konva desktop app
-and a shared `core` package.
+It's a TypeScript monorepo (npm workspaces): a Vite, React, and Konva app with Zustand
+state, in an Electron shell, and a shared `core` package. It's tested with Vitest and
+Testing Library, and Playwright with axe.
 
 ## What it does
 
 Compare (Splitshot), the first module, works today:
 
-- **Intake:** paste, drag and drop, or choose two screenshots. A file that isn't an
-  image, can't be decoded, or has no width or height is rejected, with the reason
-  shown.
-- **Normalize:** line the images up by matching height or width, fitting with
-  letterboxing, or stretching.
-- **Annotate:** rectangles, ellipses, arrows, freehand lines, text, and numbered
-  markers. Shapes can be selected, moved, resized, and deleted, and they stay on their
-  image when the layout changes.
-- **Label:** each image has an editable label ("Expected" and "Actual" to start),
-  drawn on the canvas so it's part of the export.
-- **Undo and redo:** up to 100 steps, with keyboard shortcuts and a panel that lists
-  them.
-- **Export:** save the comparison as a PNG or copy it to the clipboard, at full
-  resolution and without selection handles.
-- **Hand off the evidence:** it builds a validated `Finding` record from the
-  comparison, for the Report module to read.
+- **Intake:** paste, drag and drop, or choose two to four screenshots. Anything that
+  isn't a usable image is rejected, with the reason shown.
+- **Line up and annotate:** match the images by height or width, then mark them with
+  rectangles, arrows, text, and numbered markers. Shapes stay on their image when the
+  layout changes.
+- **Label, undo, redo:** each image has an editable label drawn into the picture, and
+  up to 100 steps can be undone.
+- **Export:** one PNG, saved or copied to the clipboard, at full resolution and without
+  selection handles.
+- **Hand off the evidence:** it builds a validated `Finding` record for the Report
+  module to read.
 
 Planned: **Report**, which turns evidence into a redacted, Jira-ready bug report, and
-**Triage**, which finds flaky tests and clusters CI failures from test results.
+**Triage**, which finds flaky tests and clusters CI failures.
 
 ## Risk or problem
 
@@ -77,6 +83,30 @@ A tool that produces bug evidence has to be trustworthy itself:
   screenshot of the canvas, pixel for pixel.
 - **Every new test gets a mutation check:** break the behavior it claims to cover and
   confirm it fails.
+- **CI on every pull request:** lint, type check, unit and component tests, and build;
+  Playwright end to end; and the desktop app on macOS. A ruleset on `main` requires the
+  first two to merge.
+
+Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-kit)'s workflows: see
+[how these projects are built](/projects#how-these-projects-are-built).
+
+## What the testing caught
+
+- **A security check that passed with the policy removed.** The desktop app's network
+  check stayed green when the security policy it was meant to prove was taken out.
+  Breaking the code on purpose exposed it, and the test was strengthened until removing
+  the policy fails it.
+- **An export that could cut off markup.** With up to four images, annotations in the
+  label band could be clipped from the exported PNG, and markup on a removed panel was
+  left off the canvas. A review of that change caught both before merge, and each was
+  fixed and given a test.
+- **A race the green runs hadn't shown.** The Playwright specs read the display scale
+  as soon as the canvas appeared, before the app had published it. They passed, by
+  timing. The page object now waits until the canvas is on screen at the size the state
+  reports.
+
+Every new test is broken on purpose before it's trusted. In the export work, 23
+deliberate breaks were all caught, one of them only after a test was tightened.
 
 ## Featured test
 
@@ -127,23 +157,7 @@ test-only reader, which only the end-to-end build includes, and waits on that st
 with `expect.poll` instead of sleeping. And it allows zero pixel difference, with a
 comment that says what to do if a browser ever differs.
 
-## Tools
-
-TypeScript, React, Konva, Zustand, Vitest with Testing Library, Playwright with axe,
-oxlint, and GitHub Actions with SHA-pinned actions and Dependabot.
-
-## Findings and results
-
-- The audit's vacuous tests (a default that wasn't really checked, an app shell tested
-  without its main view) were fixed, and "a test must be able to fail" became a rule
-  in the plan.
-- The audit also mapped every canvas behavior with no unit test to a Playwright spec.
-  Removing any of those behaviors now fails a spec.
-- CI blocks merges on two checks, "Lint, typecheck, test, build" and "End-to-end
-  (Playwright)", with a ruleset on `main`.
-
 ## What's next
 
-- Multi-image comparisons and a UI polish pass for Compare.
-- An Electron shell with a Playwright smoke test on a macOS runner.
 - The Report and Triage modules, both reading the same `Finding`.
+- Packaging: the desktop app runs from source for now, and isn't packaged or signed.

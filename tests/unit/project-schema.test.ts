@@ -92,4 +92,64 @@ describe('project schema', () => {
 		const result = projectSchema.safeParse({ ...validEntry, date: 'not-a-date' });
 		expect(result.success).toBe(false);
 	});
+
+	// The page header shows when a study's facts were last checked, and its key figures, so
+	// the prose doesn't repeat counts that go stale.
+	it('accepts the date the study was last updated', () => {
+		const result = projectSchema.safeParse({ ...validEntry, updated: '2026-12-12' });
+		expect(result.success).toBe(true);
+		expect(result.data?.updated).toEqual(new Date('2026-12-12'));
+	});
+
+	it('accepts an update on the day the study is dated', () => {
+		const result = projectSchema.safeParse({ ...validEntry, updated: validEntry.date });
+		expect(result.success).toBe(true);
+	});
+
+	it('compares calendar days, so an update on the same day as a timed date is accepted', () => {
+		const result = projectSchema.safeParse({
+			...validEntry,
+			date: '2026-12-12T09:00:00Z',
+			updated: '2026-12-12',
+		});
+		expect(result.success).toBe(true);
+	});
+
+	it('rejects an update dated before the study itself', () => {
+		const result = projectSchema.safeParse({ ...validEntry, updated: '2026-11-22' });
+		expect(result.success).toBe(false);
+	});
+
+	it('rejects an unparseable updated date', () => {
+		const result = projectSchema.safeParse({ ...validEntry, updated: 'last week' });
+		expect(result.success).toBe(false);
+	});
+
+	it('accepts up to four key figures, each a value and a label', () => {
+		const stats = [
+			{ value: '832', label: 'unit and component tests' },
+			{ value: '58', label: 'end-to-end tests' },
+			{ value: '16', label: 'desktop-app tests' },
+			{ value: '99%', label: 'statement coverage' },
+		];
+		const result = projectSchema.safeParse({ ...validEntry, stats });
+		expect(result.success).toBe(true);
+		expect(result.data?.stats).toEqual(stats);
+	});
+
+	it('rejects a fifth key figure', () => {
+		const stats = Array.from({ length: 5 }, (_, index) => ({ value: String(index), label: 'tests' }));
+		const result = projectSchema.safeParse({ ...validEntry, stats });
+		expect(result.success).toBe(false);
+	});
+
+	it.each([
+		{ value: '', label: 'tests' },
+		{ value: '832', label: '   ' },
+		{ value: 832, label: 'tests' },
+		{ label: 'tests' },
+	])('rejects the key figure %j', (stat) => {
+		const result = projectSchema.safeParse({ ...validEntry, stats: [stat] });
+		expect(result.success).toBe(false);
+	});
 });

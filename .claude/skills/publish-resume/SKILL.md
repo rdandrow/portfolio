@@ -99,20 +99,19 @@ git status --short    # exactly one line: M public/resume.pdf
 
 Nothing else from the scratchpad is ever added.
 
-## 6. Tests and the placeholder's leftovers
+## 6. Tests and the mentions elsewhere
 
 - `tests/e2e/pages.spec.ts` checks that `/resume.pdf` is served as a PDF and that the
-  Home and About links point to it. Those keep passing. The comment there says the
-  file "stays a placeholder until the owner supplies it": update the comment.
-- The résumé is listed as still owed in several places. Run
-  `git grep -n -i -e resume -e résumé` over the whole repo and fix or confirm every
-  hit, among them the pending-items paragraph in the `portfolio-conventions` skill,
-  the README, and `docs/TESTING.md`.
+  Home and About links point to it. Those keep passing, and no test reads the PDF's
+  text: this skill's scan is the only check on what it says.
+- The first real résumé replaced a placeholder on 2026-12-12, and the docs were
+  updated then. On a later run, still search for anything the change makes untrue:
+  `git grep -n -i -e resume -e résumé` over the whole repo, and fix or confirm every
+  hit, among them the `portfolio-conventions` skill, the README, and `docs/TESTING.md`.
 - Two lists are outside the repo's tracked files: the launch checklist in the
   gitignored handoff (main checkout only), and the owner's auto-memory entry for
-  launch items, which reminds them at the start of each session. Tell the owner the
-  handoff item is done, and update the memory entry, or the next session asks for a
-  résumé that is already live.
+  launch items, which reminds them at the start of each session. Keep both in step
+  with what is published.
 - Run the profile's baseline. Lighthouse does not audit the PDF.
 
 ## 7. Pull request and after
@@ -125,8 +124,8 @@ the pull request only with the owner's OK. In the PR body:
   removed text
 - leave an unticked item for the owner: open the PDF and click each link in it
 
-After the merge deploys, download the live file once and confirm it is the new one,
-not the one-page placeholder.
+After the merge deploys, download the live file once and confirm it is the new one:
+compare its size with the file you built.
 
 ## When things change later
 
