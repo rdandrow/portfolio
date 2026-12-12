@@ -50,6 +50,8 @@
     "ask": [
       "Bash(git push)",
       "Bash(git push *)",
+      "Bash(git -C * push)",
+      "Bash(git -C * push *)",
       "Bash(gh pr create *)",
       "Bash(gh pr edit *)",
       "Bash(gh pr merge *)",
@@ -70,5 +72,6 @@
         "repo": "rdandrow/agent-skills-kit"
       }
     }
-  }
+  },
+  "skillListingBudgetFraction": 0.03
 }
