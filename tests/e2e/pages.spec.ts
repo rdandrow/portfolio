@@ -173,46 +173,27 @@ test.describe('case studies', () => {
 	// Guards the loops below: with no study carrying them, they would check nothing.
 	test('at least one case study has key figures and an updated date', () => {
 		expect(caseStudies.some((study) => study.stats.length > 0)).toBe(true);
-		expect(caseStudies.some((study) => study.updatedText)).toBe(true);
+		expect(caseStudies.some((study) => study.figuresDateTexts.length > 0)).toBe(true);
 	});
 
+	// One test per study whatever its frontmatter holds, so adding or removing a field never
+	// changes how many tests there are (the home page shows that count).
 	for (const study of caseStudies) {
-		test(`${study.route} shows its status in plain words`, async ({ caseStudyPage }) => {
+		test(`${study.route} shows its role, status in plain words, date, and any updated date`, async ({
+			caseStudyPage,
+		}) => {
 			await caseStudyPage.open(study.route);
 
-			await expect(caseStudyPage.details).toContainText(study.statusLabel);
+			await expect(caseStudyPage.details).toHaveText(study.detailsText);
 		});
 
-		test(`${study.route} lists its key figures, if it has any`, async ({ caseStudyPage }) => {
+		test(`${study.route} lists its key figures and dates them, if it has any`, async ({ caseStudyPage }) => {
 			await caseStudyPage.open(study.route);
 
 			await expect(caseStudyPage.figureValues).toHaveText(study.stats.map((stat) => stat.value));
 			await expect(caseStudyPage.figureLabels).toHaveText(study.stats.map((stat) => stat.label));
+			await expect(caseStudyPage.figuresDate).toHaveText(study.figuresDateTexts);
 			await expect(caseStudyPage.figures).toHaveCount(study.stats.length > 0 ? 1 : 0);
-		});
-	}
-
-	for (const study of caseStudies.filter((s) => s.updatedText)) {
-		test(`${study.route} shows when it was last updated`, async ({ caseStudyPage }) => {
-			await caseStudyPage.open(study.route);
-
-			await expect(caseStudyPage.details).toContainText(study.updatedText!);
-		});
-	}
-
-	for (const study of caseStudies.filter((s) => s.figuresAsOfText && s.stats.length > 0)) {
-		test(`${study.route} dates its key figures`, async ({ caseStudyPage }) => {
-			await caseStudyPage.open(study.route);
-
-			await expect(caseStudyPage.figures).toContainText(study.figuresAsOfText!);
-		});
-	}
-
-	for (const study of caseStudies.filter((s) => !s.updatedText)) {
-		test(`${study.route} shows no updated date`, async ({ caseStudyPage }) => {
-			await caseStudyPage.open(study.route);
-
-			await expect(caseStudyPage.details).not.toContainText('Updated');
 		});
 	}
 

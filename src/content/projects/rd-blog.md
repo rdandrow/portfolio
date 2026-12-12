@@ -16,7 +16,7 @@ status: in-progress
 links:
   repo: https://github.com/rdandrow/rd-blog
 cover:
-  src: ./rd-blog-cover.jpg
+  src: ./rd-blog-cover.png
   alt: RD Blog home page with demo content, showing the heading Curiously Testing above two featured posts with photos
 # TODO(user): drafted from the repo's README, docs, roadmap, and CI runs only; edit the voice to sound like you.
 ---
@@ -85,7 +85,7 @@ Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-
   posts and view any draft, and its test asserted exactly that, scoring 100% under
   mutation testing. Mutation testing proves a test pins behavior, not that the behavior
   is right. The test was rewritten against what the product should do, and the policy
-  now limits creating to admins and drafts to their author.
+  now limits creating to admins, and drafts to their author and the master admin.
 - **A lint gate that could never fail.** CI ran the formatters and linters in write
   mode and threw the result away, and about 110 PHP files had drifted. CI now runs them
   check-only, and type checks and static analysis are gated too.

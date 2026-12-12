@@ -106,6 +106,15 @@ describe('project schema', () => {
 		expect(result.success).toBe(true);
 	});
 
+	it('compares calendar days, so an update on the same day as a timed date is accepted', () => {
+		const result = projectSchema.safeParse({
+			...validEntry,
+			date: '2026-12-12T09:00:00Z',
+			updated: '2026-12-12',
+		});
+		expect(result.success).toBe(true);
+	});
+
 	it('rejects an update dated before the study itself', () => {
 		const result = projectSchema.safeParse({ ...validEntry, updated: '2026-11-22' });
 		expect(result.success).toBe(false);

@@ -93,8 +93,8 @@ The full list, with fixes, is in the repository's testing notes. The most instru
 
 - **A navigation bug that only existed in the production build.** The "current page"
   highlight worked in development, but a build setting changed the page paths, so in
-  the built site it silently never matched. A new navigation test caught it, and the
-  browser tests have run against the production build ever since.
+  the built site it silently never matched. A new navigation test caught it. The fix was
+  written test-first: one path normalizer, which the canonical URL builder now uses too.
 - **Budgets that let regressions through.** Breaking the page on purpose showed that
   one contrast failure still scored exactly 95 on accessibility, which passes a budget
   of 95. That audit is now a hard failure of its own, not left to the score.

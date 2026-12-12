@@ -26,7 +26,9 @@
 	/*
 	 * The plain backing every case study cover is composed on, and the color behind a cover
 	 * on its card, so the picture can sit whole in a card of any height with no visible edge.
-	 * It has no dark override on purpose: it has to match the image files, which don't change.
+	 * It has no dark override on purpose: it follows the image files, which don't change. Image
+	 * encoding shifts their backing by a level or so per channel, which doesn't show; keep covers
+	 * as PNG so it stays that small.
 	 */
 	--color-cover-mat: #dfe8e1;
 }

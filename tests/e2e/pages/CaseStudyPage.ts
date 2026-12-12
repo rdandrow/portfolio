@@ -14,6 +14,8 @@ export class CaseStudyPage extends SitePage {
 	readonly figureValues: Locator;
 	/** Each figure's label ("unit and component tests"), in page order. */
 	readonly figureLabels: Locator;
+	/** The "Figures as of ..." line under the figures. Absent without figures or an updated date. */
+	readonly figuresDate: Locator;
 	/** The link from a study to the projects page's account of how they're all built. */
 	readonly howBuiltLink: Locator;
 
@@ -26,6 +28,7 @@ export class CaseStudyPage extends SitePage {
 		this.figures = this.article.getByRole('region', { name: 'Key figures' });
 		this.figureValues = this.figures.getByRole('definition');
 		this.figureLabels = this.figures.getByRole('term');
+		this.figuresDate = this.figures.getByText(/^Figures as of /);
 		this.howBuiltLink = this.article.getByRole('link', { name: 'how these projects are built' });
 	}
 

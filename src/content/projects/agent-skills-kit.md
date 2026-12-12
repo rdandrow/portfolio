@@ -23,7 +23,7 @@ cover:
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
 ---
 
-**Outcome:** one set of agent workflows drives the day-to-day work in three of my
+**Outcome:** one set of agent workflows drives the day-to-day work in my other
 projects: this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit), and
 [RD Blog](/projects/rd-blog). A lesson learned in one repo reaches the others through a
 versioned release.
@@ -97,9 +97,9 @@ its own workflows: see [how these projects are built](/projects#how-these-projec
 ## What the testing caught
 
 - **Skills listed without their descriptions.** On a model with a 200,000-token
-  window, measuring showed that none of the kit's 16 skills kept its description in the
+  window, measuring showed that none of the kit's skills kept its description in the
   agent's skill list, so nothing told the agent when to use them. One setting brought
-  back all 16, and the README now says how to check a repo for it.
+  them all back, and the README now says how to check a repo for it.
 - **A judge that failed correct answers.** Some evals are graded by a model. Measured
   over 80 runs, the default judge marked 3 correct plans wrong. A stronger one marked
   none wrong, and rejected all 20 plans written from deliberately reversed rules. The

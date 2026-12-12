@@ -24,10 +24,10 @@ export interface CaseStudyData {
 	tags: string[];
 	/** The status as pages show it ("In progress"), from the site's own helper. */
 	statusLabel: string;
-	/** "Updated December 12, 2026", when the study says when it was last updated. */
-	updatedText?: string;
-	/** "Figures as of December 12, 2026.", shown under the key figures when both are present. */
-	figuresAsOfText?: string;
+	/** The line above the title, as the page shows it: role, status, date, and any updated date. */
+	detailsText: string;
+	/** `["Figures as of December 12, 2026."]` when the study has figures and an updated date, else empty. */
+	figuresDateTexts: string[];
 	/** Key figures, in frontmatter order. Empty when the study has none. */
 	stats: { value: string; label: string }[];
 }
@@ -39,6 +39,7 @@ interface Frontmatter {
 	cover?: { alt?: unknown };
 	tags?: unknown;
 	status?: unknown;
+	role?: unknown;
 	updated?: unknown;
 	stats?: unknown;
 }
@@ -65,6 +66,8 @@ export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 	.map((file) => {
 		const data = readFrontmatter(file);
 		const slug = file.replace(/\.md$/, '');
+		const updated = data.updated === undefined ? undefined : new Date(data.updated as string | number | Date);
+		const stats = readStats(data.stats);
 		return {
 			slug,
 			route: `/projects/${slug}`,
@@ -75,15 +78,14 @@ export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 			coverAlt: typeof data.cover?.alt === 'string' ? data.cover.alt.trim() : undefined,
 			tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
 			statusLabel: statusLabel(data.status as ProjectStatus),
-			updatedText:
-				data.updated === undefined
-					? undefined
-					: `Updated ${formatDate(new Date(data.updated as string | number | Date))}`,
-			figuresAsOfText:
-				data.updated === undefined
-					? undefined
-					: `Figures as of ${formatDate(new Date(data.updated as string | number | Date))}.`,
-			stats: readStats(data.stats),
+			detailsText: [
+				String(data.role),
+				statusLabel(data.status as ProjectStatus),
+				formatDate(new Date(data.date as string | number | Date)),
+				...(updated ? [`Updated ${formatDate(updated)}`] : []),
+			].join(' · '),
+			figuresDateTexts: updated && stats.length > 0 ? [`Figures as of ${formatDate(updated)}.`] : [],
+			stats,
 		};
 	});
 
