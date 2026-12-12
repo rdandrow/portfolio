@@ -4,11 +4,29 @@ import { site } from '../lib/site';
 
 // Skills from the résumé (supplied 2026-12-09), the owner directly (2026-12-10: Insomnia,
 // monitoring, Bedrock, Gemini, open-weight models, wallet brands, YubiKey), and the public repos
-// in the case studies, grouped by category: no ratings or bars.
+// in the case studies, grouped by category: no ratings or bars. Brought in line with the
+// résumé on 2026-12-12 (owner's decisions): the Testing group, Pest, Bash, and Charles Proxy
+// added; Sentry removed. Selenium, Jira, and Confluence are on the résumé but left off here.
+// The Blockchain and wallets group stays as it is (owner, 2026-12-12): don't trim it.
 const skillGroups = [
 	{
+		category: 'Testing',
+		skills: [
+			'Test strategy and planning',
+			'Manual testing',
+			'Exploratory test charters',
+			'Regression testing',
+			'API testing',
+			'End-to-end testing',
+			'Mobile testing (iOS and Android)',
+			'Cross-browser testing',
+			'WCAG accessibility testing',
+			'Performance testing',
+		],
+	},
+	{
 		category: 'Test automation',
-		skills: ['Playwright', 'Cypress', 'Maestro', 'WebdriverIO', 'k6', 'Vitest'],
+		skills: ['Playwright', 'Cypress', 'Maestro', 'WebdriverIO', 'k6', 'Vitest', 'Pest'],
 	},
 	{
 		category: 'AI-assisted engineering',
@@ -25,11 +43,11 @@ const skillGroups = [
 	},
 	{
 		category: 'Languages',
-		skills: ['TypeScript and JavaScript (Node)', 'Ruby (Rails)', 'PHP (Laravel)', 'Python', 'SQL'],
+		skills: ['TypeScript and JavaScript (Node)', 'Ruby (Rails)', 'PHP (Laravel)', 'Python', 'Bash', 'SQL'],
 	},
 	{
 		category: 'API and data',
-		skills: ['REST', 'GraphQL', 'Postman', 'Bruno', 'Insomnia', 'PostgreSQL', 'Proxyman'],
+		skills: ['REST', 'GraphQL', 'Postman', 'Bruno', 'Insomnia', 'PostgreSQL', 'Proxyman', 'Charles Proxy'],
 	},
 	{
 		category: 'CI/CD and cloud',
@@ -46,7 +64,7 @@ const skillGroups = [
 	},
 	{
 		category: 'Monitoring and analytics',
-		skills: ['Datadog', 'Sentry', 'Google Analytics', 'Production alerts'],
+		skills: ['Datadog', 'Google Analytics', 'Production alerts'],
 	},
 	{
 		category: 'Test management and devices',
@@ -65,15 +83,8 @@ const skillGroups = [
 		],
 	},
 	{
-		category: 'Process',
-		skills: [
-			'Risk-based testing',
-			'Exploratory test charters',
-			'Shift-left testing',
-			'WCAG accessibility testing',
-			'Release management',
-			'Hiring and mentoring',
-		],
+		category: 'Process and leadership',
+		skills: ['Risk-based testing', 'Shift-left testing', 'Release management', 'Hiring and mentoring'],
 	},
 ];
 ---
