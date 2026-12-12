@@ -48,3 +48,33 @@ format (no ID) are still read; they get IDs when a harvest's report is applied.
   Safari has one). Evidence: a redesign widened a page but left `sizes` at 36rem, so
   every cover was stretched from 800 to 1048 px while the existing width test passed;
   the new check then found two source images too small for a 2x screen.
+- KC-4 [open] 2026-12-12 (kit-dev:work-step): Step 3 should create the branch with
+  `git switch -c <name> --no-track <remote>/<base>`. Without `--no-track`, a branch cut
+  from a remote-tracking ref takes the base branch as its upstream: `git status` then
+  reports it against the base, and a bare `git push` either fails with a name mismatch
+  or, with `push.default=upstream`, pushes to the base. Push with `-u <remote> <name>`.
+  Evidence: PR #33's branch was cut with `git switch -c chore/linkedin-url origin/main`
+  and came up "set up to track 'origin/main'"; the upstream had to be unset by hand.
+- KC-5 [open] 2026-12-12 (kit-dev:work-step): When a change sets or edits a link to a
+  site that refuses automated requests (LinkedIn answers 999; some sites answer 401, 403,
+  or 429), no gate can tell a right address from a wrong one: link checkers count the
+  refusal as "blocked", not "broken", and tests compare the page with the same constant.
+  Step 5 should say so: ask the user to open the link in a logged-out browser window,
+  and leave that as an unticked item in the PR until they have. Evidence: PR #33 changed
+  one such link; format, lint, unit, e2e, and CI were all green, and only `/code-review`
+  pointed out that nothing had checked the address.
+- KC-6 [open] 2026-12-12 (kit-dev:work-step): Before offering the user options that
+  must meet a measurable limit (a page count, a line that must not wrap, a size or
+  performance budget), measure each option with the tool that enforces the limit, and
+  only then say which fit. Estimating reads as fact and is often wrong at the margin.
+  Evidence: in one session of document edits, wording was proposed as fitting and then
+  ran a word over, and a change was said to need an extra line that it did not, several
+  times, until a script measured every option before it was shown.
+- KC-7 [open] 2026-12-12 (new: kit-dev:publish-derived-file): A procedure for publishing
+  a file built from a private source into a public repo: confirm it is final, build the
+  public copy in the scratchpad and never in the repo, remove what must not ship, scan
+  the result against a list kept with the private source (so the public repo never holds
+  the private names), read it once as a stranger, replace exactly one tracked file, and
+  check the live copy after deploy. Local skill: .claude/skills/publish-resume/.
+  Evidence: this repo tracks one public PDF made from a private document, with a CI step
+  that fails on any other PDF; the scan list found the two lines it should on a first run.
