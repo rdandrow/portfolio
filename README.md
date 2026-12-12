@@ -160,8 +160,9 @@ on private repositories.
 - **Case studies:** one Markdown file each in `src/content/projects/`. The filename is
   the URL slug. Invalid frontmatter fails the build. Tests and Lighthouse pick up new
   case studies automatically.
-- **Résumé:** replace `public/resume.pdf`. Remove your phone number and home address
-  from the web version first.
+- **Résumé:** `public/resume.pdf` is the public copy, with no phone number or home
+  address. It is built from a private original kept outside the repo, so it has to be
+  replaced by hand when that changes (`.claude/skills/publish-resume/` has the steps).
 - **SEO:** every page passes a title and a unique description to `BaseLayout`, which
   builds the canonical URL, Open Graph, and Twitter card tags via `src/lib/seo.ts`. The
   home page also carries JSON-LD `Person` markup (name, role, and social profiles from
