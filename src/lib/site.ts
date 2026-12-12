@@ -16,7 +16,7 @@ export const site = {
 	resumePath: '/resume.pdf',
 	social: {
 		github: 'https://github.com/rdandrow',
-		linkedin: 'https://www.linkedin.com/in/ryan-dandrow-540b60a3/',
+		linkedin: 'https://www.linkedin.com/in/ryan-dandrow',
 	},
 } as const;
 
