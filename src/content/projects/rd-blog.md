@@ -2,14 +2,16 @@
 title: RD Blog
 summary: A full-stack blog platform with mandatory two-factor login, role-based publishing, and social features, built on Laravel 12, Vue 3, and PostgreSQL, with a test suite audited by mutation testing.
 date: 2025-11-11
-updated: 2026-12-12
+updated: 2026-12-14
 stats:
-  - value: '1,148'
+  - value: '1,100+'
     label: backend tests (Pest)
-  - value: '1,848'
+  - value: '1,800+'
     label: frontend tests (Vitest)
-  - value: '5,147'
+  - value: '5,000+'
     label: backend assertions
+  - value: '100%'
+    label: mutation score on the authorization policy
 role: Creator
 tags: [laravel, vue, postgresql, pest]
 status: in-progress
@@ -70,7 +72,8 @@ does, not what it should do.
   that pass even when the code is broken.
 - **Every bug fixed test-first:** a failing test that shows the bug, then the fix.
 - **CI on every pull request:** code style, lint, type checks, PHPStan, a dependency
-  audit, and the Pest and Vitest suites.
+  audit, the Pest and Vitest suites, and mutation testing of the classes the pull request
+  changes (reported, not required).
 
 Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-kit)'s workflows: see
 [how these projects are built](/projects#how-these-projects-are-built).

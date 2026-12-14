@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { howBuiltSectionId, sortForListing } from '../../lib/projects';
+import { howBuiltSectionId, sortForListing, workflowSteps } from '../../lib/projects';
 
 const projects = sortForListing(await getCollection('projects'));
 ---
@@ -12,7 +12,27 @@ const projects = sortForListing(await getCollection('projects'));
 	description="Case studies showing QA thinking: risk, approach, artifacts, findings, and outcomes."
 >
 	<h1 class="page-title">Projects</h1>
-	<ul class="mt-8 flex flex-col gap-6">
+
+	<section aria-labelledby="workflow-heading" class="mt-6 rounded-md border border-line bg-surface p-6">
+		<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3.5 font-display text-[0.92rem] font-bold tracking-tight">
+			<h2 id="workflow-heading">Every project's workflow</h2>
+			<a href={`#${howBuiltSectionId}`} class="link font-sans font-normal">
+				How these projects are built ↓
+			</a>
+		</div>
+		<ol class="mt-4 grid gap-x-10 gap-y-3 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)]">
+			{workflowSteps.map((step, index) => (
+				<li class="flex gap-3 leading-snug">
+					<span class="font-display font-bold text-accent" aria-hidden="true">
+						{index + 1}
+					</span>
+					{step}
+				</li>
+			))}
+		</ol>
+	</section>
+
+	<ul class="mt-10 flex flex-col gap-6">
 		{projects.map((project) => (
 			<li>
 				<ProjectCard project={project} />
@@ -30,15 +50,19 @@ const projects = sortForListing(await getCollection('projects'));
 			<a href="/projects/agent-skills-kit" class="link">
 				Agent Skills Kit
 			</a>
-			's workflows. Each change starts from an implementation plan with goals, constraints, and acceptance criteria,
-			which I review before any code is written. The work is test-first: a failing test, then the code. Before a commit,
-			the change goes through a guided code review, manual testing, and browser or end-to-end checks where they apply,
-			and each new test is broken on purpose to prove it can fail.
+			's workflows. Each feature or milestone starts from a detailed implementation plan with goals, constraints, and
+			acceptance criteria. I write the plan myself when the scope is clear, or have an agent draft it when the direction
+			is still open. Either way, a second AI model audits it, and I give it a final review before any code is written.
+		</p>
+		<p class="mt-4">
+			The work is test-driven (TDD): a failing test, then the code. When an implementation is complete, it goes through
+			a guided code review, manual testing, and browser or end-to-end checks where they apply. Each new test also gets a
+			mutation check: I break the code on purpose and confirm the test fails.
 		</p>
 		<p class="mt-4">
 			Before a pull request is opened, a second AI model, different from the one that wrote the code, audits the change
 			independently, which catches problems the first review misses. In the pull request, the project's CI checks must
-			pass, and I merge only after reading the code myself.
+			pass, and I merge only after reviewing the code myself.
 		</p>
 	</section>
 </BaseLayout>

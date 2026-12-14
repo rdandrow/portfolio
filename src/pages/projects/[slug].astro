@@ -21,6 +21,11 @@ const { project } = Astro.props;
 const { title, summary, role, status, date, updated, stats, tags, links, cover } = project.data;
 const { Content } = await render(project);
 
+// One column per figure from the small breakpoint up, so 2, 3, or 4 figures fill the strip
+// evenly (the schema allows at most 4). Written out in full so Tailwind generates each class.
+const statColumns = ['sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-4'];
+const statGridClass = statColumns[(stats?.length ?? 1) - 1] ?? 'sm:grid-cols-4';
+
 // Use the cover as this page's share image. JPEG for the widest social-preview
 // support; capped at 1200px and never upscaled.
 const shareImage = cover
@@ -65,7 +70,7 @@ const projectLinks = [
 			{/* The study's key figures, stated once here so the prose doesn't repeat them. */}
 			{stats && stats.length > 0 && (
 				<section aria-label="Key figures" class="mt-6 rounded-md border border-line bg-surface p-5">
-					<dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+					<dl class:list={['grid grid-cols-2 gap-x-6 gap-y-4', statGridClass]}>
 						{stats.map((stat) => (
 							// The label is the term and comes first in the markup; `order` shows the value above it.
 							<div class="flex flex-col">
