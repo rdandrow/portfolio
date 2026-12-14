@@ -52,11 +52,19 @@ const projectLinks = [
 	<article>
 		<div class="mx-auto max-w-2xl">
 			<p class="text-sm text-muted" data-testid="study-details">
-				{role} &middot; {statusLabel(status)} &middot; <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+				{/* Each part stays whole, with its separator, so a narrow screen breaks between parts, never inside a date. */}
+				<span class="whitespace-nowrap">{role} &middot;</span>{' '}
+				<span class="whitespace-nowrap">{statusLabel(status)} &middot;</span>{' '}
+				<span class="whitespace-nowrap">
+					Started <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+					{updated && ' ·'}
+				</span>
 				{updated && (
 					<Fragment>
 						{' '}
-						&middot; Updated <time datetime={toIsoDate(updated)}>{formatDate(updated)}</time>
+						<span class="whitespace-nowrap">
+							Updated <time datetime={toIsoDate(updated)}>{formatDate(updated)}</time>
+						</span>
 					</Fragment>
 				)}
 			</p>

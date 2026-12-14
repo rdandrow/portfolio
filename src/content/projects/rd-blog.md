@@ -10,7 +10,7 @@ stats:
     label: frontend tests (Vitest)
   - value: '5,000+'
     label: backend assertions
-role: Creator
+role: Designed, built, and tested
 tags: [laravel, vue, postgresql, pest]
 status: in-progress
 links:

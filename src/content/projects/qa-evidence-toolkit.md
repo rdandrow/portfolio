@@ -12,7 +12,7 @@ stats:
     label: desktop-app tests on macOS
   - value: '99%'
     label: statement coverage
-role: Creator
+role: Designed, built, and tested
 tags: [playwright, typescript, canvas-testing, ci]
 status: in-progress
 links:

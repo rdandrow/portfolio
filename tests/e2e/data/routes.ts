@@ -24,7 +24,7 @@ export interface CaseStudyData {
 	tags: string[];
 	/** The status as pages show it ("In progress"), from the site's own helper. */
 	statusLabel: string;
-	/** The line above the title, as the page shows it: role, status, date, and any updated date. */
+	/** The line above the title, as the page shows it: role, status, start date, and any updated date. */
 	detailsText: string;
 	/** `["Figures as of December 12, 2026."]` when the study has figures and an updated date, else empty. */
 	figuresDateTexts: string[];
@@ -81,7 +81,7 @@ export const caseStudies: CaseStudyData[] = readdirSync(contentDir)
 			detailsText: [
 				String(data.role),
 				statusLabel(data.status as ProjectStatus),
-				formatDate(new Date(data.date as string | number | Date)),
+				`Started ${formatDate(new Date(data.date as string | number | Date))}`,
 				...(updated ? [`Updated ${formatDate(updated)}`] : []),
 			].join(' · '),
 			figuresDateTexts: updated && stats.length > 0 ? [`Figures as of ${formatDate(updated)}.`] : [],

@@ -57,9 +57,9 @@ const projects = sortForListing(await getCollection('projects'));
 			is still open. Either way, a second AI model audits it, and I give it a final review before any code is written.
 		</p>
 		<p class="mt-4">
-			The work is test-driven (TDD): a failing test, then the code. When an implementation is complete, it goes through
-			a guided code review, manual testing, and browser or end-to-end checks where they apply. Each new test also gets a
-			mutation check: I break the code on purpose and confirm the test fails.
+			The plan is built in small slices, each one test-driven (TDD): a failing test, then the code. When a slice is
+			complete, it goes through a guided code review, manual testing, and browser or end-to-end checks where they apply.
+			Each new test also gets a mutation check: I break the code on purpose and confirm the test fails.
 		</p>
 		<p class="mt-4">
 			Before a pull request is opened, a second AI model, different from the one that wrote the code, audits the change

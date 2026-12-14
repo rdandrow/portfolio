@@ -12,7 +12,7 @@ stats:
     label: script-test cases
   - value: '3'
     label: projects using it daily
-role: Creator
+role: Designed, built, and tested
 tags: [ai-agents, claude-code, test-automation, ci]
 status: in-progress
 links:

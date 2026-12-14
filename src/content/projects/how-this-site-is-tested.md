@@ -12,7 +12,7 @@ stats:
     label: unit tests
   - value: '15'
     label: defects caught before merge
-role: Senior QA Engineer
+role: Designed, built, and tested
 tags: [playwright, accessibility, ci]
 status: in-progress
 order: 1
@@ -23,31 +23,29 @@ cover:
 # TODO(user): add `links: { repo: https://github.com/rdandrow/portfolio }` once the repo is public (launch).
 ---
 
-**Outcome:** every pull request to this site runs three automated checks, which become
-required to merge at launch:
+**Outcome:** every pull request to this site runs three automated checks I built, which
+will be required to merge once the repository is public:
 
 - Unit tests and lint.
 - Browser tests, each run in Chromium, Firefox, and WebKit against the production
   build: accessibility in light and dark mode, keyboard and focus, links, and SEO.
 - Lighthouse performance budgets on a simulated phone.
 
-Building them caught real defects before merge, including one that had silently broken
-the production build since an earlier step while development looked fine.
+Building them caught real defects before merge, including a navigation bug that only
+appeared in the production build while development looked fine.
 
 ## Context
 
 This is a small static portfolio site: a handful of pages, Markdown case studies, and
-almost no JavaScript. That's deliberate. The site stays simple so the quality effort can
-go where it shows QA skill: a test suite and CI pipeline that anyone can read, run, and
-watch go red.
+almost no JavaScript. I kept it simple on purpose, so the work could go into the test
+suite and CI pipeline: anyone can read them, run them, and watch them go red.
 
 ## What runs on every pull request
 
 - **Vitest:** unit tests for the pure logic, with v8 coverage.
-- **Playwright:** end-to-end tests in three engines, organized with page objects and
-  fixtures. Each engine is driven by its own keyboard convention: WebKit on macOS skips
-  links on Tab by default, so there the tests press Option+Tab, as a Safari keyboard
-  user would.
+- **Playwright:** end-to-end tests in Chromium, Firefox, and WebKit, organized with page
+  objects and fixtures. The keyboard tests press the keys a real user would: Safari on a
+  Mac skips links on Tab by default, so WebKit on macOS gets Option+Tab instead.
 - **axe-core:** WCAG 2.2 AA scans of every route in light and dark mode.
 - **Visual regression:** full-page screenshots of the main pages in light and dark mode
   at desktop and phone width, compared against baselines that change only on purpose.
@@ -73,15 +71,15 @@ sites. I ranked the risks by visibility and damage, and spent the effort there:
 - **Test-first where there's logic or behavior.** Each page's browser test (it responds,
   has the right title and one `h1`) failed before the page existed. Helpers such as the
   SEO meta builder and date formatting were written to failing unit tests. Layout and copy
-  weren't forced test-first; the accessibility and Lighthouse gates cover them.
-- **Unit-heavy, with fewer but meaningful browser tests.** Vitest covers the pure logic.
+  weren't forced test-first; the accessibility, visual, and Lighthouse gates cover them.
+- **Each test at the lowest level that can catch the bug.** Vitest covers the pure logic.
   Playwright covers behavior in a real browser, against the production build, because
   build output like the sitemap only exists there.
 - **Tests that keep up with content.** Routes and expected titles are read from the
   content files, so a new case study is covered by every suite without editing a test.
-- **Every test proven able to fail.** For each new test I broke the behavior it claims
-  to check (removed alt text, lowered a contrast, added `noindex`) and confirmed it went
-  red. I also pushed a deliberately broken commit to CI and watched all three jobs fail,
+- **Every new test gets a mutation check to prove it can fail.** I broke the behavior it
+  claims to check (removed alt text, lowered a contrast, added `noindex`) and confirmed
+  the test failed. I also pushed a deliberately broken commit to CI and watched all three jobs fail,
   each for the right reason.
 
 Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-kit)'s workflows: see
@@ -101,7 +99,7 @@ The full list, with fixes, is in the repository's testing notes. The most instru
 - **Tests that couldn't fail.** The image alt-text checks passed because no page had an
   image yet. A guard test now fails if there's nothing to check.
 
-Every page currently scores 100 on all four Lighthouse categories in CI. The one
+Every page currently scores 100 in every Lighthouse category in CI. The one
 exception is the deliberately unindexed 404 page's SEO score.
 
 ## Featured test

@@ -152,9 +152,9 @@ to fail:
 
 ## Bugs found and fixed
 
-Real defects the process caught while building the site, each fixed before merge
-(the site hasn't launched, so "production" below means the production build). PR
-numbers refer to this repository.
+Real defects the process caught while building the site, each fixed before merge, so
+"production" below means the production build, not the live site. PR numbers refer to
+this repository.
 
 **In the site**
 
