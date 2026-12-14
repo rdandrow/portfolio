@@ -20,12 +20,14 @@ const projects = sortForListing(await getCollection('projects'));
 				How these projects are built ↓
 			</a>
 		</div>
-		<ol class="mt-4 grid gap-x-10 gap-y-3 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)]">
+		{/* The numbers stay readable by screen readers: Safari drops list semantics from a list with no bullets. */}
+		<ol
+			class="mt-4 grid gap-x-10 gap-y-3 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--rows),auto)]"
+			style={`--rows: ${Math.ceil(workflowSteps.length / 2)}`}
+		>
 			{workflowSteps.map((step, index) => (
 				<li class="flex gap-3 leading-snug">
-					<span class="font-display font-bold text-accent" aria-hidden="true">
-						{index + 1}
-					</span>
+					<span class="font-display font-bold text-accent">{index + 1}</span>
 					{step}
 				</li>
 			))}

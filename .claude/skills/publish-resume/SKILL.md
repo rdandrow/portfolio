@@ -89,7 +89,7 @@ node ~/Documents/resume/tools/render.cjs <scratch>/resume-public.html <scratch>/
 python3 -I ~/Documents/resume/tools/pages.py <scratch>/resume-public.pdf
 ```
 
-It must be three pages or fewer (two until 2026-12-14, when the owner moved the résumé to
+It must be three pages or fewer (two until 2026-12-13, when the owner moved the résumé to
 three), and its page breaks should match the private version's: the master file's layout
 notes say where they fall. Removing a line can pull the layout up; if it splits a job across
 pages or leaves an odd gap, say so instead of padding it. Open the PDF and look at every page.

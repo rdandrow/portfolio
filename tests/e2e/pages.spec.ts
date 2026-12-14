@@ -155,9 +155,12 @@ test.describe('projects index', () => {
 	}) => {
 		await projectsPage.open();
 
-		// Each step also shows its number, which is hidden from assistive technology.
+		// Each step also shows its number, so the text is checked by containment.
 		await expect(projectsPage.workflowSteps).toHaveCount(workflowSteps.length);
 		await expect(projectsPage.workflowSteps).toContainText([...workflowSteps]);
+
+		// Below the cards, so off screen until the link moves the page to it.
+		await expect(projectsPage.howBuilt).not.toBeInViewport();
 
 		await projectsPage.openHowBuiltFromWorkflow();
 
