@@ -10,8 +10,6 @@ stats:
     label: frontend tests (Vitest)
   - value: '5,000+'
     label: backend assertions
-  - value: '100%'
-    label: mutation score on the authorization policy
 role: Creator
 tags: [laravel, vue, postgresql, pest]
 status: in-progress

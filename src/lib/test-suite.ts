@@ -20,7 +20,7 @@ export const featuredChecks = [
 		testTitle: '/: every Tab stop visibly changes, with ≥ 3:1 outline contrast',
 	},
 	{
-		label: 'No serious accessibility violations, light and dark',
+		label: 'No serious or critical axe violations, light and dark',
 		testTitle: '/ has no serious or critical violations',
 	},
 	{
