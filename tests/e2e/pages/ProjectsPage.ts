@@ -8,7 +8,13 @@ export class ProjectsPage extends SitePage {
 	readonly projectCards: Locator;
 	/** Title links of the cards, in page order (each card's heading is a link). */
 	readonly projectTitleLinks: Locator;
-	/** The section under the cards on how every project here is built. */
+	/** The panel above the cards listing the workflow every project follows. */
+	readonly workflow: Locator;
+	/** Its steps, in page order. */
+	readonly workflowSteps: Locator;
+	/** Its link down to the full account in `howBuilt`. */
+	readonly workflowHowBuiltLink: Locator;
+	/** The section below the cards on how every project here is built. */
 	readonly howBuilt: Locator;
 	/** The link in that section to the Agent Skills Kit case study. */
 	readonly howBuiltKitLink: Locator;
@@ -17,6 +23,9 @@ export class ProjectsPage extends SitePage {
 		super(page);
 		this.projectCards = this.main.getByRole('article');
 		this.projectTitleLinks = this.projectCards.getByRole('heading').getByRole('link');
+		this.workflow = this.main.getByRole('region', { name: "Every project's workflow" });
+		this.workflowSteps = this.workflow.getByRole('listitem');
+		this.workflowHowBuiltLink = this.workflow.getByRole('link', { name: 'How these projects are built' });
 		this.howBuilt = this.main.getByRole('region', { name: 'How these projects are built' });
 		this.howBuiltKitLink = this.howBuilt.getByRole('link', { name: 'Agent Skills Kit' });
 	}
@@ -28,6 +37,11 @@ export class ProjectsPage extends SitePage {
 	/** The title link of the card for `title`. */
 	projectLink(title: string): Locator {
 		return this.projectCards.getByRole('heading').getByRole('link', { name: title, exact: true });
+	}
+
+	/** Follows the workflow panel's link down to the full account. */
+	async openHowBuiltFromWorkflow(): Promise<void> {
+		await this.workflowHowBuiltLink.click();
 	}
 
 	async openProject(title: string): Promise<void> {

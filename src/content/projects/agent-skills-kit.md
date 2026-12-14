@@ -2,13 +2,13 @@
 title: Agent Skills Kit
 summary: Shared, versioned workflows for AI coding agents, with evals that prove the right skill loads and script tests on every change.
 date: 2026-11-28
-updated: 2026-12-12
+updated: 2026-12-14
 stats:
   - value: '16'
     label: skills in 5 plugins
-  - value: '37'
+  - value: '40+'
     label: eval cases
-  - value: '1,129'
+  - value: '1,100+'
     label: script-test cases
   - value: '3'
     label: projects using it daily

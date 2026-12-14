@@ -2,13 +2,13 @@
 title: QA Evidence Toolkit
 summary: A desktop app that turns up to four screenshots into one annotated, side-by-side image for a bug report, with Playwright checks that compare the exported pixels with the screen.
 date: 2026-11-18
-updated: 2026-12-12
+updated: 2026-12-14
 stats:
-  - value: '832'
+  - value: '1,500+'
     label: unit and component tests
-  - value: '58'
+  - value: '60+'
     label: Playwright end-to-end tests
-  - value: '16'
+  - value: '15+'
     label: desktop-app tests on macOS
   - value: '99%'
     label: statement coverage

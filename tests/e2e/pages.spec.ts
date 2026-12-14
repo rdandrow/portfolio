@@ -1,3 +1,4 @@
+import { howBuiltSectionId, workflowSteps } from '../../src/lib/projects';
 import { site } from '../../src/lib/site';
 import { browserNames, featuredChecks, testSuite } from '../../src/lib/test-suite';
 import {
@@ -146,6 +147,25 @@ test.describe('projects index', () => {
 
 		await expect(projectsPage.howBuilt).toBeVisible();
 		await expect(projectsPage.howBuiltKitLink).toHaveAttribute('href', '/projects/agent-skills-kit');
+	});
+
+	test('lists the workflow every project follows, and links down to the full account', async ({
+		projectsPage,
+		page,
+	}) => {
+		await projectsPage.open();
+
+		// Each step also shows its number, so the text is checked by containment.
+		await expect(projectsPage.workflowSteps).toHaveCount(workflowSteps.length);
+		await expect(projectsPage.workflowSteps).toContainText([...workflowSteps]);
+
+		// Below the cards, so off screen until the link moves the page to it.
+		await expect(projectsPage.howBuilt).not.toBeInViewport();
+
+		await projectsPage.openHowBuiltFromWorkflow();
+
+		await expect(page).toHaveURL(new RegExp(`#${howBuiltSectionId}$`));
+		await expect(projectsPage.howBuilt).toBeInViewport();
 	});
 
 	test('opens a case study from its card', async ({ projectsPage, caseStudyPage, page }) => {

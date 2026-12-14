@@ -6,6 +6,22 @@ import type { ProjectFrontmatter } from './project-schema';
  */
 export const howBuiltSectionId = 'how-these-projects-are-built';
 
+/**
+ * The workflow panel at the top of the projects page: the steps of the account in the section
+ * below the cards, in its order, shortened. The owner chose each wording (2026-12-14); change them with
+ * the owner, and keep them in step with that account.
+ */
+export const workflowSteps = [
+	'A detailed implementation plan comes first',
+	'A second AI model audits the plan; I approve it',
+	'TDD: a failing test first, then the code',
+	'Code review and hands-on checks',
+	'Mutation check: break the code, and the test must fail',
+	'A second AI model audits the change',
+	'PR is opened; required CI gates must pass',
+	'I review the code before merging',
+] as const;
+
 // Minimal shape the helpers need, satisfied by both `CollectionEntry<'projects'>` and
 // plain test fixtures.
 export interface ProjectEntry {
