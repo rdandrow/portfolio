@@ -12,16 +12,16 @@ export const testSuite: { testsPerBrowser: number } = testSuiteData;
 /** A readable label for the hero, and the exact title of the test behind it. */
 export const featuredChecks = [
 	{
-		label: 'No serious or critical accessibility violations',
-		testTitle: '/ has no serious or critical violations',
+		label: 'Tab reaches every control once, in order',
+		testTitle: '/: Tab moves forward through the page, reaches every control once, and leaves',
 	},
 	{
 		label: 'Every Tab stop visibly changes',
 		testTitle: '/: every Tab stop visibly changes, with ≥ 3:1 outline contrast',
 	},
 	{
-		label: 'The skip link is the first Tab stop',
-		testTitle: '/: the skip link is the first Tab stop and moves focus to the main content',
+		label: 'No serious accessibility violations, light and dark',
+		testTitle: '/ has no serious or critical violations',
 	},
 	{
 		label: 'Every internal link resolves',
@@ -32,12 +32,12 @@ export const featuredChecks = [
 		testTitle: '/ has no horizontal overflow',
 	},
 	{
-		label: 'Every page has a unique title',
-		testTitle: 'every page has a unique title and description',
+		label: 'Email copy has a fallback when blocked',
+		testTitle: 'selects the address for copying by hand when the browser refuses',
 	},
 	{
-		label: 'A case study opens from its card',
-		testTitle: 'opens a case study from its card',
+		label: 'Zero third-party requests: no trackers or outside fonts',
+		testTitle: 'loads both of its fonts, and everything else, from this site alone',
 	},
 ] as const;
 
