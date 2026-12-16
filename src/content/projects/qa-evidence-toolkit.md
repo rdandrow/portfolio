@@ -1,16 +1,16 @@
 ---
 title: QA Evidence Toolkit
-summary: A desktop app that turns up to four screenshots into one annotated, side-by-side image for a bug report, with Playwright checks that compare the exported pixels with the screen.
+summary: A desktop app that turns screenshots into annotated, side-by-side evidence and a redacted bug report, with Playwright checks that compare the exported pixels with the screen.
 date: 2026-11-18
-updated: 2026-12-14
+updated: 2026-12-16
 stats:
-  - value: '1,500+'
+  - value: '1,700+'
     label: unit and component tests
-  - value: '60+'
+  - value: '70+'
     label: Playwright end-to-end tests
   - value: '15+'
     label: desktop-app tests on macOS
-  - value: '99%'
+  - value: '98%+'
     label: statement coverage
 role: Designed, built, and tested
 tags: [playwright, typescript, canvas-testing, ci]
@@ -23,10 +23,11 @@ cover:
 # TODO(user): drafted from the repo's README, plan, and git history only; edit the voice to sound like you.
 ---
 
-**Outcome:** the first module, Compare (Splitshot), works end to end as a macOS desktop
-app. Paste up to four screenshots, line them up, mark the differences, and export one
-PNG for a bug ticket. Every change runs through unit tests, Playwright against the
-production build, and a run of the desktop app itself.
+**Outcome:** two of the toolkit's three modules work end to end in a macOS desktop app.
+Compare lines up to four screenshots side by side, marks the differences, and exports
+one PNG. Report turns that evidence into a redacted bug report, ready for a ticket.
+Every change runs through unit tests, Playwright against the production build, and a run
+of the desktop app itself.
 
 ## Context
 
@@ -41,7 +42,9 @@ Testing Library, and Playwright with axe.
 
 ## What it does
 
-Compare (Splitshot), the first module, works today:
+Two modules work today, as tabs in one desktop app.
+
+**Compare** puts screenshots side by side:
 
 - **Intake:** paste, drag and drop, or choose two to four screenshots. Anything that
   isn't a usable image is rejected, with the reason shown.
@@ -52,17 +55,32 @@ Compare (Splitshot), the first module, works today:
   up to 100 steps can be undone.
 - **Export:** one PNG, saved or copied to the clipboard, at full resolution and without
   selection handles.
-- **Hand off the evidence:** it builds a validated `Finding` record for the Report
-  module to read.
 
-Planned: **Report**, which turns evidence into a redacted, Jira-ready bug report, and
-**Triage**, which finds flaky tests and clusters CI failures.
+**Report** turns that evidence into a redacted, Jira-ready bug report:
+
+- **Start from the comparison:** one button carries the screenshots and the annotated
+  image into a new report, and the OS and browser fill in on their own.
+- **A live, redacted preview:** the Markdown report updates as you type. Every secret
+  the rules find (API keys, tokens, passwords in URLs, email addresses, IP addresses,
+  phone numbers) is replaced with a placeholder and highlighted.
+- **Review each value:** keep or redact each one found, with a safe list for test
+  accounts that never holds a credential.
+- **Logs and HAR files:** attach them. A HAR is trimmed to the request basics (no
+  headers, cookies, or bodies) before redaction runs.
+- **Export:** `report.md` and its files in one folder, with every image drawn again as a
+  PNG so its metadata is gone.
+
+Both modules share one evidence record, a `Finding`. The planned **Triage** module will
+read it too, to find flaky tests and cluster CI failures.
 
 ## Risk or problem
 
 A tool that produces bug evidence has to be trustworthy itself:
 
 - **An export that doesn't match the screen** puts wrong evidence in a ticket.
+- **A redacted report that isn't.** A secret that slips past the rules ends up in a
+  ticket that looks safe. Redaction reads text only, so the app says plainly that a
+  screenshot's contents aren't redacted.
 - **Canvas apps are hard to test.** Konva shapes aren't in the accessibility tree, and
   jsdom can't render a canvas, so the usual DOM-based tests can't see drawing, dragging,
   or export.
@@ -81,6 +99,9 @@ A tool that produces bug evidence has to be trustworthy itself:
   canvas coordinates into mouse moves.
 - **Pixel-level export checks:** the export spec compares an exported PNG with a
   screenshot of the canvas, pixel for pixel.
+- **A leak check on the exported report:** a Playwright flow goes from Compare to an
+  exported report, then checks that none of the known test secrets appear in any of its
+  files.
 - **Every new test gets a mutation check:** break the behavior it claims to cover and
   confirm it fails.
 - **CI on every pull request:** lint, type check, unit and component tests, and build;
@@ -105,8 +126,8 @@ Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-
   timing. The page object now waits until the canvas is on screen at the size the state
   reports.
 
-Every new test is broken on purpose before it's trusted. In the export work, 23
-deliberate breaks were all caught, one of them only after a test was tightened.
+The mutation checks hold up: in the export work, 23 deliberate breaks were all caught,
+one of them only after a test was tightened.
 
 ## Featured test
 
@@ -159,5 +180,5 @@ comment that says what to do if a browser ever differs.
 
 ## What's next
 
-- The Report and Triage modules, both reading the same `Finding`.
+- The Triage module, reading the same `Finding` as Compare and Report.
 - Packaging: the desktop app runs from source for now, and isn't packaged or signed.
