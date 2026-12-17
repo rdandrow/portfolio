@@ -1,19 +1,19 @@
 ---
 title: Agent Skills Kit
-summary: Shared, versioned workflows for AI coding agents, with evals that prove the right skill loads and script tests on every change.
+summary: Shared, versioned workflows for AI coding agents, in daily use across my projects, with evals that check the right skill loads and tests that run on every change.
 date: 2026-11-28
-updated: 2026-12-14
+updated: 2026-12-16
 stats:
-  - value: '16'
+  - value: '17'
     label: skills in 5 plugins
   - value: '40+'
     label: eval cases
-  - value: '1,100+'
+  - value: '1,400+'
     label: script-test cases
-  - value: '3'
+  - value: '5+'
     label: projects using it daily
-role: Creator
-tags: [ai-agents, claude-code, test-automation, ci]
+role: Designed, built, and tested
+tags: [ai-agents, claude-code, evals, test-automation]
 status: in-progress
 links:
   repo: https://github.com/rdandrow/agent-skills-kit
@@ -21,12 +21,14 @@ cover:
   src: ./agent-skills-kit-cover.png
   alt: Terminal output of the kit’s script tests, listing sixteen scripts, each with a check mark and its number of passing cases
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
+# TODO(user): once the portfolio repo is public, link "this site" in the Outcome to https://github.com/rdandrow/portfolio, like Keelson and Sailplan.
 ---
 
-**Outcome:** one set of agent workflows drives the day-to-day work in my other
-projects: this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit), and
-[RD Blog](/projects/rd-blog). A lesson learned in one repo reaches the others through a
-versioned release.
+**Outcome:** one set of agent workflows drives the day-to-day work in my other projects,
+including this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit),
+[RD Blog](/projects/rd-blog), [Keelson](https://github.com/rdandrow/keelson), and
+[Sailplan](https://github.com/rdandrow/sailplan). A lesson learned in one repo reaches the
+others through a versioned release.
 
 ## Context
 
@@ -42,16 +44,17 @@ The kit splits each skill in two:
 - **The facts live in each repo**, in a project profile: commands, ports, the base
   branch, where the plan lives, and tooling quirks.
 
-The checks are Bash scripts with their own tests, plus ShellCheck and actionlint, run
-by GitHub Actions on Linux and macOS, with a release tag for each plugin version.
+The kit enforces its own rules with Bash scripts, which have tests of their own. GitHub
+Actions runs those tests on Linux and macOS, along with ShellCheck and actionlint, and
+each plugin version gets its own release tag.
 
 ## What it does
 
 A repo turns on the plugins it needs in its committed settings, and its coding agent
 gets:
 
-- **kit-dev:** run the app, and take a planned work item test-first from branch to
-  pull request.
+- **kit-dev:** run the app, take a planned work item test-first from branch to pull
+  request, and audit a pull request another session wrote.
 - **kit-testing:** review whether tests can actually fail, write and debug Playwright
   tests, and test against a real database.
 - **kit-browser:** check a change in a real browser, in light and dark mode at desktop
@@ -99,7 +102,8 @@ its own workflows: see [how these projects are built](/projects#how-these-projec
 - **Skills listed without their descriptions.** On a model with a 200,000-token
   window, measuring showed that none of the kit's skills kept its description in the
   agent's skill list, so nothing told the agent when to use them. One setting brought
-  them all back, and the README now says how to check a repo for it.
+  them all back. The README says how to check a repo for it, and the kit's setup step
+  now offers it.
 - **A judge that failed correct answers.** Some evals are graded by a model. Measured
   over 80 runs, the default judge marked 3 correct plans wrong. A stronger one marked
   none wrong, and rejected all 20 plans written from deliberately reversed rules. The
@@ -109,8 +113,8 @@ its own workflows: see [how these projects are built](/projects#how-these-projec
   with a missing field stopped the listing for every case after it. Both now fail out
   loud.
 
-The scripts' own tests are checked the same way. In one change, 12 deliberate breaks
-were all caught, two of them only after the tests were improved.
+The scripts' own tests get mutation checks: in one change, 12 deliberate breaks were all
+caught, two of them only after the tests were improved.
 
 ## Featured test
 
@@ -159,6 +163,4 @@ vocabulary.
 
 ## What's next
 
-- Offer the skill-listing setting when a project is first set up, so a model with a
-  smaller window is covered from the start.
 - Measure how often a request still loads a skill that is listed by name only.

@@ -1,16 +1,16 @@
 ---
 title: RD Blog
-summary: A full-stack blog platform with mandatory two-factor login, role-based publishing, and social features, built on Laravel 12, Vue 3, and PostgreSQL, with a test suite audited by mutation testing.
+summary: A full-stack blog platform on Laravel 12, Vue 3, and PostgreSQL, with mandatory two-factor login, role-based publishing, and mutation testing on its auth and authorization code.
 date: 2025-11-11
-updated: 2026-12-14
+updated: 2026-12-16
 stats:
   - value: '1,100+'
     label: backend tests (Pest)
-  - value: '1,800+'
+  - value: '2,000+'
     label: frontend tests (Vitest)
   - value: '5,000+'
     label: backend assertions
-role: Creator
+role: Designed, built, and tested
 tags: [laravel, vue, postgresql, pest]
 status: in-progress
 links:
@@ -18,10 +18,9 @@ links:
 cover:
   src: ./rd-blog-cover.png
   alt: RD Blog home page with demo content, showing the heading Curiously Testing above two featured posts with photos
-# TODO(user): drafted from the repo's README, docs, roadmap, and CI runs only; edit the voice to sound like you.
 ---
 
-**Outcome:** a working, multi-user blog platform. Readers search and filter posts;
+**Outcome:** I've built a working, multi-user blog platform. Readers search and filter posts;
 members comment, like, and follow authors; admins write in a markdown editor and track
 activity on a metrics dashboard. Every pull request runs the backend and frontend
 suites, static analysis, and a dependency audit, and a test audit has made those tests
@@ -34,7 +33,7 @@ TypeScript through Inertia on the client, and PostgreSQL 16 underneath. A servic
 and form requests keep controllers thin, and policies decide who can do what.
 
 It's tested with Pest, Vitest, and Playwright, checked by PHPStan, and its tests are
-audited with mutation testing (Infection, and Pest's `--mutate`).
+audited with mutation testing (Pest's `--mutate`).
 
 ## What it does
 
@@ -51,10 +50,9 @@ audited with mutation testing (Infection, and Pest's `--mutate`).
 ## Risk or problem
 
 A platform with accounts, roles, and two-factor login has a lot that can quietly
-break: who can see a draft, whether a page changes data it shouldn't, whether a login
-step can lock someone out. And most of the tests were written after the code, so a
-green suite proved less than it seemed: a test written that way pins what the code
-does, not what it should do.
+break: who can see a draft, whether a page changes data it shouldn't, whether a two-factor bug can make someone's authenticator codes stop working and lock them out.
+
+The tests made that harder to see. I wrote most of them in 2025, after the code and before I adopted the test-first workflow the other projects follow. A green suite proved less than it seemed, because a test written after the code pins what the code does, not what it should do. Most of the fixes since trace back to that.
 
 ## Approach
 
@@ -62,13 +60,16 @@ does, not what it should do.
   unit tests, Vitest component tests for the Vue frontend, and Playwright page checks
   for console errors, failed requests, and screenshots in light and dark mode at
   desktop and phone width.
-- **A codebase audit (November 2026)** asked whether the tests would catch a real
-  regression. The decision: keep the app and clean it up, not rebuild it.
+- **Keep or rebuild? (November 2026):** after my own mutations showed tests that couldn't fail, I had an independent agent audit the production code for stability. It found the structure sound and the problems in guardrails and process, so I kept the app and turned its findings into the roadmap's phases.
 - **Guardrails first:** make CI able to fail before trusting anything it says.
 - **Intent over behavior:** read each important test against what the product should
   do, and use mutation testing on policies, middleware, and auth code to find tests
   that pass even when the code is broken.
 - **Every bug fixed test-first:** a failing test that shows the bug, then the fix.
+- **Pin behavior before refactoring:** Phase 2 split the oversized Vue pages into
+  components. After the first split, a mutation check found editor behaviors that no test
+  covered, so each later split started by pinning what the page did, then split it with
+  those tests holding.
 - **CI on every pull request:** code style, lint, type checks, PHPStan, a dependency
   audit, the Pest and Vitest suites, and mutation testing of the classes the pull request
   changes (reported, not required).
@@ -139,4 +140,7 @@ new route with a parameter it can't fill fails with a message instead of being s
 
 ## What's next
 
-- Reach a first full version, host it, and start publishing posts.
+- Phase 3: major upgrades (Laravel 13, Inertia 3, Pest 5, Vitest 5, Vite 8), one per pull
+  request, with CI green after each.
+- Phase 4: feature work again, starting with Playwright smoke tests for the auth flows.
+- Then a first full version, hosted, with posts published on it.

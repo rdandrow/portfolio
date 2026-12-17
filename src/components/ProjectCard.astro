@@ -11,6 +11,17 @@ interface Props {
 const { project, headingLevel: Heading = 'h2' } = Astro.props;
 const { title, summary, status, tags, cover, stats } = project.data;
 
+// The status badge's colors, from the site's own palette: shipped is the solid accent, in
+// progress the marigold highlight, and a concept a dashed outline (planned, not built yet), in
+// the muted text color so it stands apart from the topic tags' faint borders. Each
+// badge also says its status in words, so the color is never the only cue. Written out in full
+// so Tailwind generates each class.
+const statusBadge = {
+	shipped: 'border-accent bg-accent text-on-accent',
+	'in-progress': 'border-highlight bg-highlight text-ink',
+	concept: 'border-dashed border-muted text-muted',
+} as const;
+
 // A study's first two key figures, so the list still shows numbers now that summaries don't.
 const cardStats = stats?.slice(0, 2) ?? [];
 
@@ -41,14 +52,26 @@ const cardStats = stats?.slice(0, 2) ?? [];
 		</div>
 	)}
 	<div class="min-w-0 p-6 sm:p-7">
-		<Heading class="text-xl">
-			<a
-				href={`/projects/${project.id}`}
-				class="rounded-sm text-accent after:absolute after:inset-0 after:rounded-md after:content-[''] group-hover:underline"
-			>
-				{title}
-			</a>
-		</Heading>
+		{/*
+			The status sits beside the title, centered on its first line (the badge is as tall as
+			one line of the title, so aligning their tops centers it), and drops below it only when
+			the two can't share a line. Not baseline alignment: the badge's padding and border then
+			hang it about 3px low. It's a badge colored by status (above), apart from the
+			topic tags, because it says where the project stands, not what it's about.
+		*/}
+		<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+			<Heading class="text-xl">
+				<a
+					href={`/projects/${project.id}`}
+					class="rounded-sm text-accent after:absolute after:inset-0 after:rounded-md after:content-[''] group-hover:underline"
+				>
+					{title}
+				</a>
+			</Heading>
+			<p class:list={['tag shrink-0 font-semibold', statusBadge[status]]} data-testid="card-status">
+				{statusLabel(status)}
+			</p>
+		</div>
 		<p class="mt-3 max-w-prose">{summary}</p>
 		{cardStats.length > 0 && (
 			<ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted" aria-label="Key figures">
@@ -59,8 +82,7 @@ const cardStats = stats?.slice(0, 2) ?? [];
 				))}
 			</ul>
 		)}
-		<ul class="mt-4 flex flex-wrap gap-2 text-muted" aria-label="Status and tags">
-			<li class="tag">{statusLabel(status)}</li>
+		<ul class="mt-4 flex flex-wrap gap-2 text-muted" aria-label="Tags">
 			{tags.map((tag) => (
 				<li class="tag">{tag}</li>
 			))}
