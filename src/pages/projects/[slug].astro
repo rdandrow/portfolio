@@ -52,9 +52,8 @@ const projectLinks = [
 	<article>
 		<div class="mx-auto max-w-2xl">
 			<p class="text-sm text-muted" data-testid="study-details">
-				{/* Each part stays whole, with its separator, so a narrow screen breaks between parts, never inside a date. */}
-				<span class="whitespace-nowrap">{role} &middot;</span>{' '}
-				<span class="whitespace-nowrap">{statusLabel(status)} &middot;</span>{' '}
+				{/* The status and dates stay whole, so a narrow screen never breaks inside a date. The role is free text, so it may wrap; a no-break space keeps its separator with it. */}
+				<span>{role}&nbsp;&middot;</span> <span class="whitespace-nowrap">{statusLabel(status)} &middot;</span>{' '}
 				<span class="whitespace-nowrap">
 					Started <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
 					{updated && ' ·'}

@@ -12,7 +12,7 @@ const projectSchema = createProjectSchema(() => z.string());
 // valid entries load.
 
 const validEntry = {
-	title: 'How This Site Is Tested',
+	title: 'How this site is tested',
 	summary: 'The risk-based test strategy behind this site.',
 	date: '2026-11-23',
 	role: 'QA Automation Engineer',

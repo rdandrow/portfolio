@@ -127,7 +127,7 @@ test.describe('projects index', () => {
 	}
 
 	for (const study of caseStudies) {
-		test(`shows the status of ${study.title} in plain words beside its title`, async ({ projectsPage }) => {
+		test(`shows the status of ${study.title} in plain words on its card`, async ({ projectsPage }) => {
 			await projectsPage.open();
 
 			await expect(projectsPage.cardStatus(study.title)).toHaveText(study.statusLabel);

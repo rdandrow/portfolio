@@ -23,14 +23,14 @@ build.
 
 ```markdown
 ---
-title: Short Descriptive Title
+title: Short descriptive title   # sentence case, unless it is the project's name
 summary: One sentence that leads with the outcome. Used as the meta description, so it must be unique. No counts: they go in `stats`.
-date: 2026-01-31            # YYYY-MM-DD; sorts studies without an `order`, newest first
+date: 2026-01-31            # YYYY-MM-DD: when the project started (its repo's first commit); pages show "Started". Sorts studies without an `order`, newest first
 updated: 2026-02-14         # optional; when the facts were last checked against the project. Not before `date`
 stats:                      # optional, at most four; the first two also show on the study's card
   - value: '832'            # a string, so '99%' and '1,148' work
     label: unit and component tests
-role: Creator               # the user's role on this project (ask; don't assume)
+role: Designed, built, and tested  # the user's role on this project (ask; don't assume). The owner's solo projects all use this wording (2026-12-14)
 tags: [playwright, api-testing]  # lowercase, hyphenated
 status: in-progress         # shipped | in-progress | concept (pages show "In progress")
 # order: 2                  # optional; pins its place on /projects (lowest first; the rest newest first)
