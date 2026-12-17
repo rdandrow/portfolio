@@ -3,7 +3,7 @@
 This folder holds the private planning documents for this repo: implementation
 handoffs, product specs, and similar guides. **Only this README is committed.**
 Everything else here is gitignored, and CI fails if a file in this folder other
-than this README is ever tracked. The repository is private today but goes public at launch.
+than this README is ever tracked. The repository is public, so anything committed here is published.
 
 Agents read the guides from here. `.claude/project-profile.md` → **Plan** lists
 what each guide covers. In a fresh clone, a worktree, CI, or a cloud session the
