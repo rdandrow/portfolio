@@ -1,6 +1,6 @@
 ---
 title: RD Blog
-summary: A full-stack blog platform on Laravel 12, Vue 3, and PostgreSQL, with mandatory two-factor login, role-based publishing, and 3,000+ tests audited by mutation testing.
+summary: A full-stack blog platform on Laravel 12, Vue 3, and PostgreSQL, with mandatory two-factor login, role-based publishing, and mutation testing on its auth and authorization code.
 date: 2025-11-11
 updated: 2026-12-16
 stats:

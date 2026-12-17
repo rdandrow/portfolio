@@ -1,6 +1,6 @@
 ---
 title: Agent Skills Kit
-summary: Shared, versioned workflows for AI coding agents, in daily use across 5+ projects, with evals that check the right skill loads and tests that run on every change.
+summary: Shared, versioned workflows for AI coding agents, in daily use across my projects, with evals that check the right skill loads and tests that run on every change.
 date: 2026-11-28
 updated: 2026-12-16
 stats:
@@ -24,7 +24,7 @@ cover:
 # TODO(user): once the portfolio repo is public, link "this site" in the Outcome to https://github.com/rdandrow/portfolio, like Keelson and Sailplan.
 ---
 
-**Outcome:** one set of agent workflows drives the day-to-day work in 5+ projects,
+**Outcome:** one set of agent workflows drives the day-to-day work in my other projects,
 including this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit),
 [RD Blog](/projects/rd-blog), [Keelson](https://github.com/rdandrow/keelson), and
 [Sailplan](https://github.com/rdandrow/sailplan). A lesson learned in one repo reaches the
