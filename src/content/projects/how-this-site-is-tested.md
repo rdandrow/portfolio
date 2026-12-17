@@ -1,8 +1,8 @@
 ---
 title: How This Site Is Tested
-summary: The risk-based test strategy behind this site — Playwright, axe, link checks, and Lighthouse CI, all running on every pull request.
+summary: 'The risk-based test strategy behind this site, run on every pull request: Playwright in three browsers, axe accessibility checks, visual regression, and Lighthouse budgets.'
 date: 2026-11-23
-updated: 2026-12-12
+updated: 2026-12-16
 stats:
   - value: '190+'
     label: browser tests per engine
@@ -13,8 +13,8 @@ stats:
   - value: '15'
     label: defects caught before merge
 role: Designed, built, and tested
-tags: [playwright, accessibility, ci]
-status: in-progress
+tags: [playwright, accessibility, visual-regression, ci]
+status: shipped
 order: 1
 cover:
   src: ./how-this-site-is-tested-cover.png

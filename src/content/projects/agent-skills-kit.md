@@ -1,19 +1,19 @@
 ---
 title: Agent Skills Kit
-summary: Shared, versioned workflows for AI coding agents, with evals that prove the right skill loads and script tests on every change.
+summary: Shared, versioned workflows for AI coding agents, in daily use across 5+ projects, with evals that check the right skill loads and tests that run on every change.
 date: 2026-11-28
-updated: 2026-12-14
+updated: 2026-12-16
 stats:
   - value: '17'
     label: skills in 5 plugins
   - value: '40+'
     label: eval cases
-  - value: '1,100+'
+  - value: '1,400+'
     label: script-test cases
-  - value: '3'
+  - value: '5+'
     label: projects using it daily
 role: Designed, built, and tested
-tags: [ai-agents, claude-code, test-automation, ci]
+tags: [ai-agents, claude-code, evals, test-automation]
 status: in-progress
 links:
   repo: https://github.com/rdandrow/agent-skills-kit
@@ -21,12 +21,14 @@ cover:
   src: ./agent-skills-kit-cover.png
   alt: Terminal output of the kit’s script tests, listing sixteen scripts, each with a check mark and its number of passing cases
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
+# TODO(user): once the portfolio repo is public, link "this site" in the Outcome to https://github.com/rdandrow/portfolio, like Keelson and Sailplan.
 ---
 
-**Outcome:** one set of agent workflows drives the day-to-day work in my other
-projects: this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit), and
-[RD Blog](/projects/rd-blog). A lesson learned in one repo reaches the others through a
-versioned release.
+**Outcome:** one set of agent workflows drives the day-to-day work in 5+ projects,
+including this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit),
+[RD Blog](/projects/rd-blog), [Keelson](https://github.com/rdandrow/keelson), and
+[Sailplan](https://github.com/rdandrow/sailplan). A lesson learned in one repo reaches the
+others through a versioned release.
 
 ## Context
 
