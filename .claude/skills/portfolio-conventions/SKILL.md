@@ -54,8 +54,10 @@ never from memory or guesses. Each needs the user's read for voice before launch
 Bio and skills come from the user's résumé (supplied 2026-12-09, never committed: it
 holds a phone number and home town), plus skills the user added directly on 2026-12-10
 (listed in the comment in `src/pages/about.astro`). The bio names industries, not employers (user's
-choice): fintech, blockchain custody, travel tech, healthcare, music publishing,
-public-sector housing finance, and non-profit.
+choice): digital-asset custody and regulated fintech (custody first, matching the résumé
+since 2026-12-16), travel tech, healthcare, music publishing, public-sector housing finance,
+and non-profit. The bio's projects paragraph names Keelson and Sailplan, linked to their
+repos: neither has a case study yet, so ask before writing one.
 
 ## Fixed tech decisions
 
@@ -116,6 +118,14 @@ visible focus styles, WCAG AA contrast, descriptive alt text, respects
 Case study pages (owner's choice, 2026-12-10): the title, headings, and text share one centered
 42rem column, with full-width dividers between sections; the cover and wide code go wider. Lines
 run to 80-90 characters on desktop, past the handoff's 65: the owner kept 16px text.
+
+Project cards (owner's choice, 2026-12-16, a first pass to revisit after feedback): the status is
+a badge beside the title, centered on its first line, never one of the topic tags. Shipped is
+the solid accent, in progress the solid marigold highlight, and a concept a dashed outline in
+the muted color. The word is always shown, so color is never the only cue. The case study page
+keeps status as plain text in its details line. Keep "Shipped" (not "Live"): one status scale
+for every kind of project. The status scale: shipped once someone else can use it as a finished
+thing; the portfolio site has been shipped since 2026-12-10.
 
 Color: every token in `src/styles/global.css` has a light value and a dark-mode override,
 because one shade can't reach 4.5:1 on both backgrounds. Check both for any new color. Text on

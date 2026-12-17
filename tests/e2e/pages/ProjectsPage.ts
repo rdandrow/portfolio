@@ -61,9 +61,17 @@ export class ProjectsPage extends SitePage {
 		return this.projectCard(title).getByRole('img', { name: alt, exact: true });
 	}
 
-	/** The status and tags on the card for `title`, in page order. */
-	cardStatusAndTags(title: string): Locator {
-		return this.projectCard(title).getByRole('list', { name: 'Status and tags' }).getByRole('listitem');
+	/**
+	 * The status badge beside the title on the card for `title`. A test id: the badge is a
+	 * word in a box, with no role or label of its own to find it by.
+	 */
+	cardStatus(title: string): Locator {
+		return this.projectCard(title).getByTestId('card-status');
+	}
+
+	/** The topic tags on the card for `title`, in page order. The status isn't one of them. */
+	cardTags(title: string): Locator {
+		return this.projectCard(title).getByRole('list', { name: 'Tags' }).getByRole('listitem');
 	}
 
 	/** The key figures on the card for `title`, in page order. None when the study has none. */

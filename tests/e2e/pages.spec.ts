@@ -127,10 +127,16 @@ test.describe('projects index', () => {
 	}
 
 	for (const study of caseStudies) {
-		test(`shows the status of ${study.title} in plain words, then its tags`, async ({ projectsPage }) => {
+		test(`shows the status of ${study.title} in plain words beside its title`, async ({ projectsPage }) => {
 			await projectsPage.open();
 
-			await expect(projectsPage.cardStatusAndTags(study.title)).toHaveText([study.statusLabel, ...study.tags]);
+			await expect(projectsPage.cardStatus(study.title)).toHaveText(study.statusLabel);
+		});
+
+		test(`lists only the topic tags of ${study.title} on its card, not its status`, async ({ projectsPage }) => {
+			await projectsPage.open();
+
+			await expect(projectsPage.cardTags(study.title)).toHaveText(study.tags);
 		});
 
 		test(`shows the first two key figures of ${study.title} on its card, if it has any`, async ({ projectsPage }) => {
