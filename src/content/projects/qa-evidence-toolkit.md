@@ -20,7 +20,6 @@ links:
 cover:
   src: ./qa-evidence-toolkit-cover.png
   alt: The Compare app showing three screenshots side by side, labelled Design, iOS, and Android, with a numbered red rectangle around the difference in each of the last two
-# TODO(user): drafted from the repo's README, plan, and git history only; edit the voice to sound like you.
 ---
 
 **Outcome:** two of the toolkit's three modules work end to end in a macOS desktop app.

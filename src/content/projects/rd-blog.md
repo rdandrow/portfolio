@@ -18,7 +18,6 @@ links:
 cover:
   src: ./rd-blog-cover.png
   alt: RD Blog home page with demo content, showing the heading Curiously Testing above two featured posts with photos
-# TODO(user): drafted from the repo's README, docs, roadmap, and CI runs only; edit the voice to sound like you.
 ---
 
 **Outcome:** a working, multi-user blog platform. Readers search and filter posts;

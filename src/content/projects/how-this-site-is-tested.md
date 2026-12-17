@@ -19,7 +19,6 @@ order: 1
 cover:
   src: ./how-this-site-is-tested-cover.png
   alt: Playwright report for this site, listing passing accessibility checks of each page in Chromium
-# TODO(user): drafted from docs/TESTING.md using only facts from this repo; edit the voice to sound like you.
 # TODO(user): add `links: { repo: https://github.com/rdandrow/portfolio }` once the repo is public (launch).
 ---
 
