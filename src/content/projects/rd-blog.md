@@ -2,11 +2,11 @@
 title: RD Blog
 summary: A full-stack blog platform with mandatory two-factor login, role-based publishing, and social features, built on Laravel 12, Vue 3, and PostgreSQL, with a test suite audited by mutation testing.
 date: 2025-11-11
-updated: 2026-12-14
+updated: 2026-12-16
 stats:
   - value: '1,100+'
     label: backend tests (Pest)
-  - value: '1,800+'
+  - value: '2,000+'
     label: frontend tests (Vitest)
   - value: '5,000+'
     label: backend assertions
@@ -34,7 +34,7 @@ TypeScript through Inertia on the client, and PostgreSQL 16 underneath. A servic
 and form requests keep controllers thin, and policies decide who can do what.
 
 It's tested with Pest, Vitest, and Playwright, checked by PHPStan, and its tests are
-audited with mutation testing (Infection, and Pest's `--mutate`).
+audited with mutation testing (Pest's `--mutate`).
 
 ## What it does
 
@@ -69,6 +69,10 @@ does, not what it should do.
   do, and use mutation testing on policies, middleware, and auth code to find tests
   that pass even when the code is broken.
 - **Every bug fixed test-first:** a failing test that shows the bug, then the fix.
+- **Pin behavior before refactoring:** Phase 2 split the oversized Vue pages into
+  components. After the first split, a mutation check found editor behaviors that no test
+  covered, so each later split started by pinning what the page did, then split it with
+  those tests holding.
 - **CI on every pull request:** code style, lint, type checks, PHPStan, a dependency
   audit, the Pest and Vitest suites, and mutation testing of the classes the pull request
   changes (reported, not required).
@@ -139,4 +143,7 @@ new route with a parameter it can't fill fails with a message instead of being s
 
 ## What's next
 
-- Reach a first full version, host it, and start publishing posts.
+- Phase 3: major upgrades (Laravel 13, Inertia 3, Pest 5, Vitest 5, Vite 8), one per pull
+  request, with CI green after each.
+- Phase 4: feature work again, starting with Playwright smoke tests for the auth flows.
+- Then a first full version, hosted, with posts published on it.
