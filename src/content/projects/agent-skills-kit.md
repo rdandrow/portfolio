@@ -21,11 +21,10 @@ cover:
   src: ./agent-skills-kit-cover.png
   alt: Terminal output of the kit’s script tests, listing sixteen scripts, each with a check mark and its number of passing cases
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
-# TODO(user): once the portfolio repo is public, link "this site" in the Outcome to https://github.com/rdandrow/portfolio, like Keelson and Sailplan.
 ---
 
 **Outcome:** one set of agent workflows drives the day-to-day work in my other projects,
-including this site, the [QA Evidence Toolkit](/projects/qa-evidence-toolkit),
+including [this site](https://github.com/rdandrow/portfolio), the [QA Evidence Toolkit](/projects/qa-evidence-toolkit),
 [RD Blog](/projects/rd-blog), [Keelson](https://github.com/rdandrow/keelson), and
 [Sailplan](https://github.com/rdandrow/sailplan). A lesson learned in one repo reaches the
 others through a versioned release.

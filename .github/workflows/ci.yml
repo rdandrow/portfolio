@@ -1,5 +1,5 @@
 # CI quality gate (handoff section 6, build order step 10). Three parallel jobs. Their
-# `name:`s are the status-check names to mark required on main at launch (step 14), so
+# `name:`s are the status-check names the `main: require CI` ruleset requires, so
 # rename them only together with that ruleset. See the kit-ci:ci-github-actions skill and
 # the CI section of .claude/project-profile.md.
 name: CI

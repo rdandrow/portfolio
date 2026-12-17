@@ -12,7 +12,7 @@ The private side has its own procedure: the owner's `resume-edit` skill and the
 master file it reads (`~/Documents/resume/resume-master.md`). Wording changes happen
 there, never here. If the résumé itself needs editing, stop and use that skill.
 
-**This file is tracked, and the repo is meant to go public.** It names no private
+**This file is tracked, and the repo is public.** It names no private
 detail and gives no example of one. What to remove, and what to scan for, is listed
 in the master file's section on public versions. Keep it that way when editing this
 skill, the PR body, and commit messages.

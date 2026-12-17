@@ -168,8 +168,9 @@ doesn't render, it's a build-time or markup issue.
   `.github/dependabot.yml` is monthly: grouped actions, plus npm minor/patch.
 - **Required checks:** job names `Lint, types, and unit tests`,
   `E2E (Playwright, Chromium/Firefox/WebKit)`, `Lighthouse CI (mobile budgets)`. Renaming a job drops
-  it from the ruleset. The ruleset is planned for launch (build order step 14), because
-  GitHub Free can't protect private repos. Never require `External link check`.
+  it from the ruleset. The ruleset `main: require CI` (on since 2026-12-17) requires all three,
+  up to date with `main`, through a pull request, merge commits only. Never require
+  `External link check`.
 - **Artifacts:** `coverage`, `playwright-report` (visual expected/actual/diff images in
   `test-results/`), `lighthouse-report`, `visual-baselines`. Run summaries
   come from `scripts/ci-summary.ts`, a thin CLI. The formatting logic is in
@@ -198,8 +199,8 @@ doesn't render, it's a build-time or markup issue.
 - **Workflow validation:** no `actionlint` here (no Go or Docker on this machine).
   GitHub validates on push, and a YAML or expression error fails within seconds with
   "Invalid workflow file". Check `gh run list` right after pushing.
-- **Minutes:** the repo is private on GitHub Free, so 2,000 Linux minutes a month.
-  Check before adding browsers or a matrix.
+- **Minutes:** the repo is public (since 2026-12-17), so standard GitHub-hosted runners
+  are free. Still keep runs lean: a full run takes about 5 min.
 
 ## Dependencies
 

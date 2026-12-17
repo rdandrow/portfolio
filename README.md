@@ -124,9 +124,8 @@ is non-blocking by design: third-party sites are flaky, so it never runs on pull
 requests. Dependabot opens monthly grouped updates for npm packages and the SHA-pinned
 actions.
 
-TODO(user): at launch (build order step 14, when the repo goes public), add a ruleset on
-`main` requiring the three CI checks above. GitHub Free doesn't offer branch protection
-on private repositories.
+A ruleset on `main` requires the three CI checks above, and requires every change to
+arrive through a pull request (merge commits only).
 
 ## Project structure
 

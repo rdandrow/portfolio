@@ -93,3 +93,12 @@ format (no ID) are still read; they get IDs when a harvest's report is applied.
   the build for the review and record the dev-server gap in the profile. Evidence: about ten
   minutes went on restarts and cache clears for an Astro content schema change that
   `astro build` had picked up all along.
+- KC-10 [open] 2026-12-17 (kit-ci:ci-github-actions): Before creating a required-checks
+  ruleset, read the exact check names and app id from a recent default-branch commit
+  (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | "\(.name) | \(.app.id)"'`),
+  pin each check to GitHub Actions with `integration_id: 15368`, and set
+  `allowed_merge_methods` to the repo's merge method: the skill's ruleset template has
+  neither, and a name that differs by one character leaves every PR waiting for a check that
+  never reports. Also copy an existing ruleset from the owner's other repos when there is one
+  (`gh api repos/<owner>/<repo>/rulesets/<id>`), so the repos stay alike. Evidence: this
+  repo's ruleset, created the day it went public, matched against its sibling repos' rulesets.

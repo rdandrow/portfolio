@@ -37,7 +37,7 @@ most visible or most damaging, not evenly across the code.
 | Date, sort, and filter logic                                              | Low–medium: wrong order or an off-by-one date looks careless       | Unit tests, with the test timezone pinned west of UTC so date bugs fail on every machine                                                                                 |
 | Layout breaks on small phones                                             | Medium                                                             | No horizontal overflow at 320px on every route                                                                                                                           |
 | The tests themselves are wrong (vacuous, flaky, stale server)             | High: a green check that proves nothing is worse than none         | Mutation checks on every new test, `review-tests` review, `--repeat-each` flake runs, lint rules that ban hard waits, tests run against the production build             |
-| Confidential or personal data published                                   | High and irreversible                                              | Process, not tests: content rules, and a manual review before the repo goes public (launch checklist)                                                                    |
+| Confidential or personal data published                                   | High and irreversible                                              | Process, not tests: content rules, and a manual review before the repo went public, and before each résumé publish                                                       |
 
 ## Unit vs end-to-end: who tests what
 
@@ -122,8 +122,8 @@ this document. No budget has been relaxed.
 **Scheduled:** `.github/workflows/external-links.yml` checks every external link weekly.
 Third-party sites are flaky, so this check never blocks a merge.
 
-**Required checks:** the three CI checks become required on `main` at launch, when the
-repository goes public. GitHub Free doesn't offer branch protection on private repos.
+**Required checks:** a ruleset on `main` requires all three CI checks to pass, on a
+branch that is up to date with `main`, before a pull request can merge.
 
 ## Testing the tests
 
@@ -243,8 +243,6 @@ this repository.
   gated by axe and the keyboard focus checks.
 - **External links don't block merges** by design. A broken one shows up as a failed
   scheduled run within a week.
-- **Required checks aren't enforced until launch** (GitHub Free, private repo). Until
-  then, merges rely on the checks being visible on every pull request.
 - **Coverage isn't gated** (section 6). It's published for every CI run.
 
 ## Changing the suite

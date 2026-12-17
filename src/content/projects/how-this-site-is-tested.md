@@ -2,7 +2,7 @@
 title: How this site is tested
 summary: 'The risk-based test strategy behind this site, run on every pull request: Playwright in three browsers, axe accessibility checks, visual regression, and Lighthouse budgets.'
 date: 2026-11-19
-updated: 2026-12-16
+updated: 2026-12-17
 stats:
   - value: '190+'
     label: browser tests per engine
@@ -19,11 +19,12 @@ order: 1
 cover:
   src: ./how-this-site-is-tested-cover.png
   alt: Playwright report for this site, listing passing accessibility checks of each page in Chromium
-# TODO(user): add `links: { repo: https://github.com/rdandrow/portfolio }` once the repo is public (launch).
+links:
+  repo: https://github.com/rdandrow/portfolio
 ---
 
-**Outcome:** every pull request to this site runs three automated checks I built, which
-will be required to merge once the repository is public:
+**Outcome:** every pull request to this site runs three automated checks I built, and all three
+must pass before it can merge:
 
 - Unit tests and lint.
 - Browser tests, each run in Chromium, Firefox, and WebKit against the production
@@ -86,7 +87,8 @@ Built with AI coding agents under the [Agent Skills Kit](/projects/agent-skills-
 
 ## What the testing caught
 
-The full list, with fixes, is in the repository's testing notes. The most instructive:
+The full list, with fixes, is in the repository's
+[testing notes](https://github.com/rdandrow/portfolio/blob/main/docs/TESTING.md). The most instructive:
 
 - **A navigation bug that only existed in the production build.** The "current page"
   highlight worked in development, but a build setting changed the page paths, so in
@@ -104,7 +106,8 @@ exception is the deliberately unindexed 404 page's SEO score.
 ## Featured test
 
 The accessibility check is one loop: every route, in light and dark mode, scanned with
-axe, from `tests/e2e/a11y.spec.ts`:
+axe, from `tests/e2e/a11y.spec.ts`
+([full file](https://github.com/rdandrow/portfolio/blob/00a6348d7f3891e07b4d903fe613807daae07dd6/tests/e2e/a11y.spec.ts#L8-L25)):
 
 ```ts
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -131,7 +134,3 @@ The techniques: the routes come from the site's own content, so a new page or ca
 study is scanned without anyone remembering to add it. Serious and critical violations
 fail the test; minor ones are attached to the report rather than ignored or allowed to
 block.
-
-## What's next
-
-- Make the CI checks required on `main` once the repository is public.
