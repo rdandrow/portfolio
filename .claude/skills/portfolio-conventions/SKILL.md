@@ -48,8 +48,12 @@ never from memory or guesses. Each needs the user's read for voice before launch
 
 - Live, in /projects order: "How this site is tested" (`order: 1`), then Agent Skills Kit,
   QA Evidence Toolkit, and RD Blog (newest first).
-- **Revisit soon (user, 2026-12-09):** `rdandrow/keelson`, once its Phase 1 has real
-  results (it was still at the planning stage). Ask the user before writing it up.
+- **Next studies (user, 2026-12-16):** `rdandrow/keelson` and `rdandrow/sailplan`, each once
+  it has had its first real use, so "What the testing caught" and the featured test have
+  weight. Both are past concept, so their status is `in-progress`, not `concept`. Their PR
+  audits (keelson#6, #8 to #10; sailplan#2) all had findings, which is real material. Ask
+  the user before writing either, and write each in its own PR. Until then the About bio,
+  the kit study, and the résumé name them and link to their repos.
 
 Bio and skills come from the user's résumé (supplied 2026-12-09, never committed: it
 holds a phone number and home town), plus skills the user added directly on 2026-12-10
