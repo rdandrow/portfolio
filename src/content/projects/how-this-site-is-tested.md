@@ -1,5 +1,5 @@
 ---
-title: How This Site Is Tested
+title: How this site is tested
 summary: 'The risk-based test strategy behind this site, run on every pull request: Playwright in three browsers, axe accessibility checks, visual regression, and Lighthouse budgets.'
 date: 2026-11-23
 updated: 2026-12-16

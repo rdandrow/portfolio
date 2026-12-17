@@ -22,7 +22,7 @@ cover:
   alt: The Compare app showing three screenshots side by side, labelled Design, iOS, and Android, with a numbered red rectangle around the difference in each of the last two
 ---
 
-**Outcome:** two of the toolkit's three modules work end to end in a macOS desktop app.
+**Outcome:** I've built two of the toolkit's three modules, and both work end to end in a macOS desktop app.
 Compare lines up to four screenshots side by side, marks the differences, and exports
 one PNG. Report turns that evidence into a redacted bug report, ready for a ticket.
 Every change runs through unit tests, Playwright against the production build, and a run
@@ -32,7 +32,7 @@ of the desktop app itself.
 
 QA work moves between three jobs: proving a discrepancy, writing it up so a developer
 can act on it, and working out why automated tests fail intermittently. Most tools
-cover one of them. The QA Evidence Toolkit connects them with three modules, Compare,
+cover one of them. I'm building the QA Evidence Toolkit to connect them, with three modules, Compare,
 Report, and Triage, that share one evidence model, a `Finding`.
 
 It's a TypeScript monorepo (npm workspaces): a Vite, React, and Konva app with Zustand
@@ -101,8 +101,7 @@ A tool that produces bug evidence has to be trustworthy itself:
 - **A leak check on the exported report:** a Playwright flow goes from Compare to an
   exported report, then checks that none of the known test secrets appear in any of its
   files.
-- **Every new test gets a mutation check:** break the behavior it claims to cover and
-  confirm it fails.
+- **Every new test gets a mutation check:** I break the behavior it claims to cover and confirm the test fails.
 - **CI on every pull request:** lint, type check, unit and component tests, and build;
   Playwright end to end; and the desktop app on macOS. A ruleset on `main` requires the
   first two to merge.

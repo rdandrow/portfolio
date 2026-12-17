@@ -20,7 +20,7 @@ cover:
   alt: RD Blog home page with demo content, showing the heading Curiously Testing above two featured posts with photos
 ---
 
-**Outcome:** a working, multi-user blog platform. Readers search and filter posts;
+**Outcome:** I've built a working, multi-user blog platform. Readers search and filter posts;
 members comment, like, and follow authors; admins write in a markdown editor and track
 activity on a metrics dashboard. Every pull request runs the backend and frontend
 suites, static analysis, and a dependency audit, and a test audit has made those tests
@@ -50,10 +50,9 @@ audited with mutation testing (Pest's `--mutate`).
 ## Risk or problem
 
 A platform with accounts, roles, and two-factor login has a lot that can quietly
-break: who can see a draft, whether a page changes data it shouldn't, whether a login
-step can lock someone out. And most of the tests were written after the code, so a
-green suite proved less than it seemed: a test written that way pins what the code
-does, not what it should do.
+break: who can see a draft, whether a page changes data it shouldn't, whether a two-factor bug can make someone's authenticator codes stop working and lock them out.
+
+The tests made that harder to see. I wrote most of them in 2025, after the code and before I adopted the test-first workflow the other projects follow. A green suite proved less than it seemed, because a test written after the code pins what the code does, not what it should do. Most of the fixes since trace back to that.
 
 ## Approach
 
@@ -61,8 +60,7 @@ does, not what it should do.
   unit tests, Vitest component tests for the Vue frontend, and Playwright page checks
   for console errors, failed requests, and screenshots in light and dark mode at
   desktop and phone width.
-- **A codebase audit (November 2026)** asked whether the tests would catch a real
-  regression. The decision: keep the app and clean it up, not rebuild it.
+- **Keep or rebuild? (November 2026):** after my own mutations showed tests that couldn't fail, I had an independent agent audit the production code for stability. It found the structure sound and the problems in guardrails and process, so I kept the app and turned its findings into the roadmap's phases.
 - **Guardrails first:** make CI able to fail before trusting anything it says.
 - **Intent over behavior:** read each important test against what the product should
   do, and use mutation testing on policies, middleware, and auth code to find tests
