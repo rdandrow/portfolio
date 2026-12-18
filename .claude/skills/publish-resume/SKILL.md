@@ -134,6 +134,5 @@ compare its size with the file you built.
 
 - **The résumé changes.** The site's copy does not follow the private one. Run this
   skill again from step 1.
-- **A link, the name, or the site URL changes in `src/lib/site.ts`** (the custom
-  domain will do this). The PDF carries the same addresses, so it is stale: update
-  the private source through `resume-edit`, then run this skill again.
+- **A link, the name, or the site URL changes in `src/lib/site.ts`.** The PDF carries the same addresses, so it
+  is stale: update the private source through `resume-edit`, then run this skill again.

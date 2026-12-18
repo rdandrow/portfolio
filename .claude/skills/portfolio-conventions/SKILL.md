@@ -24,7 +24,7 @@ leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
 
-Domain name/registrar, and a final headshot (`src/assets/headshot.jpg` is the owner's
+A final headshot (`src/assets/headshot.jpg` is the owner's
 placeholder: strip metadata from any replacement, and crop out logos). The web résumé is no
 longer pending: `public/resume.pdf` has been the owner's real résumé since 2026-12-12, without
 a phone number or home town. It does not follow the private original, so replace it only

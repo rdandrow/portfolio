@@ -182,7 +182,8 @@ serves `about.html`.
   `www.ryandandrow.dev` redirect to it (301, keeping path and query), and `.com` has Always
   Use HTTPS on. The `pages.dev` address still serves the site; canonical tags point to the
   domain. The address in code is `url` in `src/lib/site.ts`; after changing it, run
-  `npm run generate:images`.
+  `npm run generate:images`, and republish the résumé, which shows the address too (the
+  `publish-resume` skill).
 - **Secrets:** none. It's a static site. Never commit tokens. Use the hosting or CI
   secret stores if one is ever needed.
 
