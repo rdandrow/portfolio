@@ -24,13 +24,13 @@ leave the placeholder rather than guessing.
 
 ## Still pending from the user (don't invent — placeholder until answered)
 
-Domain name/registrar, and a final headshot (`src/assets/headshot.jpg` is the owner's
+A final headshot (`src/assets/headshot.jpg` is the owner's
 placeholder: strip metadata from any replacement, and crop out logos). The web résumé is no
 longer pending: `public/resume.pdf` has been the owner's real résumé since 2026-12-12, without
 a phone number or home town. It does not follow the private original, so replace it only
 through the `publish-resume` skill. Analytics is opt-in and
-off by default, and waits only for the owner's decision. Until there's a domain, the site URL is
-the Cloudflare Pages `pages.dev` address (live since 2026-12-10).
+off by default, and waits only for the owner's decision. The site URL is
+`https://ryandandrow.com` (since 2026-12-17; Cloudflare Pages live since 2026-12-10).
 
 Already supplied (2026-12-09; read the values from `src/lib/site.ts`, never copy them):
 name, role (chosen "for now", so it may change), email, GitHub, and LinkedIn. Design

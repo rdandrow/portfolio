@@ -1,17 +1,17 @@
 // Single source of truth for personal details shown across the site. Values still marked
 // TODO(user) are placeholders until the user supplies them (handoff section 4): don't invent them.
 export const site = {
-	// TODO(user): replace with the custom domain once there is one (build order step 13).
+	// The canonical host (www, ryandandrow.dev, and http redirect to it in Cloudflare).
 	// No trailing slash. Read by astro.config.mjs as Astro's `site`, and shown on
 	// the sharing image: run `npm run generate:images` after changing it.
-	url: 'https://ryandandrow-portfolio.pages.dev',
+	url: 'https://ryandandrow.com',
 	name: 'Ryan Dandrow',
 	role: 'Senior QA Engineer',
 	// The home hero's one-liner and the site's default meta description.
 	valueStatement:
 		'10+ years in QA, building fast, trustworthy test automation and the AI-assisted workflows that keep it that way.',
-	// Shown as a visible mailto: link (section 4 accepts the spam risk). Could switch to a
-	// forwarding address on the custom domain in build order step 13.
+	// Shown as a visible mailto: link (section 4 accepts the spam risk). Gmail rather
+	// than a forwarding address on the domain: the owner's choice (2026-12-17).
 	email: 'ryandandrow@gmail.com',
 	resumePath: '/resume.pdf',
 	social: {

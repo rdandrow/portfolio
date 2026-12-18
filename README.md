@@ -5,7 +5,7 @@
 A personal portfolio and brand site: a fast, accessible, static site built
 with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
 
-**Live site:** <https://ryandandrow-portfolio.pages.dev>
+**Live site:** <https://ryandandrow.com>
 
 The site is deliberately simple. The test suite and CI are the portfolio piece:
 
@@ -173,20 +173,19 @@ serves `about.html`.
 ## Deployment
 
 - **Hosting:** Cloudflare Pages project `ryandandrow-portfolio`, connected to this GitHub
-  repo and live at <https://ryandandrow-portfolio.pages.dev>.
+  repo and live at <https://ryandandrow.com>.
   - Build command `npm run build`, output directory `dist`, production branch `main`.
   - Cloudflare reads the Node version from `.nvmrc`.
   - Every push to `main` deploys, and pull requests get preview URLs.
-- **Domain (planned):** a custom domain with automatic HTTPS. One canonical host (apex or `www`),
-  with the other redirecting to it. Update `url` in `src/lib/site.ts` to match, then run
-  `npm run generate:images`, update the live link above, and redirect the `pages.dev`
-  address to the domain (it keeps serving the site otherwise).
-- **Email (planned):** forwarding from the domain to an existing inbox (e.g. Cloudflare Email
-  Routing).
+- **Domain:** `ryandandrow.com`, registered with Cloudflare, is the canonical host. Set up in
+  the Cloudflare dashboard, not in this repo: `www.ryandandrow.com`, `ryandandrow.dev`, and
+  `www.ryandandrow.dev` redirect to it (301, keeping path and query), and `.com` has Always
+  Use HTTPS on. The `pages.dev` address still serves the site; canonical tags point to the
+  domain. The address in code is `url` in `src/lib/site.ts`; after changing it, run
+  `npm run generate:images`, and republish the résumé, which shows the address too (the
+  `publish-resume` skill).
 - **Secrets:** none. It's a static site. Never commit tokens. Use the hosting or CI
   secret stores if one is ever needed.
-
-TODO(user): choose the custom domain, then fill it in here.
 
 ## Tech stack
 
