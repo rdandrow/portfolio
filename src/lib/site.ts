@@ -9,7 +9,7 @@ export const site = {
 	role: 'Senior QA Engineer',
 	// The home hero's one-liner and the site's default meta description.
 	valueStatement:
-		'10+ years in QA, building fast, trustworthy test automation and the AI-assisted workflows that keep it that way.',
+		'10+ years in QA, building fast, trustworthy test automation and the AI-native workflows that keep it that way.',
 	// Shown as a visible mailto: link (section 4 accepts the spam risk). Gmail rather
 	// than a forwarding address on the domain: the owner's choice (2026-12-17).
 	email: 'ryandandrow@gmail.com',
