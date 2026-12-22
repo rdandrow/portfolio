@@ -2,19 +2,19 @@
 title: Agent Skills Kit
 summary: Shared, versioned workflows for AI coding agents, in daily use across my projects, with evals that check the right skill loads and tests that run on every change.
 date: 2026-11-28
-updated: 2026-12-16
+updated: 2026-12-22
 stats:
   - value: '17'
     label: skills in 5 plugins
-  - value: '40+'
+  - value: '55+'
     label: eval cases
-  - value: '1,400+'
+  - value: '1,600+'
     label: script-test cases
   - value: '5+'
     label: projects using it daily
 role: Designed, built, and tested
 tags: [ai-agents, claude-code, evals, test-automation]
-status: in-progress
+status: shipped
 links:
   repo: https://github.com/rdandrow/agent-skills-kit
 cover:
@@ -27,7 +27,8 @@ cover:
 including [this site](https://github.com/rdandrow/portfolio), the [QA Evidence Toolkit](/projects/qa-evidence-toolkit),
 [RD Blog](/projects/rd-blog), [Keelson](https://github.com/rdandrow/keelson), and
 [Sailplan](https://github.com/rdandrow/sailplan). A lesson learned in one repo reaches the
-others through a versioned release.
+others through a versioned release. The kit is at v1: every plugin is at 1.0 or later, with
+written rules for what an update can change in a repo that uses it.
 
 ## Context
 
@@ -45,15 +46,16 @@ The kit splits each skill in two:
 
 The kit enforces its own rules with Bash scripts, which have tests of their own. GitHub
 Actions runs those tests on Linux and macOS, along with ShellCheck and actionlint, and
-each plugin version gets its own release tag.
+each plugin version gets its own release tag, which can't be moved or deleted once it's
+published.
 
 ## What it does
 
 A repo turns on the plugins it needs in its committed settings, and its coding agent
 gets:
 
-- **kit-dev:** run the app, take a planned work item test-first from branch to pull
-  request, and audit a pull request another session wrote.
+- **kit-dev:** run the app, take a bug, a feature, or a planned item test-first from
+  branch to pull request, and audit a pull request another session or person wrote.
 - **kit-testing:** review whether tests can actually fail, write and debug Playwright
   tests, and test against a real database.
 - **kit-browser:** check a change in a real browser, in light and dark mode at desktop
@@ -83,6 +85,9 @@ Agent instructions are code that nothing compiles:
   with `git checkout`, and pushing only with approval.
 - **Instructions are checked against the tool.** Each recommended command and flag is
   verified against the tool's help, docs, or source, or marked "unverified".
+- **A version number is a promise.** Within a major version, the names, scripts, and
+  profile lines a repo depends on stay. A breaking change needs a new major version, and
+  its changelog entry gives the steps to update.
 - **Evals for skill selection:** cases run with `claude plugin eval` check which skill
   an agent actually loads for a prompt, including cases that load two plugins and
   assert the right one wins.
@@ -162,4 +167,6 @@ vocabulary.
 
 ## What's next
 
+- Build a ledger of what the pull request audits find, so a kind of problem that keeps
+  coming back can become a check that runs before the pull request.
 - Measure how often a request still loads a skill that is listed by name only.
