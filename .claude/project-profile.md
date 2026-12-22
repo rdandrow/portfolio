@@ -13,6 +13,13 @@ Static personal portfolio: Astro 7 (TypeScript strict), Tailwind v4 via
 `.nvmrc`, Cloudflare Pages. No backend, no `.env`, no server runtime. If something
 doesn't render, it's a build-time or markup issue.
 
+- **Published formats:** none that another program reads, apart from the standard sitemap and
+  `robots.txt` the build writes. The one format people write here is a case study's
+  frontmatter (`src/content/projects/*.md`): schema and type in `src/lib/project-schema.ts`,
+  described in the `portfolio-conventions` skill, tests in
+  `tests/unit/project-schema.test.ts`. It has no version number: every study is in this repo
+  and the build checks them all, so a schema change updates them in the same PR.
+
 ## Run
 
 - **Start:** `npm run dev` with the Bash tool's `run_in_background`. Astro detects an
@@ -50,6 +57,7 @@ doesn't render, it's a build-time or markup issue.
   `npm run build && npm run preview`, and rebuild after each edit.
 - **Quirks:** Tailwind classes only apply if the layout in use imports
   `src/styles/global.css`. Keep that import in any new layout.
+- **Images:** n/a (no container images)
 
 ## Test
 
@@ -134,6 +142,8 @@ doesn't render, it's a build-time or markup issue.
   section 8, step N)**, Test plan (format/lint, `check`, unit and e2e counts, mutation
   check, /code-review, `review-tests` if `tests/e2e/` changed, CI run link), and
   **Still placeholder (`TODO(user)`)**.
+- **Audit fixes:** on the audited PR's own branch, pushed to that PR. Open a PR only when the
+  branch has none.
 
 ## Browser
 
@@ -224,3 +234,23 @@ doesn't render, it's a build-time or markup issue.
     `<6.1.0`; `@astrojs/check` 0.9.12 at `^6`; TypeScript latest is 7.0.2).
 - **Tooling traps:** a `@playwright/test` bump needs `npx playwright install chromium firefox webkit`
   (Lighthouse uses Playwright's Chromium too).
+
+## Audit
+
+- **Gates:** the **Baseline** line in **Test**, and `npm run lhci` (about 3.5 min) when the PR
+  changes a page, a style, an image, or a script. The visual checks (`@visual`) run only on
+  GitHub's Linux runner, so read their result in CI's `e2e` job. Name each gate that was
+  skipped.
+- **Lenses:**
+  - **What a change makes public.** When a PR publishes something or links to it (this repo, a
+    résumé, a repo that was private), look past the diff at the GitHub settings and the
+    history it exposes. Found: secret scanning and push protection were off after this repo
+    went public (#38).
+- **Probes:**
+  - **A helper in `src/lib/`, in plain Node:** a scratch `.mts` outside the repo that imports
+    the file by its absolute path, with its `.ts` extension, runs with `node <file>`.
+  - **A page:** a scratch spec (**Browser → Harness**), against the production build.
+  - **The deployed branch:** Cloudflare Pages comments a preview URL on each PR.
+- **Report:** a new PR comment headed "Audit report", posted once the user has answered its
+  decisions, then a second one headed "Audit report: CI" once CI has finished. Never in the
+  PR body.

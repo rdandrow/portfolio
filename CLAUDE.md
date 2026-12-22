@@ -14,7 +14,9 @@ Shared workflows come from the [agent-skills-kit](https://github.com/rdandrow/ag
 plugins (enabled in `.claude/settings.json`). This repo's facts for them (commands,
 ports, plan source, PR body, CI) live in `.claude/project-profile.md`.
 
-- `kit-dev:work-step`: executing the next step of the handoff's section 8 build order.
+- `kit-dev:work-step`: the next step of the handoff's section 8 build order, a fix, or a feature.
+  Every change to how the site behaves goes through it, however small (a one-line rule, a
+  changed default): load it before the first edit.
 - `kit-dev:run-locally`: dev/build/preview servers and their gotchas.
 - `kit-dev:wrap-up`: end of a session: clean up, record lessons, hand off.
 - `kit-testing:playwright-e2e`: page objects, fixtures, locators, and assertions for any e2e test change.
