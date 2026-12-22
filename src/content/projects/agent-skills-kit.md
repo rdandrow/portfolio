@@ -19,7 +19,7 @@ links:
   repo: https://github.com/rdandrow/agent-skills-kit
 cover:
   src: ./agent-skills-kit-cover.png
-  alt: Terminal output of the kit’s script tests, listing sixteen scripts, each with a check mark and its number of passing cases
+  alt: Terminal output of the kit’s script tests, listing twenty-two scripts, each with a check mark and its number of passing cases
 # TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
 ---
 
