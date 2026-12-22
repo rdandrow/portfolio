@@ -20,7 +20,6 @@ links:
 cover:
   src: ./agent-skills-kit-cover.png
   alt: Terminal output of the kit’s script tests, listing twenty-two scripts, each with a check mark and its number of passing cases
-# TODO(user): drafted from the repo's README and git history only; edit the voice to sound like you.
 ---
 
 **Outcome:** one set of agent workflows drives the day-to-day work in my other projects,
